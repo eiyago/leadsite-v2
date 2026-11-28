@@ -33,25 +33,25 @@ export const oi = (l) => pick(OI)(l);
 
 /* 2 — quem sou + a dor (concorrência) */
 const PITCH = [
-  (l) => `Sou o ${nome1()}, da ${emp()} 🙂 Vi que a *${l.nome}* ${semSite(l)}${nota(l)}.\n\nQuem te procura no Google hoje não encontra seus serviços nem seu WhatsApp.`,
-  (l) => `Aqui é o ${nome1()}, da ${emp()}. Reparei uma coisa: a *${l.nome}* ${semSite(l)}${nota(l)}.\n\nQuem pesquisa vocês no Google fica sem saber preço, endereço e como chamar.`,
-  (l) => `Prazer, sou o ${nome1()} da ${emp()}! Notei que a *${l.nome}* ${semSite(l)}${nota(l)}.\n\nNo Google, quem procura ${cat(l)} acaba vendo primeiro quem tem site.`,
+  (l) => `Vi que a *${l.nome}* ainda não tem site 👀 Quem procura vocês no Google não acha seus serviços nem o WhatsApp.`,
+  (l) => `Sou o ${nome1()}, da ${emp()}. Reparei que a *${l.nome}* não aparece com site no Google, e muita gente pesquisa antes de chamar.`,
+  (l) => `A *${l.nome}* tá sem site, né? Quem pesquisa no Google acaba indo no concorrente que aparece 😕`,
 ];
 export const pitch = (l) => pick(PITCH)(l);
 
 /* 3 — resolve a dor + quebra objeção + prévia pronta + chamada forte (curta) */
 const VALOR = [
-  (l, k) => `Por isso já montei o site da *${l.nome}*, com suas fotos, avaliações e WhatsApp num clique 👇\n${k}\n\nNão precisa fazer nada e você só paga se aprovar. Coloco no ar hoje?`,
-  (l, k) => `Resolvi isso pra você: o site da *${l.nome}* já está pronto 👇\n${k}\n\nSem mensalidade, sem trabalho, e você só paga depois de aprovar. Bora colocar no ar?`,
-  (l, k) => `Olha como fica a *${l.nome}* com site próprio 👇\n${k}\n\nNão substitui o Instagram, soma. E você só paga se gostar. Posso ativar hoje?`,
+  (l, k) => `Fiz o site de vocês, olha 👇\n${k}\n\nSó paga se gostar. Coloco no ar hoje?`,
+  (l, k) => `Montei uma prévia pra *${l.nome}* 👇\n${k}\n\nCurtiu? Se aprovar, ativo hoje mesmo.`,
+  (l, k) => `Olha como ficou 👇\n${k}\n\nSem mensalidade, e você só paga depois de ver. Bora?`,
 ];
 export const valor = (l, k) => pick(VALOR)(l, k);
 
 /* 3b — mais tarde, se não respondeu: agrega valor (curta, sem pressão) */
 const AGREGA = [
-  (l) => `Um detalhe que faz diferença: com o site, quem pesquisa ${cat(l)} no Google vê suas avaliações, fotos e já chama no WhatsApp, até de madrugada, sem você precisar responder direct por direct.`,
-  (l) => `Só complementando: o site fica no Google trabalhando por você 24h. O cliente vê seus serviços, sua localização e chama direto, sem depender de story nem de algoritmo.`,
-  (l) => `E um ponto que muita gente não percebe: cliente novo desconfia de quem só tem Instagram. Com site, a *${l.nome}* passa mais confiança na primeira impressão.`,
+  (l) => `Detalhe: o site trabalha 24h no Google, até enquanto você tá atendendo 😉`,
+  (l) => `Cliente novo confia mais em quem tem site. É a primeira impressão no Google.`,
+  (l) => `E ajusto fotos e textos do jeito que você quiser, sem custo nenhum.`,
 ];
 export const agrega = (l) => pick(AGREGA)(l);
 
@@ -72,32 +72,30 @@ export function igEtapa(nome, l, k) {
 
 /* 4 — preço (regra do usuário, 28/11 à noite): valor cheio R$250 primeiro; R$150 só no follow-up/objeção. Paga depois de aprovar. */
 const PRECO = [
-  (l) => `O investimento é de *${money(CFG.preco)}*, pagamento único e *sem mensalidade* 🚀\n\nE você só paga depois de ver o site da *${l.nome}* no ar e aprovar. Quer que eu ative?`,
-  (l) => `Fica *${money(CFG.preco)}* uma vez só, sem mensalidade nenhuma 🙌\n\nEu coloco o site da *${l.nome}* no ar, você confere e só depois paga. Bora?`,
-  (l) => `É *${money(CFG.preco)}*, pagamento único e sem mensalidade. Ajusto texto, fotos e cores sem custo.\n\nPagamento só depois que você aprovar o site da *${l.nome}*. Posso deixar no ar?`,
+  (l) => `Fica R$ 250, uma vez só, sem mensalidade. E você só paga depois de aprovar 👍`,
+  (l) => `R$ 250, pagamento único. Coloco no ar, você confere e só depois paga. Fechado?`,
+  (l) => `É R$ 250, sem mensalidade nenhuma. Ativo hoje e você paga depois de ver. Bora?`,
 ];
 export const preco = (l) => pick(PRECO)(l);
 
 /* objeção ("caro", "vou pensar") depois do preço: tira o risco — paga só depois de aprovar */
 const OBJECAO = [
-  (l) => `Entendo! Por isso faço assim: coloco o site da *${l.nome}* no ar primeiro, você confere tudo e só paga os ${money(CFG.precoPromo)} se gostar 🤝 Sem mensalidade. Fechamos?`,
-  (l) => `Sem problema! Você não arrisca nada: o site da *${l.nome}* vai ao ar, você aprova e só então paga ${money(CFG.precoPromo)}, uma vez só. Posso seguir?`,
+  (l) => `Entendo! Faço por R$ 150 pra você, e só paga depois de ver no ar. Pode ser?`,
+  (l) => `Consigo por R$ 150 hoje 🤝 Coloco no ar, você aprova e paga. Bora?`,
 ];
 export const objecao = (l) => pick(OBJECAO)(l);
 
 /* follow-up 1 — mesmo dia (ou manhã seguinte): a promoção de R$150 */
 const FU1 = [
-  (l, k) => `🤝 Tenho uma condição especial pra vocês!\n\nConsigo finalizar o site da *${l.nome}* por ${money(CFG.precoPromo)}, pagamento único e sem mensalidade.\n\nVocês já têm uma ótima reputação; falta só uma vitrine profissional pra passar confiança e não perder cliente pra concorrência.${k ? `\n\nA prévia já está pronta 👇\n${k}` : ''}\n\n💳 Pix ou cartão. Podemos finalizar?`,
-  (l, k) => `Passando pra avisar: hoje consigo fazer o site da *${l.nome}* por ${money(CFG.precoPromo)} 🔥 pagamento único, sem mensalidade, ativo em poucos minutos.${k ? `\n\nOlha como fica 👇\n${k}` : ''}\n\nPix ou cartão. Quer que eu ative?`,
-  (l, k) => `Oi! Liberei uma condição especial pra *${l.nome}*: site profissional por ${money(CFG.precoPromo)}, sem mensalidade 🚀${k ? `\n${k}` : ''}\n\nEnquanto não tem site, quem pesquisa ${cat(l)} em ${cid(l)} acaba indo pro concorrente. Vamos resolver isso hoje?`,
+  (l, k) => `Oi! Consigo fazer o site da *${l.nome}* por R$ 150 hoje 🔥${k ? `\n${k}` : ''}\n\nQuer que eu ative?`,
+  (l, k) => `Passando rapidinho: liberei R$ 150 pro site da *${l.nome}*, sem mensalidade.${k ? `\n${k}` : ''}\n\nPosso colocar no ar?`,
 ];
 export const fu1 = (l, k) => pick(FU1)(l, k);
 
 /* follow-up 2 — dia 2/3: último contato, promoção de pé, agradecimento */
 const FU2 = [
-  (l) => `Esse é meu último contato por aqui, pra não te incomodar 🙂\n\nA condição de ${money(CFG.precoPromo)} pro site da *${l.nome}* ainda está de pé, caso queira. É só responder que eu ativo em poucos minutos.\n\nObrigado pela atenção e sucesso! 🙏`,
-  (l) => `Oi! Vou encerrar por aqui pra não ficar mandando mensagem 🙂 Se quiser o site da *${l.nome}*, a promoção de ${money(CFG.precoPromo)} continua valendo, é só me chamar.\n\nMuito obrigado e sucesso pra vocês! 🙌`,
-  (l) => `Último recado, prometo 😄 Os ${money(CFG.precoPromo)} pro site da *${l.nome}* ainda estão de pé, sem mensalidade. Se fizer sentido, é só responder "quero".\n\nObrigado pela atenção e muito sucesso!`,
+  (l) => `Último recado pra não incomodar 🙂 Se quiser o site por R$ 150, é só responder "quero".`,
+  (l) => `Vou parar por aqui 🙂 A condição de R$ 150 continua, é só me chamar se quiser.`,
 ];
 export const fu2 = (l) => pick(FU2)(l);
 
