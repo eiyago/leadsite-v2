@@ -64,18 +64,18 @@ export function igEtapa(nome, l, k) {
   return f ? f(l).replace(/\*/g, '') : '';
 }
 
-/* 4 — preço: R$250, sem mensalidade, ativo em minutos */
+/* 4 — preço (desde 28/11, pedido do usuário): preço de lançamento R$150 (normal R$250), sem mensalidade, paga depois de aprovar */
 const PRECO = [
-  (l) => `O investimento é de ${money(CFG.preco)}, pagamento único, *sem mensalidade*. Um único cliente novo já paga o site.\n\nConfirmando, consigo deixar o site da *${l.nome}* ativo em poucos minutos pra vocês pararem de perder cliente pra concorrência. Pix ou cartão. Vamos ativar?`,
-  (l) => `Fica ${money(CFG.preco)} uma vez só, sem mensalidade nenhuma 🙌\n\nE é rápido: confirmando agora, em alguns minutos o site da *${l.nome}* já está no ar recebendo cliente. Pix ou cartão. Posso ativar?`,
-  (l) => `É ${money(CFG.preco)}, pagamento único e *sem mensalidade*. Ajusto texto, fotos e cores sem custo.\n\nTe mando o site da *${l.nome}* ativo em poucos minutos, pra não perder mais nenhum cliente pra concorrência. Pix ou cartão. Bora?`,
+  (l) => `O site normal sai por ${money(CFG.preco)}, mas estou com *preço de lançamento* pros primeiros clientes: *${money(CFG.precoPromo)}*, pagamento único e sem mensalidade 🚀\n\nE você só paga depois de ver o site da *${l.nome}* no ar e aprovar. Quer que eu ative?`,
+  (l) => `Nesse lançamento tá saindo por *${money(CFG.precoPromo)}* (o valor normal é ${money(CFG.preco)}), uma vez só, sem mensalidade 🙌\n\nEu coloco o site da *${l.nome}* no ar, você confere e só depois paga. Bora?`,
+  (l) => `Pros primeiros clientes fiz um preço de lançamento: *${money(CFG.precoPromo)}* em vez de ${money(CFG.preco)}, sem mensalidade. Ajusto texto, fotos e cores sem custo.\n\nPagamento só depois que você aprovar o site da *${l.nome}*. Posso deixar no ar?`,
 ];
 export const preco = (l) => pick(PRECO)(l);
 
-/* objeção ("caro", "vou pensar") depois do preço: a condição especial, uma vez */
+/* objeção ("caro", "vou pensar") depois do preço: tira o risco — paga só depois de aprovar */
 const OBJECAO = [
-  (l) => `Entendo! Pra facilitar, consigo fazer o site da *${l.nome}* por ${money(CFG.precoPromo)}, pagamento único e sem mensalidade 🤝\n\nAtivo em poucos minutos, Pix ou cartão. Fechamos?`,
-  (l) => `Sem problema! Tenho uma condição especial: ${money(CFG.precoPromo)} e o site da *${l.nome}* fica no ar hoje, sem mensalidade. Pix ou cartão. Podemos finalizar?`,
+  (l) => `Entendo! Por isso faço assim: coloco o site da *${l.nome}* no ar primeiro, você confere tudo e só paga os ${money(CFG.precoPromo)} se gostar 🤝 Sem mensalidade. Fechamos?`,
+  (l) => `Sem problema! Você não arrisca nada: o site da *${l.nome}* vai ao ar, você aprova e só então paga ${money(CFG.precoPromo)}, uma vez só. Posso seguir?`,
 ];
 export const objecao = (l) => pick(OBJECAO)(l);
 

@@ -238,7 +238,8 @@ async function processarResposta(id) {
     if (r.tipo === 'fechar') await fechado();
     return passarParaDono(id, `Respondeu: "${curto}"`);
   }
-  if (l.etapa === 'oi') return mandarPitch(id);
+  // desde 28/11: a prévia vai junto da apresentação (2ª mensagem) — quem responde o "oi" já vê o site pronto
+  if (l.etapa === 'oi') { await mandarPitch(id); await new Promise((ok) => setTimeout(ok, 30e3 + Math.random() * 30e3)); return mandarValor(id); }
   if (l.etapa === 'pitch') {
     await mandarValor(id);
     if (r.tipo === 'preco') { await new Promise((ok) => setTimeout(ok, 35e3)); await etapa(id, 'preco', F.preco(DB.lead(id))); }

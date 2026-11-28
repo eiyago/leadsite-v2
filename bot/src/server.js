@@ -146,7 +146,7 @@ export function iniciarServidor() {
           const jid = l.jid || (l.wa ? await jidDoNumero(l.wa) : null);
           if (!jid) return send({ ok: false, erro: 'sem WhatsApp' }, 400);
           await enviar(jid, String(texto));
-          DB.log(id, 'eu', String(texto));
+          DB.log(id, 'eu', String(texto)); DB.upsert({ id, atendidoEm: new Date().toISOString() });
           send({ ok: true });
         } catch (e) { send({ ok: false, erro: e.message }, 500); }
       });
