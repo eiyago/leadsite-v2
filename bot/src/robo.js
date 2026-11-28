@@ -239,7 +239,19 @@ async function processarResposta(id) {
     return passarParaDono(id, `Respondeu: "${curto}"`);
   }
   // desde 28/11: a prévia vai junto da apresentação (2ª mensagem) — quem responde o "oi" já vê o site pronto
-  if (l.etapa === 'oi') { await mandarPitch(id); await new Promise((ok) => setTimeout(ok, 30e3 + Math.random() * 30e3)); return mandarValor(id); }
+  // ritmo (usuário, 28/11): msg 1 aponta o erro → 2–4 min → msg 2 resolve + quebra objeção + prévia + CTA → 30–50 min sem resposta → msg 3 agrega valor
+  if (l.etapa === 'oi') {
+    await mandarPitch(id);
+    await new Promise((ok) => setTimeout(ok, 120e3 + Math.random() * 120e3));
+    const antes = (DB.lead(id).conversa || []).length;
+    await mandarValor(id);
+    setTimeout(async () => {
+      const x = DB.lead(id); if (!x || x.humano || x.etapa !== 'valor' || !podeResponder(agoraBR())) return;
+      const conv = x.conversa || []; if (conv.slice(antes).some((m) => m.papel === 'cliente')) return; // já respondeu: a conversa segue pela resposta
+      const m = F.agrega(x); try { await enviar(x.jid, m); DB.log(id, 'eu', m); log(`💡 ${x.nome}: mensagem de valor enviada`); } catch (e) { log('[agrega] ' + e.message); }
+    }, 30 * 60e3 + Math.random() * 20 * 60e3);
+    return;
+  }
   if (l.etapa === 'pitch') {
     await mandarValor(id);
     if (r.tipo === 'preco') { await new Promise((ok) => setTimeout(ok, 35e3)); await etapa(id, 'preco', F.preco(DB.lead(id))); }

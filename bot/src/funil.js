@@ -33,21 +33,27 @@ export const oi = (l) => pick(OI)(l);
 
 /* 2 — quem sou + a dor (concorrência) */
 const PITCH = [
-  (l) => `Me chamo ${nome1()}, da ${emp()}. Analiso empresas de ${cat(l)} aqui em ${cid(l)} e vi que a *${l.nome}* ${semSite(l)}${nota(l)}.\n\nE empresa que não consegue mostrar o seu serviço pro público acaba deixando cliente pra concorrência, entendeu?`,
-  (l) => `Aqui é o ${nome1()}, da ${emp()} 🙂 Eu analiso negócios de ${cat(l)} em ${cid(l)} e reparei que a *${l.nome}* ${semSite(l)}${nota(l)}.\n\nQuando a pessoa pesquisa e não encontra como vocês trabalham, ela acaba fechando com o concorrente que aparece, sabe?`,
-  (l) => `Sou o ${nome1()}, da ${emp()}. Estou analisando as empresas de ${cat(l)} de ${cid(l)} e vi que a *${l.nome}* ${semSite(l)}${nota(l)}.\n\nIsso faz muito cliente que procura no Google ir direto pra concorrência, porque não consegue ver o serviço de vocês, entende?`,
-  (l) => `Prazer, sou o ${nome1()} da ${emp()}! Faço análise de empresas de ${cat(l)} aqui de ${cid(l)} e notei que a *${l.nome}* ${semSite(l)}${nota(l)}.\n\nEmpresa que não mostra o serviço pro público acaba perdendo cliente pra quem mostra, entendeu?`,
+  (l) => `Sou o ${nome1()}, da ${emp()} 🙂 Vi que a *${l.nome}* ${semSite(l)}${nota(l)}.\n\nQuem te procura no Google hoje não encontra seus serviços nem seu WhatsApp.`,
+  (l) => `Aqui é o ${nome1()}, da ${emp()}. Reparei uma coisa: a *${l.nome}* ${semSite(l)}${nota(l)}.\n\nQuem pesquisa vocês no Google fica sem saber preço, endereço e como chamar.`,
+  (l) => `Prazer, sou o ${nome1()} da ${emp()}! Notei que a *${l.nome}* ${semSite(l)}${nota(l)}.\n\nNo Google, quem procura ${cat(l)} acaba vendo primeiro quem tem site.`,
 ];
 export const pitch = (l) => pick(PITCH)(l);
 
-/* 3 — depois da resposta: valor, dor e objeções quebradas, com a prévia pronta */
+/* 3 — resolve a dor + quebra objeção + prévia pronta + chamada forte (curta) */
 const VALOR = [
-  (l, k) => `Hoje quem procura ${cat(l)} em ${cid(l)} pesquisa no Google, e quem aparece com site, fotos e botão de WhatsApp passa mais confiança e leva o cliente.\n\nPor isso já deixei uma prévia do site da *${l.nome}* pronta 👇\n${k}\n\nVocê não precisa fazer nada nem entender de internet${social(l) ? ', e ele não substitui o Instagram: soma' : ''}. O que achou?`,
-  (l, k) => `Montei uma prévia de como ficaria o site de vocês, com serviços, localização e WhatsApp num clique 👇\n${k}\n\nÉ a vitrine da *${l.nome}* aberta 24h: o cliente vê, confia e chama vocês em vez do concorrente. Dá uma olhada e me diz o que achou?`,
-  (l, k) => `Olha como ficou a prévia que eu fiz pra *${l.nome}* 👇\n${k}\n\nCom o site, quem pesquisa ${cat(l)} encontra vocês, vê o trabalho e já chama no WhatsApp. Sem complicação: eu cuido de tudo${social(l) ? ' e o Instagram continua do mesmo jeito' : ''}. Curtiu?`,
-  (l, k) => `Pra você visualizar, já preparei o site da *${l.nome}* 👇\n${k}\n\nAs pessoas escolhem quem passa mais confiança, e um site profissional faz exatamente isso: mostra o serviço, a localização e leva direto pro seu WhatsApp. Faz sentido pra vocês?`,
+  (l, k) => `Por isso já montei o site da *${l.nome}*, com suas fotos, avaliações e WhatsApp num clique 👇\n${k}\n\nNão precisa fazer nada e você só paga se aprovar. Coloco no ar hoje?`,
+  (l, k) => `Resolvi isso pra você: o site da *${l.nome}* já está pronto 👇\n${k}\n\nSem mensalidade, sem trabalho, e você só paga depois de aprovar. Bora colocar no ar?`,
+  (l, k) => `Olha como fica a *${l.nome}* com site próprio 👇\n${k}\n\nNão substitui o Instagram, soma. E você só paga se gostar. Posso ativar hoje?`,
 ];
 export const valor = (l, k) => pick(VALOR)(l, k);
+
+/* 3b — mais tarde, se não respondeu: agrega valor (curta, sem pressão) */
+const AGREGA = [
+  (l) => `Um detalhe que faz diferença: com o site, quem pesquisa ${cat(l)} no Google vê suas avaliações, fotos e já chama no WhatsApp, até de madrugada, sem você precisar responder direct por direct.`,
+  (l) => `Só complementando: o site fica no Google trabalhando por você 24h. O cliente vê seus serviços, sua localização e chama direto, sem depender de story nem de algoritmo.`,
+  (l) => `E um ponto que muita gente não percebe: cliente novo desconfia de quem só tem Instagram. Com site, a *${l.nome}* passa mais confiança na primeira impressão.`,
+];
+export const agrega = (l) => pick(AGREGA)(l);
 
 /* Instagram: logo depois da apresentação, já mandando a prévia (sem asterisco, o Direct não formata) */
 const IG_PREVIA = [
@@ -60,7 +66,7 @@ export const igPrevia = (l, k) => pick(IG_PREVIA)(l, k);
 
 /* Instagram por etapas, igual ao WhatsApp (uma etapa por vez, esperando a resposta). O Direct não formata *negrito*. */
 export function igEtapa(nome, l, k) {
-  const f = { oi, pitch, valor: (x) => valor(x, k), preco, objecao, fu1: (x) => fu1(x, k), fu2 }[nome];
+  const f = { oi, pitch, agrega, valor: (x) => valor(x, k), preco, objecao, fu1: (x) => fu1(x, k), fu2 }[nome];
   return f ? f(l).replace(/\*/g, '') : '';
 }
 
