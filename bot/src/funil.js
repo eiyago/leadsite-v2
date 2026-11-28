@@ -32,10 +32,23 @@ const OI = [
 export const oi = (l) => pick(OI)(l);
 
 /* 2 — quem sou + a dor (concorrência) */
+
+/* elogio com as avaliações REAIS do Google (nunca inventa: sem nota boa, a frase fica neutra) */
+const temElogio = (l) => Number(l.rating) >= 4.3 && Number(l.reviews) >= 10;
+const notaTxt = (l) => String(l.rating).replace('.', ',');
+const elogio = (l) => pick([
+  `com ${l.reviews} avaliações e nota ${notaTxt(l)}⭐ no Google`,
+  `nota ${notaTxt(l)}⭐ com ${l.reviews} avaliações`,
+  `${l.reviews} avaliações no Google, nota ${notaTxt(l)}⭐`,
+]);
+
 const PITCH = [
-  (l) => `Vi que a *${l.nome}* ainda não tem site 👀 Quem procura vocês no Google não acha seus serviços nem o WhatsApp.`,
-  (l) => `Sou o ${nome1()}, da ${emp()}. Reparei que a *${l.nome}* não aparece com site no Google, e muita gente pesquisa antes de chamar.`,
-  (l) => `A *${l.nome}* tá sem site, né? Quem pesquisa no Google acaba indo no concorrente que aparece 😕`,
+  (l) => temElogio(l) ? `Vi a *${l.nome}* aqui, ${elogio(l)}, parabéns! 👏 Mas tá sem site, né? Quem pesquisa no Google acaba indo no concorrente.` : `Vi a *${l.nome}* aqui e reparei que tá sem site, né? Quem pesquisa no Google acaba indo no concorrente.`,
+  (l) => temElogio(l) ? `Que reputação a *${l.nome}* tem: ${elogio(l)} 👏 Só que sem site, quem procura no Google fecha com outro.` : `A *${l.nome}* tá sem site, né? Quem procura no Google acaba fechando com outro.`,
+  (l) => temElogio(l) ? `Olhei a *${l.nome}* no Google: ${elogio(l)}, muito bom! Mas cadê o site? 😅 Tem cliente indo pro concorrente por isso.` : `Olhei a *${l.nome}* no Google e não achei site 😅 Tem cliente indo pro concorrente por isso.`,
+  (l) => temElogio(l) ? `Parabéns pela *${l.nome}*, ${elogio(l)} é coisa séria! Só faltou o site: quem pesquisa e não acha vai em outro.` : `Notei que a *${l.nome}* não tem site. Quem pesquisa e não acha acaba indo em outro.`,
+  (l) => temElogio(l) ? `Sou o ${nome1()}, da ${emp()}. Vi que a *${l.nome}* tem ${elogio(l)}, mas tá sem site, né? Aí o Google manda o cliente pro concorrente.` : `Sou o ${nome1()}, da ${emp()}. A *${l.nome}* tá sem site, né? Aí o Google manda o cliente pro concorrente.`,
+  (l) => temElogio(l) ? `Que bacana a *${l.nome}*, ${elogio(l)}! Pena que sem site muita gente nem chega até vocês no Google 😕` : `Pena que a *${l.nome}* tá sem site, muita gente nem chega até vocês pelo Google 😕`,
 ];
 export const pitch = (l) => pick(PITCH)(l);
 
@@ -44,6 +57,8 @@ const VALOR = [
   (l, k) => `Fiz o site de vocês, olha 👇\n${k}\n\nSó paga se gostar. Coloco no ar hoje?`,
   (l, k) => `Montei uma prévia pra *${l.nome}* 👇\n${k}\n\nCurtiu? Se aprovar, ativo hoje mesmo.`,
   (l, k) => `Olha como ficou 👇\n${k}\n\nSem mensalidade, e você só paga depois de ver. Bora?`,
+  (l, k) => `Já deixei o site da *${l.nome}* pronto 👇\n${k}\n\nSe gostar, coloco no ar ainda hoje. Pode ser?`,
+  (l, k) => `Dá uma olhada no que preparei pra vocês 👇\n${k}\n\nVocê só paga se aprovar. Ativo hoje?`,
 ];
 export const valor = (l, k) => pick(VALOR)(l, k);
 
@@ -52,6 +67,8 @@ const AGREGA = [
   (l) => `Detalhe: o site trabalha 24h no Google, até enquanto você tá atendendo 😉`,
   (l) => `Cliente novo confia mais em quem tem site. É a primeira impressão no Google.`,
   (l) => `E ajusto fotos e textos do jeito que você quiser, sem custo nenhum.`,
+  (l) => `Com o site, suas avaliações aparecem bonitas pra quem ainda não te conhece 👀`,
+  (l) => `O botão de WhatsApp fica em todo o site: o cliente chama com um toque.`,
 ];
 export const agrega = (l) => pick(AGREGA)(l);
 
@@ -75,6 +92,7 @@ const PRECO = [
   (l) => `Fica R$ 250, uma vez só, sem mensalidade. E você só paga depois de aprovar 👍`,
   (l) => `R$ 250, pagamento único. Coloco no ar, você confere e só depois paga. Fechado?`,
   (l) => `É R$ 250, sem mensalidade nenhuma. Ativo hoje e você paga depois de ver. Bora?`,
+  (l) => `Sai por R$ 250, uma vez só. Você vê no ar primeiro e depois paga. Combinado?`,
 ];
 export const preco = (l) => pick(PRECO)(l);
 
@@ -82,6 +100,7 @@ export const preco = (l) => pick(PRECO)(l);
 const OBJECAO = [
   (l) => `Entendo! Faço por R$ 150 pra você, e só paga depois de ver no ar. Pode ser?`,
   (l) => `Consigo por R$ 150 hoje 🤝 Coloco no ar, você aprova e paga. Bora?`,
+  (l) => `Tranquilo! Deixo por R$ 150, e você só paga se aprovar. Fechamos?`,
 ];
 export const objecao = (l) => pick(OBJECAO)(l);
 
