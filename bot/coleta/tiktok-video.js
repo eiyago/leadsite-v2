@@ -1,13 +1,13 @@
 // Gera um vídeo vertical (1080x1920, MP4, ~18s) da Nexo Digital DENTRO da página do TikTok Studio e entrega ao campo de upload.
 // Uso (javascript_tool na aba tiktok.com/tiktokstudio/upload): defina window.TK = {...} e cole este arquivo inteiro.
 // window.TK = { gancho: ['Sua empresa','aparece no','Google?'], dor1: ['Quem pesquisa','e não te acha…'], dor2: ['vai direto pro','concorrente.'],
-//               segmento: 'BARBEARIA EM FOZ DO IGUAÇU', nome: ['Barbearia', 'Modelo'], botao: 'Agendar no WhatsApp' }
+//               segmento: 'BARBEARIA NA SUA CIDADE', nome: ['Barbearia', 'Modelo'], botao: 'Agendar no WhatsApp' }
 // Lições: o painel pode estar escondido → o laço usa MessageChannel (não congela) + captureStream(0)/requestFrame;
 // o TikTok só aceitou MP4 (video/mp4;codecs=avc1), WebM do MediaRecorder foi ignorado. Descrição: colar hashtags e depois
 // inserir o texto no início com execCommand('insertText'); publicar com button[data-e2e="post_video_button"].
 (async () => {
   const K = Object.assign({ gancho: ['Sua empresa', 'aparece no', 'Google?'], dor1: ['Quem pesquisa', 'e não te acha…'], dor2: ['vai direto pro', 'concorrente.'],
-    segmento: 'BARBEARIA EM FOZ DO IGUAÇU', nome: ['Barbearia', 'Modelo'], botao: 'Agendar no WhatsApp' }, window.TK || {});
+    segmento: 'BARBEARIA NA SUA CIDADE', nome: ['Barbearia', 'Modelo'], botao: 'Agendar no WhatsApp' }, window.TK || {});
   const W = 1080, H = 1920, F = '"Segoe UI","Helvetica Neue",Arial,sans-serif', D = 18, FPS = 30;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
