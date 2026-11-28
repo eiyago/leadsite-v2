@@ -64,11 +64,11 @@ export function igEtapa(nome, l, k) {
   return f ? f(l).replace(/\*/g, '') : '';
 }
 
-/* 4 — preço (desde 28/11, pedido do usuário): preço de lançamento R$150 (normal R$250), sem mensalidade, paga depois de aprovar */
+/* 4 — preço (regra do usuário, 28/11 à noite): valor cheio R$250 primeiro; R$150 só no follow-up/objeção. Paga depois de aprovar. */
 const PRECO = [
-  (l) => `O site normal sai por ${money(CFG.preco)}, mas estou com *preço de lançamento* pros primeiros clientes: *${money(CFG.precoPromo)}*, pagamento único e sem mensalidade 🚀\n\nE você só paga depois de ver o site da *${l.nome}* no ar e aprovar. Quer que eu ative?`,
-  (l) => `Nesse lançamento tá saindo por *${money(CFG.precoPromo)}* (o valor normal é ${money(CFG.preco)}), uma vez só, sem mensalidade 🙌\n\nEu coloco o site da *${l.nome}* no ar, você confere e só depois paga. Bora?`,
-  (l) => `Pros primeiros clientes fiz um preço de lançamento: *${money(CFG.precoPromo)}* em vez de ${money(CFG.preco)}, sem mensalidade. Ajusto texto, fotos e cores sem custo.\n\nPagamento só depois que você aprovar o site da *${l.nome}*. Posso deixar no ar?`,
+  (l) => `O investimento é de *${money(CFG.preco)}*, pagamento único e *sem mensalidade* 🚀\n\nE você só paga depois de ver o site da *${l.nome}* no ar e aprovar. Quer que eu ative?`,
+  (l) => `Fica *${money(CFG.preco)}* uma vez só, sem mensalidade nenhuma 🙌\n\nEu coloco o site da *${l.nome}* no ar, você confere e só depois paga. Bora?`,
+  (l) => `É *${money(CFG.preco)}*, pagamento único e sem mensalidade. Ajusto texto, fotos e cores sem custo.\n\nPagamento só depois que você aprovar o site da *${l.nome}*. Posso deixar no ar?`,
 ];
 export const preco = (l) => pick(PRECO)(l);
 

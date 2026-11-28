@@ -17,9 +17,11 @@ function score(l) {
   s += l.rating >= 4.5 ? 15 : l.rating >= 4 ? 8 : 0;
   s += l.reviews >= 100 ? 20 : l.reviews >= 30 ? 12 : l.reviews >= 10 ? 6 : 0;
   s += l.mobile ? 20 : l.telDigits ? 6 : -25;
-  // negócio pequeno, atendido pelo dono (WhatsApp celular + poucas avaliações reais): converte melhor
-  if (l.mobile && l.reviews >= 3 && l.reviews <= 80) s += 8;
-  if (l.reviews > 400) s -= 5;
+  // perfil ideal (usuário, 28/11): negócio JÁ ESTABELECIDO em que o dono ainda cuida das redes e do WhatsApp —
+  // tem clientela (20–300 avaliações) e celular do dono; nem micro (paga pouco) nem rede grande (tem equipe/agência)
+  if (l.mobile && l.reviews >= 20 && l.reviews <= 300) s += 12;
+  if (l.reviews < 10) s -= 10;
+  if (l.reviews > 500) s -= 12;
   s = Math.max(0, Math.min(100, s));
   return { score: s, temp: s >= 70 ? 'quente' : s >= 45 ? 'morno' : 'frio' };
 }
