@@ -37,7 +37,7 @@ export const oi = (l) => pick(OI)(l);
 const temElogio = (l) => Number(l.rating) >= 4.3 && Number(l.reviews) >= 10;
 const notaTxt = (l) => String(l.rating).replace('.', ',');
 const elogio = (l) => pick([
-  `com ${l.reviews} avaliações e nota ${notaTxt(l)}⭐ no Google`,
+  `${l.reviews} avaliações e nota ${notaTxt(l)}⭐`,
   `nota ${notaTxt(l)}⭐ com ${l.reviews} avaliações`,
   `${l.reviews} avaliações no Google, nota ${notaTxt(l)}⭐`,
 ]);
