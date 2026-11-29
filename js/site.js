@@ -131,6 +131,8 @@ var LSite = (function () {
     var dk = d.dir || pick(r, NICHE_DIRS[nk] || ['clean']); var D = DIRS[dk];
     var pal = Object.assign({}, N.pal[(d.p != null ? d.p : Math.floor(r() * N.pal.length)) % N.pal.length]);
     if (D.pal && d.p == null) pal = D.pal(pal, r, N);
+    /* regra do usuário (29/11): nada de site branco — fundo claro vira escuro premium, mantendo o destaque */
+    if (lum(pal.bg) > .5) { pal = { bg: pick(r, ['#0b0b0f', '#0d0f14', '#100e0c']), fg: '#f2f0ea', ac: lum(pal.ac) < .25 ? '#d4a843' : pal.ac }; }
     if (d.ac) pal.ac = d.ac;
     var okFonts = D.fonts.filter(function (f) { return N.fonts.indexOf(f) >= 0; });
     var font = LS_FONTS[d.f != null ? d.f : pick(r, okFonts.length ? okFonts : D.fonts)];
@@ -157,7 +159,7 @@ var LSite = (function () {
       nk: nk, N: N, r: r, ci: ci, fill: fill, pal: pal, font: font, photos: photos, stock: stock, own: own.length,
       dir: dk, dirLabel: D.label,
       dark: lum(pal.bg) < .35,
-      hero: d.hl2 || pick(r, D.heroes),
+      hero: d.hl2 || 'full', /* regra do usuário (29/11): abertura sempre com foto do ramo no fundo */
       svcL: (d.sv || []).some(function (x) { return x[3]; }) ? 'cards' : pick(r, D.svc),
       rad: pick(r, D.rad),
       btn: D.btn,
@@ -548,7 +550,7 @@ var LSite = (function () {
     /* hero */
     var hero;
     if (P.hero === 'full') {
-      hero = '<header class="hero h-full"><div class="h-bg" data-px=".1"><img src="' + ph[0] + '" alt="' + esc(d.n) + '" fetchpriority="high"></div><div class="h-sh"></div>' +
+      hero = '<header class="hero h-full"><div class="h-bg" data-px=".1"><img src="' + esc(d.hb || ph[0]) + '" alt="' + esc(d.n) + '" fetchpriority="high"></div><div class="h-sh"></div>' +
         '<div class="wrap"><span class="eyb" data-r>' + esc(P.kick) + '</span><h1 class="disp">' + words(P.head) + '</h1><p class="lead" data-r style="--d:.6s">' + esc(P.sub) + '</p>' +
         '<div class="cta" data-r style="--d:.75s">' + btnWA() + btnSec + '</div>' + chip + '</div><div class="h-seal" data-r="scale" style="--d:1s">' + sealHtml() + '</div><a class="scroll" href="#servicos">Rolar</a></header>';
     } else if (P.hero === 'split') {
