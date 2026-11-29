@@ -124,7 +124,7 @@ var LSite = (function () {
     imovel: ['Imóveis e ambientes', 'Ambientes da {n}'], fitness: ['Estrutura', 'Onde você treina'], servico: ['Galeria', 'Por dentro da {n}'] };
 
   function plan(d) {
-    var nk = d.k || nicheOf(d.c); var N = LS_NICHES[nk];
+    var nk = d.k || nicheOf(d.c); if (!LS_NICHES[nk]) nk = nicheOf(d.c) || "generico"; if (!LS_NICHES[nk]) nk = "generico"; var N = LS_NICHES[nk];
     var r = rng(hash(cleanName(d.n) + '|' + (d.v || 0)));
     var ci = String(d.ci || '').split(',')[0].trim();
     var fill = function (s) { return String(s).replace(/\{n\}/g, d.n || '').replace(/\{ci\}/g, ci || 'sua cidade'); };
