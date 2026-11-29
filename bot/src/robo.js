@@ -137,7 +137,7 @@ async function proximoNovo() {
 }
 
 /* follow-ups do funil: só para quem ficou sem responder a MINHA última mensagem
-   FU1 (promo R$150): 3h depois, no mesmo dia; se já estiver tarde, na manhã seguinte
+   FU1 (promo R$150): 2 dias depois (no 1º dia só quando o usuário mandar)
    FU2 (último contato): 2 a 3 dias depois do FU1 · sem resposta 4 dias depois → perdido */
 const ultimaReal = (l) => [...(l.conversa || [])].reverse().find((m) => m.papel !== 'auto');
 function proximoFollowup() {
@@ -148,7 +148,7 @@ function proximoFollowup() {
     const horas = (Date.now() - new Date(u.em)) / 36e5;
     const mesmoDia = new Date(u.em).toLocaleDateString('sv-SE', { timeZone: CFG.fuso }) === t.data;
     const fu = l.fu || 0;
-    if (fu === 0 && horas >= 3 && (!mesmoDia || t.hora < 17)) return { l, n: 1 };
+    if (fu === 0 && horas >= 48) return { l, n: 1 }; // regra do usuário (29/11): follow-up automático só 2 dias depois; no 1º dia, só quando ele mandar
     if (fu === 1 && horas >= 44) return { l, n: 2 };
     if (fu >= 2 && horas >= 96) DB.upsert({ id: l.id, etapa: 'perdido' });
   }

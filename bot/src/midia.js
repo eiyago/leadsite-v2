@@ -94,11 +94,14 @@ export async function salvarMidia(id, k = {}) {
   if (k.sobre) sx.ab = String(k.sobre).slice(0, 600);
   if (/^#[0-9a-f]{6}$/i.test(k.cor || '')) sx.ac = k.cor;
   if (k.servicos?.length && k.servicos.some((s) => s[3])) sx.sv = sx.sv.map((s, i) => [...s, k.servicos[i]?.[3] || '']); // foto por serviço (url real)
+  if (k.estilo) sx.dir = String(k.estilo); // direção visual (luxo, noturno, urbano...)
+  if (k.fundo) sx.hb = String(k.fundo); // foto do ramo no fundo da abertura
   if (k.nicho) sx.k = String(k.nicho); // corrige o tipo de negócio quando a categoria do Google engana (ex.: podologia cadastrada como manicure)
   const up = { id, sx, midiaEm: new Date().toISOString(), linkPrevia: null };
   if (fotos.length) up.fotos = fotos;
   if (k.avaliacoes?.length) up.avaliacoes = k.avaliacoes.slice(0, 6).map((v) => ({ a: String(v.a || 'Cliente').slice(0, 60), r: Number(v.r) || 5, t: String(v.t).length > 280 ? String(v.t).slice(0, 277).trim() + '…' : String(v.t) }));
   if (k.horarios?.length) up.horarios = k.horarios;
+  if (k.categoria) up.categoria = String(k.categoria).slice(0, 60); // categoria certa quando a do Google engana (ex.: loja cadastrada como estética)
   if (k.bio) up.resumo = String(k.bio).slice(0, 400);
   if (existsSync(pasta) && (logo || fotos.length)) agendarPublicacao();
   DB.upsert(up);

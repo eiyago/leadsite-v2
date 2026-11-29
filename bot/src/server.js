@@ -83,7 +83,7 @@ export function iniciarServidor() {
         const horas = (Date.now() - new Date(l.igEm)) / 36e5; const fu = l.fu || 0;
         let devido = null;
         if (l.etapa === 'ig_oi' && horas >= 24) devido = 'pitch';
-        else if (l.etapa !== 'ig_oi' && fu === 0 && horas >= 3 && (dataBR(l.igEm) !== t.data || t.hora < 17)) devido = 'fu1';
+        else if (l.etapa !== 'ig_oi' && fu === 0 && horas >= 48) devido = 'fu1'; // regra do usuário (29/11): no 1º dia o follow-up só quando ele mandar; sozinho só 2 dias depois
         else if (fu === 1 && horas >= 44) devido = 'fu2';
         else if (fu >= 2 && horas >= 96) devido = 'perdido';
         return { id: l.id, nome: l.nome, insta: handle(l), etapa: l.etapa, fu, desde: l.igEm, horas: Math.round(horas * 10) / 10, devido };
