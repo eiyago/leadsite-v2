@@ -259,6 +259,21 @@ var LS_NICHES = {
     fonts: [0, 5, 1],
     img: ['1504307651254-35680f356dfd', '1581578731548-c64695cc6952', '1503387762-592deb58ef4e', '1621905252507-b35492cc74b4', '1558618666-fcd25c85cd64', '1572981779307-38b8cabb2407', '1562259949-e8e7689d7828', '1521783593447-5702b9bfd267'],
   },
+  loja: {
+    re: /loja|produtos|com[eé]rcio|varejo|distribuidora|atacado/i, svcT: 'Nossos produtos', cta: 'Comprar no WhatsApp', short: 'Comprar', wa: 'Olá! Vim pelo site e quero saber de um produto.',
+    kick: ['Em {ci}', 'Produtos de qualidade', 'Envio rápido'],
+    heads: ['Os produtos certos, com quem entende', 'Qualidade que você vê no resultado', 'Tudo o que você procura em um só lugar'],
+    subs: ['Escolha o produto e chame no WhatsApp: a gente tira suas dúvidas e envia rapidinho.', 'Produtos selecionados e atendimento de quem usa e entende.', 'Fale com a gente pelo WhatsApp e receba a indicação certa.'],
+    svc: [['Produtos selecionados', 'Qualidade em primeiro lugar.'], ['Orientação de uso', 'Dicas de quem entende.'], ['Envio rápido', 'Receba sem complicação.'], ['Pagamento facilitado', 'Do jeito que for melhor pra você.'], ['Atendimento no WhatsApp', 'Resposta rápida.'], ['Reposição constante', 'Novidades toda semana.']],
+    perks: [['Produtos originais', 'Marcas de confiança.'], ['Envio rápido', 'Sem enrolação.'], ['WhatsApp', 'Tire dúvidas antes de comprar.'], ['Preço justo', 'Transparência sempre.']],
+    about: ['A {n} reúne os produtos certos com atendimento de quem entende do assunto.', 'Qualidade, transparência e agilidade fazem parte do nosso dia a dia.'],
+    aboutT: ['Quem somos', 'Feito por quem entende', 'Qualidade em cada produto'],
+    marq: ['Qualidade', 'Envio rápido', 'Originais', 'WhatsApp', 'Preço justo', 'Novidades'],
+    ctaT: ['Bora comprar?', 'Fale com a gente agora', 'Peça já o seu'],
+    pal: [{ bg: '#0b0b0f', fg: '#f2f2f2', ac: '#f5b400' }, { bg: '#0f172a', fg: '#f1f5f9', ac: '#38bdf8' }, { bg: '#f7f6f2', fg: '#141414', ac: '#e4572e' }],
+    fonts: [3, 5, 4, 0],
+    img: ['1607860108855-64acf2078ed9', '1520340356584-f9917d1eea6f', '1601362840469-51e4d8d58785', '1489824904134-891ab64532f1', '1556761175-5973dc0f32e7'],
+  },
   generico: {
     re: /.*/, svcT: 'O que oferecemos', cta: 'Chamar no WhatsApp', short: 'Contato', wa: 'Olá! Vim pelo site e gostaria de mais informações.',
     kick: ['Em {ci}', 'Qualidade e confiança', 'Perto de você'],
@@ -275,4 +290,4 @@ var LS_NICHES = {
     img: ['1497366811353-6870744d04b2', '1521737604893-d14cc237f11d', '1556761175-5973dc0f32e7', '1600880292203-757bb62b4baf', '1513694203232-719a280e022f'],
   },
 };
-var LS_NICHE_ORDER = ['barbearia', 'oficina', 'estetica', 'unhas', 'salao', 'pizzaria', 'hamburgueria', 'cafe', 'restaurante', 'academia', 'pet', 'odonto', 'clinica', 'oficina', 'escritorio', 'imobiliaria', 'obras', 'generico'];
+var LS_NICHE_ORDER = ['barbearia', 'oficina', 'estetica', 'unhas', 'salao', 'pizzaria', 'hamburgueria', 'cafe', 'restaurante', 'academia', 'pet', 'odonto', 'clinica', 'oficina', 'escritorio', 'imobiliaria', 'obras', 'loja', 'generico'];
