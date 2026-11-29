@@ -259,6 +259,21 @@ var LS_NICHES = {
     fonts: [0, 5, 1],
     img: ['1504307651254-35680f356dfd', '1581578731548-c64695cc6952', '1503387762-592deb58ef4e', '1621905252507-b35492cc74b4', '1558618666-fcd25c85cd64', '1572981779307-38b8cabb2407', '1562259949-e8e7689d7828', '1521783593447-5702b9bfd267'],
   },
+  tatuagem: {
+    re: /tatua|tattoo|piercing|body ?art/i, svcT: 'O que fazemos', cta: 'Pedir orçamento no WhatsApp', short: 'Orçamento', wa: 'Olá! Vim pelo site e quero fazer um orçamento.',
+    kick: ['Em {ci}', 'Arte na pele', 'Agenda aberta'],
+    heads: ['Transforme sua ideia em arte', 'Arte na pele, feita com precisão', 'Sua próxima tattoo começa aqui'],
+    subs: ['Tatuagem, piercing e estética com quem leva arte a sério. Chama no WhatsApp e faça seu orçamento.', 'Do desenho ao último traço, feito com amor e precisão.', 'Conta sua ideia: a gente transforma em arte.'],
+    svc: [['Tatuagem', 'Projetos autorais e fechamentos.'], ['Piercing', 'Joias e procedimento seguro.'], ['Orçamento', 'Conta sua ideia pelo WhatsApp.'], ['Cover-up', 'Renove uma tattoo antiga.'], ['Fine line', 'Traço fino e delicado.'], ['Vale presente', 'Dê arte de presente.']],
+    perks: [['Artistas experientes', 'Cada traço com precisão.'], ['Biossegurança', 'Material descartável e esterilizado.'], ['Projeto exclusivo', 'Sua ideia, do seu jeito.'], ['Orçamento no WhatsApp', 'Resposta rápida.']],
+    about: ['O {n} é o lugar de quem quer arte de verdade na pele.', 'Atendimento com hora marcada, ambiente acolhedor e artistas que levam cada projeto a sério.'],
+    aboutT: ['Feito com amor e precisão', 'Arte que fica pra sempre', 'O estúdio'],
+    marq: ['Tatuagem', 'Piercing', 'Arte', 'Precisão', 'Projetos exclusivos', 'Agenda aberta'],
+    ctaT: ['Bora tatuar?', 'Agenda aberta', 'Faça seu orçamento'],
+    pal: [{ bg: '#09090b', fg: '#f2f0ea', ac: '#c8102e' }, { bg: '#0b0b0f', fg: '#f2f2f2', ac: '#d4a843' }, { bg: '#0d0f14', fg: '#eef0f7', ac: '#9b5cff' }],
+    fonts: [0, 1, 7, 8],
+    img: ['1565058379802-bbe93b2f703a', '1611501275019-9b5cda994e8d', '1598371839696-5c5bb00bdc28', '1562962230-16e4623d36e6'],
+  },
   loja: {
     re: /loja|produtos|com[eé]rcio|varejo|distribuidora|atacado/i, svcT: 'Nossos produtos', cta: 'Comprar no WhatsApp', short: 'Comprar', wa: 'Olá! Vim pelo site e quero saber de um produto.',
     kick: ['Em {ci}', 'Produtos de qualidade', 'Envio rápido'],
@@ -290,4 +305,4 @@ var LS_NICHES = {
     img: ['1497366811353-6870744d04b2', '1521737604893-d14cc237f11d', '1556761175-5973dc0f32e7', '1600880292203-757bb62b4baf', '1513694203232-719a280e022f'],
   },
 };
-var LS_NICHE_ORDER = ['barbearia', 'oficina', 'estetica', 'unhas', 'salao', 'pizzaria', 'hamburgueria', 'cafe', 'restaurante', 'academia', 'pet', 'odonto', 'clinica', 'oficina', 'escritorio', 'imobiliaria', 'obras', 'loja', 'generico'];
+var LS_NICHE_ORDER = ['barbearia', 'oficina', 'estetica', 'unhas', 'salao', 'pizzaria', 'hamburgueria', 'cafe', 'restaurante', 'academia', 'pet', 'odonto', 'clinica', 'oficina', 'escritorio', 'imobiliaria', 'obras', 'tatuagem', 'loja', 'generico'];

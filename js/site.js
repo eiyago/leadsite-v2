@@ -105,13 +105,13 @@ var LSite = (function () {
     restaurante: ['editorial', 'acolhedor', 'urbano', 'luxo', 'retro'], academia: ['urbano', 'clean', 'noturno', 'brutal'],
     pet: ['acolhedor', 'clean', 'retro'], odonto: ['clean', 'editorial', 'suico', 'luxo'], clinica: ['clean', 'acolhedor', 'suico', 'luxo'],
     oficina: ['urbano', 'clean', 'brutal', 'noturno'], escritorio: ['editorial', 'clean', 'suico', 'luxo'],
-    imobiliaria: ['editorial', 'clean', 'luxo', 'suico'], obras: ['urbano', 'clean', 'brutal', 'suico'], generico: ['clean', 'editorial', 'acolhedor', 'suico', 'retro'],
+    imobiliaria: ['editorial', 'clean', 'luxo', 'suico'], obras: ['urbano', 'clean', 'brutal', 'suico'], generico: ['clean', 'editorial', 'acolhedor', 'suico', 'retro'], tatuagem: ['noturno', 'urbano', 'brutal', 'editorial'], loja: ['luxo', 'noturno', 'urbano'],
   };
 
   /* arquitetura por segmento: cada grupo tem sua própria ordem de seções e títulos */
   var SEG = { barbearia: 'beleza', salao: 'beleza', unhas: 'beleza', estetica: 'saude', clinica: 'saude', odonto: 'saude',
     restaurante: 'comida', pizzaria: 'comida', hamburgueria: 'comida', cafe: 'comida', imobiliaria: 'imovel', academia: 'fitness',
-    oficina: 'servico', obras: 'servico', escritorio: 'servico', pet: 'servico', generico: 'servico' };
+    oficina: 'servico', obras: 'servico', escritorio: 'servico', pet: 'servico', generico: 'servico', tatuagem: 'beleza', loja: 'servico' };
   var ORDEM = {
     beleza: ['hero', 'marquee', 'services', 'team', 'gallery', 'about', 'reviews', 'igFeed', 'perks', 'band', 'contact', 'faq'],
     saude: ['hero', 'about', 'services', 'team', 'perks', 'reviews', 'gallery', 'band', 'contact', 'faq'],
