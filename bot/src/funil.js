@@ -87,6 +87,29 @@ export function igEtapa(nome, l, k) {
   return f ? f(l).replace(/\*/g, '') : '';
 }
 
+
+/* TABELA NOVA (usuário, 04/12): vale para leads abordados a partir de 04/12 à noite.
+   Preço R$500 (site completo + painel do dono com números reais) · follow-up dia 2: R$250 · dia 4: pergunta sincera. */
+const CORTE_NOVOS = '2026-12-04T23:00:00Z';
+export const tabelaNova = (l) => { const ini = l.igInicio || l.abordadoEm; return !ini || ini >= CORTE_NOVOS; };
+const PRECO_N = [
+  (l) => `Fica R$ 500, uma vez só, sem mensalidade: site completo + um painel só seu pra ver as visitas e os cliques no WhatsApp. E você só paga depois de aprovar 👍`,
+  (l) => `R$ 500, pagamento único. Site completo e painel com seus números reais. Coloco no ar, você confere e só depois paga. Fechado?`,
+  (l) => `É R$ 500, sem mensalidade nenhuma, já com o painel pra você acompanhar quem visita e quem chama. Você paga depois de ver. Bora?`,
+];
+const OBJECAO_N = [
+  (l) => `Entendo! Consigo fazer por R$ 250 pra você, e só paga depois de ver no ar. Pode ser?`,
+  (l) => `Tranquilo! Deixo por R$ 250, com o painel incluso, e você só paga se aprovar. Fechamos?`,
+];
+const FU1_N = [
+  (l, k) => `Oi! Liberei uma condição pro site da *${l.nome}*: de R$ 500 por R$ 250, sem mensalidade 🔥${k ? `\n${k}` : ''}\n\nQuer que eu coloque no ar?`,
+  (l, k) => `Passando rapidinho: consigo o site da *${l.nome}* por R$ 250 (era R$ 500), pagando só depois de aprovar.${k ? `\n${k}` : ''}\n\nPosso ativar?`,
+];
+const FU2_N = [
+  (l) => `Vou ser bem sincero: quanto você estaria disposto a investir pra não perder nenhuma venda pro concorrente no Google? Me fala um valor que eu vejo se consigo 🙂`,
+  (l) => `Sem rodeio: quanto valeria pra você não perder mais nenhum cliente que te procura no Google? Me diz um número e eu tento fechar com você.`,
+];
+
 /* 4 — preço (regra do usuário, 28/11 à noite): valor cheio R$250 primeiro; R$150 só no follow-up/objeção. Paga depois de aprovar. */
 const PRECO = [
   (l) => `Fica R$ 250, uma vez só, sem mensalidade. E você só paga depois de aprovar 👍`,
@@ -94,7 +117,7 @@ const PRECO = [
   (l) => `É R$ 250, sem mensalidade nenhuma. Ativo hoje e você paga depois de ver. Bora?`,
   (l) => `Sai por R$ 250, uma vez só. Você vê no ar primeiro e depois paga. Combinado?`,
 ];
-export const preco = (l) => pick(PRECO)(l);
+export const preco = (l) => pick(tabelaNova(l) ? PRECO_N : PRECO)(l);
 
 /* objeção ("caro", "vou pensar") depois do preço: tira o risco — paga só depois de aprovar */
 const OBJECAO = [
@@ -102,21 +125,21 @@ const OBJECAO = [
   (l) => `Consigo por R$ 150 hoje 🤝 Coloco no ar, você aprova e paga. Bora?`,
   (l) => `Tranquilo! Deixo por R$ 150, e você só paga se aprovar. Fechamos?`,
 ];
-export const objecao = (l) => pick(OBJECAO)(l);
+export const objecao = (l) => pick(tabelaNova(l) ? OBJECAO_N : OBJECAO)(l);
 
 /* follow-up 1 — mesmo dia (ou manhã seguinte): a promoção de R$150 */
 const FU1 = [
   (l, k) => `Oi! Consigo fazer o site da *${l.nome}* por R$ 150 hoje 🔥${k ? `\n${k}` : ''}\n\nQuer que eu ative?`,
   (l, k) => `Passando rapidinho: liberei R$ 150 pro site da *${l.nome}*, sem mensalidade.${k ? `\n${k}` : ''}\n\nPosso colocar no ar?`,
 ];
-export const fu1 = (l, k) => pick(FU1)(l, k);
+export const fu1 = (l, k) => pick(tabelaNova(l) ? FU1_N : FU1)(l, k);
 
 /* follow-up 2 — dia 2/3: último contato, promoção de pé, agradecimento */
 const FU2 = [
   (l) => `Último recado pra não incomodar 🙂 Se quiser o site por R$ 150, é só responder "quero".`,
   (l) => `Vou parar por aqui 🙂 A condição de R$ 150 continua, é só me chamar se quiser.`,
 ];
-export const fu2 = (l) => pick(FU2)(l);
+export const fu2 = (l) => pick(tabelaNova(l) ? FU2_N : FU2)(l);
 
 /* entende a resposta sem IA */
 const OPTOUT = /n[aã]o (tenho|temos|tem) interesse|sem interesse|n[aã]o (quero|queremos|preciso|precisamos)|n[aã]o precisa|para(r)? de (mandar|enviar)|n[aã]o (me )?(mande|mandem|envie)|remov|descadastr|engano|n[uú]mero errado|n[aã]o (é|e) (aqui|daqui)|bloque|denunci|spam|j[aá] (tenho|temos|possuo|possu[ií]mos) (um )?site|j[aá] (estamos|estou) fazendo|n[aã]o obrigad/i;
