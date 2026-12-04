@@ -524,7 +524,8 @@ var LSite = (function () {
     d = Object.assign({}, d, { n: d.dn || cleanName(d.n) });
     var P = plan(d), N = P.N, ph = P.photos, r = P.r;
     var tel = String(d.t || '').replace(/\D/g, ''); if (tel.indexOf('55') === 0 && tel.length >= 12) tel = tel.slice(2);
-    var wa = tel.length >= 10 ? 'https://wa.me/55' + tel + '?text=' + encodeURIComponent(N.wa) : '#contato';
+    var wo = String(d.wo || '').replace(/\D/g, ''); /* número do agente de IA (Oliosta) do cliente, se tiver */
+    var wa = wo.length >= 12 ? 'https://wa.me/' + wo + '?text=' + encodeURIComponent(N.wa) : tel.length >= 10 ? 'https://wa.me/55' + tel + '?text=' + encodeURIComponent(N.wa) : '#contato';
     var mapsQ = encodeURIComponent((d.n || '') + ' ' + (d.a || ''));
     var mapsUrl = d.m || 'https://www.google.com/maps/search/?api=1&query=' + mapsQ;
     var rating = d.r ? String(d.r).replace('.', ',') : '';

@@ -94,6 +94,7 @@ export async function salvarMidia(id, k = {}) {
   if (k.sobre) sx.ab = String(k.sobre).slice(0, 600);
   if (/^#[0-9a-f]{6}$/i.test(k.cor || '')) sx.ac = k.cor;
   if (k.servicos?.length && k.servicos.some((s) => s[3])) sx.sv = sx.sv.map((s, i) => [...s, k.servicos[i]?.[3] || '']); // foto por serviço (url real)
+  if (k.whatsappAgente) sx.wo = String(k.whatsappAgente).replace(/\D/g, ''); // site + agente Oliosta: botão cai no agente do cliente
   if (k.estilo) sx.dir = String(k.estilo); // direção visual (luxo, noturno, urbano...)
   if (k.fundo) sx.hb = String(k.fundo); // foto do ramo no fundo da abertura
   if (k.nicho) sx.k = String(k.nicho); // corrige o tipo de negócio quando a categoria do Google engana (ex.: podologia cadastrada como manicure)
