@@ -93,15 +93,21 @@ function bindGerar() {
     try {
       const lead = S.crm[l0.id] ? Object.assign(S.crm[l0.id], l0) : addToCRM(l0, 'base', true);
       saveCRM();
-      await efetivar(lead);
+      /* robô cria o acesso do dono: site oficial com painel escondido + senha (para enviar ao cliente) */
+      let ac = null;
+      try { const r = await fetch(roboBase() + '/lead/' + encodeURIComponent(lead.id) + '/efetivar', { method: 'POST' }); ac = await r.json(); if (!ac.ok) { toast('Acesso do dono: ' + (ac.erro || 'falhou')); ac = null; } } catch { ac = null; }
+      if (ac) { lead.oficial = ac.site; lead.painelSenha = ac.senha; lead.painelAcesso = ac.acesso; lead.efetivado = LV.now(); if (lead.stage !== 'convertido') setStage(lead.id, 'convertido'); saveCRM(); }
+      else await efetivar(lead);
       if (!lead.oficial) throw new Error('não consegui gerar o link oficial');
       G.lead = lead;
-      const wa = lead.wa ? `https://wa.me/${lead.wa}?text=${encodeURIComponent(`Pronto! O site da ${lead.nome} já está no ar 🚀\n${lead.oficial}`)}` : '';
+      const msg = ac ? ac.mensagem : `Pronto! O site da ${lead.nome} já está no ar 🚀\n${lead.oficial}`;
+      const wa = lead.wa ? `https://wa.me/${lead.wa}?text=${encodeURIComponent(msg)}` : '';
       $('#gerarOut').innerHTML = `<div class="gerar-ok"><b>✅ Site efetivado (oficial, sem faixa de prévia)</b><input readonly value="${esc(lead.oficial)}" onclick="this.select()">
-        <div class="row actions"><button type="button" class="btn primary" id="gCopiarOf">Copiar link oficial</button><a class="btn" href="${esc(lead.oficial)}" target="_blank" rel="noopener">Abrir</a>
+        ${ac ? `<b style="display:block;margin-top:12px">🔐 Painel do dono</b><small>Senha: <b style="font-size:18px;letter-spacing:.08em">${esc(ac.senha)}</b> · entrar: abrir o site e tocar 3x no rodapé (ou o link com #painel)</small><textarea readonly rows="6" onclick="this.select()" style="width:100%;margin-top:8px">${esc(msg)}</textarea>` : '<small>Painel do dono indisponível (robô desligado ou Supabase sem o SQL).</small>'}
+        <div class="row actions"><button type="button" class="btn primary" id="gCopiarOf">${ac ? 'Copiar mensagem com login' : 'Copiar link oficial'}</button><a class="btn" href="${esc(lead.oficial)}" target="_blank" rel="noopener">Abrir</a>
         ${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Mandar no WhatsApp</a>` : ''}
         <button type="button" class="btn" id="gCRMOf">Abrir no CRM</button></div></div>`;
-      $('#gCopiarOf').onclick = () => copy(lead.oficial);
+      $('#gCopiarOf').onclick = () => copy(ac ? msg : lead.oficial);
       $('#gCRMOf').onclick = () => { S.drawer.tab = 'site'; openDrawer(lead.id); };
     } catch (err) { toast('Erro: ' + err.message); } finally { btn.disabled = false; btn.textContent = '✅ Efetivar site'; }
   };

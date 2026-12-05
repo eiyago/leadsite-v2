@@ -89,9 +89,6 @@
           <div><span>Foram pro Instagram</span><b>${d30.instagram || 0}</b></div>
         </div></div>
       </div>
-      ${(d30.whatsapp || 0) > 0 ? `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-color:#3a3320">
-        <div><h2 style="margin-bottom:4px">${d30.whatsapp} pessoas chamaram você no WhatsApp</h2><p style="color:var(--mut);font-size:14px">Com um atendente de IA, todas recebem resposta na hora, até de madrugada, e você só fala com quem quer comprar.</p></div>
-        <a href="https://is.gd/q5cWnn" target="_blank" rel="noopener" style="background:var(--ac);color:#111;font-weight:700;padding:12px 18px;border-radius:999px;text-decoration:none;white-space:nowrap">Quero o atendente com IA</a></div>` : ''}
       <footer>Painel feito pela <a href="https://is.gd/q5cWnn" target="_blank" rel="noopener">Nexo Digital</a> · atualiza sozinho</footer>`;
     app.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => render(b.dataset.k)));
   }

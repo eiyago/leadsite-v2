@@ -18,10 +18,11 @@
 </head>
 <body style="margin:0;background:#0f0f10">
 <p style="color:#999;font:14px system-ui;text-align:center;padding-top:45vh;margin:0">Carregando prévia…</p>
-<script src="js/niches.js?v=1205"></script>
-<script src="js/site.js?v=1205"></script>
-<script src="js/config-publica.js?v=1205"></script>
-<script src="js/rastreio.js?v=1205"></script>
+<script src="js/niches.js?v=1206"></script>
+<script src="js/site.js?v=1206"></script>
+<script src="js/config-publica.js?v=1206"></script>
+<script src="js/rastreio.js?v=1206"></script>
+<script src="js/dono.js?v=1206"></script>
 <script>
 (async function () {
   function bytes(b64) {
@@ -44,13 +45,15 @@
   }
   let d;
   try { d = await decode(); } catch (e) { document.body.innerHTML = '<p>Link de prévia inválido ou incompleto.</p>'; return; }
+  if (window.NexoConteudo) d = await window.NexoConteudo(d); /* edições feitas pelo dono no painel escondido */
   const html = LSite.page(d, { exported: false });
   const doc = new DOMParser().parseFromString(html, 'text/html');
   document.documentElement.replaceChild(document.importNode(doc.head, true), document.head);
   document.documentElement.replaceChild(document.importNode(doc.body, true), document.body);
   document.title = doc.title;
   LSite.boot();
-  if (window.NexoRastreio) window.NexoRastreio(d); /* painel do dono: só em site efetivado */
+  if (window.NexoRastreio) window.NexoRastreio(d);
+  if (window.NexoDono) window.NexoDono(d); /* painel escondido: #painel ou 3 cliques no rodapé */ /* painel do dono: só em site efetivado */
   /* #vitrine: modo de exibição dentro do site da Nexo (sem intro, tudo visível, sem botões flutuantes, topo com altura fixa) */
   if (location.hash === '#vitrine') {
     var st = document.createElement('style'); st.textContent = '.hero{min-height:760px!important}.fwa,.pv,.grain,.cur,.cur2{display:none!important}html{overflow:hidden!important}';

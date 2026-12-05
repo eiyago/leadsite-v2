@@ -8,6 +8,7 @@ import * as F from './funil.js';
 import { enriquecer } from './places.js';
 import { linkPrevia } from './site-link.js';
 import { salvarMidia } from './midia.js';
+import { criarAcesso, acessoDe } from './acesso.js';
 import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil } from './robo.js';
 
 const PAGINA_QR = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conectar WhatsApp — Robô LeadSite</title>
@@ -169,6 +170,17 @@ export function iniciarServidor() {
     }
     if (req.method === 'POST' && url.pathname === '/pausar') { DB.setMeta('pausado', true); return send({ ok: true }); }
     if (req.method === 'POST' && url.pathname === '/retomar') { DB.setMeta('pausado', false); return send({ ok: true }); }
+    /* efetivar: cria o acesso do dono (link oficial + senha) e já marca convertido */
+    if (req.method === 'POST' && /^\/lead\/[^/]+\/efetivar$/.test(url.pathname)) {
+      const id = decodeURIComponent(url.pathname.split('/')[2]); const l = DB.lead(id);
+      if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
+      criarAcesso(l).then((r) => { DB.upsert({ id, etapa: 'convertido', linkOficial: r.site, efetivadoEm: new Date().toISOString() }); send({ ok: true, ...r }); }).catch((e) => send({ ok: false, erro: e.message }, 500));
+      return;
+    }
+    if (req.method === 'GET' && /^\/lead\/[^/]+\/acesso$/.test(url.pathname)) {
+      const a = acessoDe(decodeURIComponent(url.pathname.split('/')[2]));
+      return send(a ? { ok: true, site: a.site, senha: a.token, acesso: a.acesso } : { ok: false });
+    }
     if (req.method === 'POST' && url.pathname.startsWith('/convertido/')) {
       const id = decodeURIComponent(url.pathname.split('/')[2]); if (DB.lead(id)) DB.upsert({ id, etapa: 'convertido' });
       return send({ ok: true });

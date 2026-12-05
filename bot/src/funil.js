@@ -110,13 +110,6 @@ const FU2_N = [
   (l) => `Sem rodeio: quanto valeria pra você não perder mais nenhum cliente que te procura no Google? Me diz um número e eu tento fechar com você.`,
 ];
 
-/* UPSELL (usuário, 05/12): depois do site no ar, oferecer o agente de IA no WhatsApp (Oliosta) */
-const UPSELL = [
-  (l) => `Seu site já tá no ar ✅ Uma ideia pra não perder ninguém: tenho um agente de IA que responde seu WhatsApp na hora, 24h, e passa pra você só quem quer comprar. Quer ver como funciona?`,
-  (l) => `Agora que o site tá rodando: quem chama no WhatsApp fora do horário pode ficar sem resposta. Tenho um atendente com IA que responde na hora e agenda pra você. Posso te mostrar?`,
-];
-export const upsell = (l) => pick(UPSELL)(l);
-
 /* 4 — preço (regra do usuário, 28/11 à noite): valor cheio R$250 primeiro; R$150 só no follow-up/objeção. Paga depois de aprovar. */
 const PRECO = [
   (l) => `Fica R$ 250, uma vez só, sem mensalidade. E você só paga depois de aprovar 👍`,

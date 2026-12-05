@@ -60,3 +60,39 @@ begin
 end $$;
 revoke all on function public.painel(text, text) from public;
 grant execute on function public.painel(text, text) to anon;
+
+-- ===== Painel escondido no próprio site: o dono edita o conteúdo sem precisar de manutenção =====
+create table if not exists public.site_conteudo (
+  site       text primary key references public.sites(site) on delete cascade,
+  dados      jsonb not null default '{}'::jsonb,   -- só os campos que o dono mudou (título, textos, serviços, preços, horários...)
+  atualizado timestamptz default now()
+);
+alter table public.site_conteudo enable row level security;
+
+-- qualquer visitante lê o conteúdo editado (é o que aparece no site público)
+create or replace function public.site_conteudo_ler(p_site text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce((select dados from site_conteudo where site = p_site), '{}'::jsonb);
+$$;
+
+-- só o dono (código de acesso) grava; limite de tamanho para não virar depósito
+create or replace function public.site_conteudo_salvar(p_site text, p_token text, p_dados jsonb)
+returns json language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from sites where site = p_site and token = p_token) then
+    return json_build_object('ok', false, 'erro', 'código inválido');
+  end if;
+  if length(p_dados::text) > 60000 then return json_build_object('ok', false, 'erro', 'conteúdo grande demais'); end if;
+  insert into site_conteudo(site, dados, atualizado) values (p_site, p_dados, now())
+    on conflict (site) do update set dados = excluded.dados, atualizado = now();
+  return json_build_object('ok', true);
+end $$;
+
+-- confere o código no login do painel escondido
+create or replace function public.site_login(p_site text, p_token text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object('ok', exists (select 1 from sites where site = p_site and token = p_token));
+$$;
+
+revoke all on function public.site_conteudo_ler(text), public.site_conteudo_salvar(text, text, jsonb), public.site_login(text, text) from public;
+grant execute on function public.site_conteudo_ler(text), public.site_conteudo_salvar(text, text, jsonb), public.site_login(text, text) to anon;
