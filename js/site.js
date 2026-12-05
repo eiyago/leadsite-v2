@@ -134,6 +134,8 @@ var LSite = (function () {
     /* regra do usuário (29/11): nada de site branco — fundo claro vira escuro premium, mantendo o destaque */
     if (lum(pal.bg) > .5) { pal = { bg: pick(r, ['#0b0b0f', '#0d0f14', '#100e0c']), fg: '#f2f0ea', ac: lum(pal.ac) < .25 ? '#d4a843' : pal.ac }; }
     if (d.ac) pal.ac = d.ac;
+    /* contraste: cor da marca muito escura em fundo escuro → clareia mantendo o tom */
+    if (lum(pal.bg) < .2 && lum(pal.ac) < .07) { var cc = rgb(pal.ac).map(function (v) { return Math.round(v + (255 - v) * .45); }); pal.ac = '#' + cc.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }
     var okFonts = D.fonts.filter(function (f) { return N.fonts.indexOf(f) >= 0; });
     var font = LS_FONTS[d.f != null ? d.f : pick(r, okFonts.length ? okFonts : D.fonts)];
     var stock = shuffle(r, N.img).map(function (id) { return U(id); });
@@ -850,10 +852,50 @@ var LSite = (function () {
     if (!d.ab && !d.es) add('aviso', 'textos', 'Texto "Sobre" é genérico. Escreva com a história/diferencial real.');
     (d.eq || []).forEach(function (x, i) { if (x && !x.n) add('bloqueia', 'equipe', 'Profissional ' + (i + 1) + ' sem nome.'); if (x && x.n && !x.f) add('aviso', 'equipe', x.n + ' sem foto: aparece só com as iniciais.'); });
     if (!d.a) add('aviso', 'contato', 'Sem endereço: o mapa vai buscar só pelo nome.');
+    var N0 = P.N || {}, norm = function (t) { return String(t || '').toLowerCase().replace(/s+/g, ' ').trim(); };
+    if (d.hl && (N0.heads || []).some(function (h) { return norm(h.replace(/{w+}/g, '')) === norm(d.hl); })) add('aviso', 'textos', 'Título igual ao modelo do segmento: escreva um da empresa.');
+    if (d.sub && (N0.subs || []).some(function (h) { return norm(h) === norm(d.sub); })) add('aviso', 'textos', 'Frase do topo igual ao modelo do segmento.');
+    if (d.lg && own.some(function (u) { return String(u).split('?')[0] === String(d.lg).split('?')[0]; })) add('aviso', 'fotos', 'A logo está repetida na galeria de fotos.');
+    if ((d.sv || []).some(function (x) { return x && /lorem|exemplo|xxx|teste/i.test(x.join(' ')); })) add('bloqueia', 'servicos', 'Serviço com texto de exemplo/teste.');
+    if (/lorem|exemplo|xxx|{w+}/i.test([d.hl, d.sub, d.ab].join(' '))) add('bloqueia', 'textos', 'Texto com marcador de exemplo ({...}, lorem, xxx).');
     if (d.r && !(d.rv && d.rv.length)) add('aviso', 'avaliacoes', 'Nota do Google sem avaliações escritas.');
     own.concat(d.lg ? [d.lg] : []).forEach(function (u) { if (!/^(https?:|data:|img\/)/.test(u)) add('bloqueia', 'fotos', 'Endereço de imagem inválido: ' + String(u).slice(0, 60)); });
     return out;
   }
 
-  return { page: page, boot: boot, plan: plan, validar: validar, DIRS: DIRS, NICHE_DIRS: NICHE_DIRS, nicheOf: nicheOf, images: images, NICHES: LS_NICHES };
+  /* IDENTIDADE AUTOMÁTICA: lê a logo e devolve a cor mais marcante da marca (ignora branco, preto e cinza).
+     Só funciona com imagem do mesmo domínio ou com CORS liberado (as logos do banco de mídia ficam em img/l/). */
+  function corDaLogo(url) {
+    return new Promise(function (ok) {
+      if (!url) return ok(null);
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      var fim = setTimeout(function () { ok(null); }, 2500);
+      im.onerror = function () { clearTimeout(fim); ok(null); };
+      im.onload = function () {
+        clearTimeout(fim);
+        try {
+          var c = document.createElement('canvas'), W = 64, H = 64; c.width = W; c.height = H;
+          var x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
+          var px = x.getImageData(0, 0, W, H).data, baldes = {};
+          for (var i = 0; i < px.length; i += 4) {
+            if (px[i + 3] < 200) continue;
+            var r = px[i], g = px[i + 1], b = px[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+            var sat = mx ? (mx - mn) / mx : 0;
+            if (sat < 0.28 || mx < 50 || (mx > 245 && mn > 225)) continue; // pula branco, preto e cinza
+            var k = (r >> 4) + '-' + (g >> 4) + '-' + (b >> 4);
+            var e = baldes[k] || (baldes[k] = { n: 0, r: 0, g: 0, b: 0, s: 0 });
+            e.n++; e.r += r; e.g += g; e.b += b; e.s += sat;
+          }
+          var melhor = null;
+          Object.keys(baldes).forEach(function (k) { var e = baldes[k], p = e.n * (0.5 + e.s / e.n); if (!melhor || p > melhor.p) melhor = { p: p, e: e }; });
+          if (!melhor || melhor.e.n < 12) return ok(null);
+          var e2 = melhor.e, h = function (v) { return ('0' + Math.round(v / e2.n).toString(16)).slice(-2); };
+          ok('#' + h(e2.r) + h(e2.g) + h(e2.b));
+        } catch (err) { ok(null); } /* imagem de outro domínio sem CORS: mantém a paleta do segmento */
+      };
+      im.src = url;
+    });
+  }
+
+  return { page: page, boot: boot, plan: plan, validar: validar, corDaLogo: corDaLogo, DIRS: DIRS, NICHE_DIRS: NICHE_DIRS, nicheOf: nicheOf, images: images, NICHES: LS_NICHES };
 })();
