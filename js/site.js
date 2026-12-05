@@ -140,6 +140,12 @@ var LSite = (function () {
     var font = LS_FONTS[d.f != null ? d.f : pick(r, okFonts.length ? okFonts : D.fonts)];
     var stock = shuffle(r, N.img).map(function (id) { return U(id); });
     var own = (d.ph || []).filter(Boolean);
+    if (d.ft && d.ft.length === (d.ph || []).length) {
+      var PESO = { ambiente: 5, trabalho: 4, fachada: 3, produto: 2, pessoa: 1, texto: -9 };
+      var marc = (d.ph || []).map(function (u, i) { return { u: u, t: d.ft[i] || 'trabalho', i: i }; }).filter(function (x) { return x.u; });
+      var capa = marc.slice().sort(function (a, b) { return (PESO[b.t] || 0) - (PESO[a.t] || 0) || a.i - b.i; })[0];
+      own = [capa].concat(marc.filter(function (x) { return x !== capa && x.t !== 'texto'; }), marc.filter(function (x) { return x !== capa && x.t === 'texto'; })).map(function (x) { return x.u; });
+    }
     // fotos do próprio negócio têm prioridade; banco de imagens só completa quando faltam
     var photos = own.length >= 6 ? own.slice() : own.concat(stock);
     var svc = (d.sv && d.sv.length ? d.sv : shuffle(r, N.svc).slice(0, r() > .5 ? 6 : 4));

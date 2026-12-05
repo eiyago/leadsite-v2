@@ -70,12 +70,13 @@ export async function salvarMidia(id, k = {}) {
 
   let logo = l.sx?.lg || '';
   if (k.logo) { try { logo = urlDe(await baixar(k.logo, join(pasta, 'logo'), 1200)); } catch (e) { log(l.nome, 'logo:', e.message); } }
-  const fotos = [];
+  const fotos = [], tags = [];
   for (const [i, u] of (k.fotos || []).slice(0, 12).entries()) {
-    try { fotos.push(urlDe(await baixar(u, join(pasta, 'f' + String(i + 1).padStart(2, '0'))))); } catch (e) { log(l.nome, 'foto', i + 1, e.message); }
+    try { fotos.push(urlDe(await baixar(u, join(pasta, 'f' + String(i + 1).padStart(2, '0'))))); tags.push(String((k.fotoTags || [])[i] || '')); } catch (e) { log(l.nome, 'foto', i + 1, e.message); }
   }
   const sx = { ...(l.sx || {}) };
   if (logo) sx.lg = logo;
+  if (fotos.length) { if (tags.some(Boolean)) sx.ft = tags; else delete sx.ft; } // tipo de cada foto: ambiente, fachada, trabalho, pessoa, produto, texto
   if (k.servicos?.length) sx.sv = k.servicos.slice(0, 8).map((s) => [String(s[0]).slice(0, 60), String(s[1] || '').slice(0, 140), s[2] ? String(s[2]).slice(0, 20) : '']);
   if (k.slogan) sx.hl = String(k.slogan).slice(0, 80);
   if (k.sub) sx.sub = String(k.sub).slice(0, 180);

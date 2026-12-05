@@ -31,7 +31,7 @@
       const p = 1 + Math.sin(t * 6) * .04; x.save(); x.translate(W / 2, y + 920); x.scale(p, p); x.fillStyle = '#1faa59'; x.beginPath(); x.roundRect(-300, -50, 600, 100, 50); x.fill(); x.fillStyle = '#fff'; x.font = `800 38px ${F}`; x.textAlign = 'center'; x.fillText(K.botao, 0, 13); x.restore();
       x.globalAlpha = 1; x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.75)'; x.font = `600 30px ${F}`; x.fillText('exemplo de site · negócio fictício', W / 2, 1700);
     } else {
-      const a = ease((t - 14) / .6); txt(['Site profissional', 'por R$250'], 600, 110, a, (1 - a) * 50); txt(['sem mensalidade', 'prévia grátis antes de pagar'], 930, 58, ease((t - 14.6) / .6), 0, '#e4e2ff');
+      const a = ease((t - 14) / .6); txt(['Site profissional', 'por R$500'], 600, 110, a, (1 - a) * 50); txt(['sem mensalidade', 'prévia grátis antes de pagar'], 930, 58, ease((t - 14.6) / .6), 0, '#e4e2ff');
       const b = ease((t - 15.3) / .6), p = 1 + Math.sin(t * 6) * .035; x.save(); x.globalAlpha = b; x.translate(W / 2, 1260); x.scale(p, p); x.fillStyle = '#fff'; x.beginPath(); x.roundRect(-380, -75, 760, 150, 75); x.fill(); x.fillStyle = '#3628f9'; x.font = `800 50px ${F}`; x.textAlign = 'center'; x.fillText('Chama no WhatsApp', 0, 17); x.restore();
       txt(['link na bio · @nexo.digitallco'], 1440, 40, b, 0, '#fff');
     }
