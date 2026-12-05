@@ -84,10 +84,11 @@ export function iniciarServidor() {
       const conversas = DB.leads().filter((l) => /^ig_(oi|pitch|valor|preco|objecao|fu1|fu2)$/.test(l.etapa)).map((l) => {
         const horas = (Date.now() - new Date(l.igEm)) / 36e5; const fu = l.fu || 0;
         let devido = null;
-        if (l.etapa === 'ig_oi' && horas >= 24) devido = 'pitch';
-        else if (l.etapa !== 'ig_oi' && fu === 0 && tabelaNova(l) && horas >= 3 && (dataBR(l.igEm) !== t.data || t.hora < 17)) devido = 'fu1'; // roteiro 05/12: mesmo dia
+        const outroDia = dataBR(l.igEm) !== t.data; // nunca follow-up no mesmo dia (usuário, 05/12 tarde)
+        if (l.etapa === 'ig_oi' && horas >= 24) devido = tabelaNova(l) ? 'dor' : 'pitch';
+        else if (l.etapa !== 'ig_oi' && fu === 0 && tabelaNova(l) && outroDia && horas >= 12) devido = 'fu1'; // dia 2: R$250
         else if (l.etapa !== 'ig_oi' && fu === 0 && !tabelaNova(l) && horas >= 48) devido = 'fu1'; // regra do usuário (29/11): no 1º dia o follow-up só quando ele mandar; sozinho só 2 dias depois
-        else if (fu === 1 && horas >= (tabelaNova(l) ? 20 : 44)) devido = 'fu2'; // novos: dia seguinte
+        else if (fu === 1 && (tabelaNova(l) ? outroDia && horas >= 12 : horas >= 44)) devido = 'fu2'; // novos: dia 3, realista
         else if (fu >= 2 && horas >= 96) devido = 'perdido';
         return { id: l.id, nome: l.nome, insta: handle(l), etapa: l.etapa, fu, desde: l.igEm, horas: Math.round(horas * 10) / 10, devido };
       });
@@ -100,7 +101,7 @@ export function iniciarServidor() {
          ?so=1 só registra a etapa, sem gerar texto */
       if (acao === 'etapa') {
         const nome = url.pathname.split('/')[4];
-        if (!['oi', 'abertura', 'ultima', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
+        if (!['oi', 'abertura', 'dor', 'ultima', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
         const l = DB.lead(id);
         return (async () => {
           let link = l.linkPrevia;
@@ -121,7 +122,8 @@ export function iniciarServidor() {
           send({ ok: true, link, texto: F.igPrevia(l, link), fotos: (l.fotos || []).length });
         })().catch((e) => send({ ok: false, erro: e.message }, 500));
       }
-      if (acao === 'enviado') DB.upsert({ id, etapa: 'ig_oi', canal: 'instagram', fu: 0, igEm: new Date().toISOString(), igInicio: DB.lead(id).igInicio || new Date().toISOString() });
+      if (acao === 'enviado' && /^ig_(fu|pitch|dor|valor|preco|objecao|ultima)/.test(DB.lead(id)?.etapa || '')) { /* já registrado pela etapa: não volta pro oi */ }
+      else if (acao === 'enviado') DB.upsert({ id, etapa: 'ig_oi', canal: 'instagram', fu: 0, igEm: new Date().toISOString(), igInicio: DB.lead(id).igInicio || new Date().toISOString() });
       else if (acao === 'pular') DB.upsert({ id, etapa: 'ig_pulado' });
       else if (acao === 'perdido') DB.upsert({ id, etapa: 'perdido' });
       else if (acao === 'respondeu') DB.upsert({ id, etapa: 'negociando', canal: 'instagram', respondeu: true, respondeuEm: new Date().toISOString() });

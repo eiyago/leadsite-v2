@@ -83,7 +83,7 @@ export const igPrevia = (l, k) => pick(IG_PREVIA)(l, k);
 
 /* Instagram por etapas, igual ao WhatsApp (uma etapa por vez, esperando a resposta). O Direct não formata *negrito*. */
 export function igEtapa(nome, l, k) {
-  const f = { oi, abertura, ultima, pitch, agrega, valor: (x) => valor(x, k), preco, objecao, fu1: (x) => fu1(x, k), fu2 }[nome];
+  const f = { oi, abertura, dor, ultima, pitch, agrega, valor: (x) => valor(x, k), preco, objecao, fu1: (x) => fu1(x, k), fu2 }[nome];
   return f ? f(l).replace(/\*/g, '') : '';
 }
 
@@ -111,14 +111,23 @@ const FU2_N = [
 ];
 
 /* ROTEIRO NOVO (usuário, 05/12) — leads da tabela nova */
-const plural = (l) => { const c = cat(l); return /s$/.test(c) ? c : c.replace(/(ão)$/, 'ões').replace(/([aeiou])$/, '$1s').replace(/([rzl])$/, '$1es'); };
+const plural1 = (w) => /s$/.test(w) ? w : w.replace(/(ão)$/, 'ões').replace(/([aeiou])$/, '$1s').replace(/([rzl])$/, '$1es');
+const plural = (l) => { const [p, ...r] = cat(l).split(' '); return [plural1(p), ...r].join(' '); }; // salão de beleza → salões de beleza
 const ABERTURA_N = [
   (l) => `Oi, tudo bem? Me chamo ${nome1()}, da ${emp()}. Analiso empresas de ${cat(l)} e vi que a *${l.nome}* ainda não tem site.\n\nE empresa que não consegue mostrar o serviço pro público acaba deixando cliente pra concorrência, entendeu?`,
   (l) => `Olá, tudo certo? Aqui é o ${nome1()}, da ${emp()}. Eu analiso ${plural(l)} e reparei que a *${l.nome}* não tem um site próprio.\n\nQuem pesquisa no Google e não encontra vocês acaba fechando com o concorrente, sabe?`,
   (l) => `Oi! Tudo bem? Sou o ${nome1()}, da ${emp()}. Faço análise de empresas de ${cat(l)} e notei que a *${l.nome}* ainda está sem site.\n\nSem mostrar o serviço de forma profissional, muito cliente vai direto pra concorrência, né?`,
   (l) => `Bom dia! Tudo certo? Me chamo ${nome1()}, da ${emp()}. Analiso ${plural(l)} e vi que a *${l.nome}* não aparece com site no Google.\n\nE hoje quem não mostra o serviço acaba perdendo cliente pra quem mostra, entendeu?`,
 ];
-export const abertura = (l) => { const h = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false })); const t = pick(ABERTURA_N)(l); return h >= 12 ? t.replace(/^Bom dia!/, 'Boa tarde!') : t; };
+/* roteiro (usuário, 05/12 tarde): 1ª msg só "oi, tudo bem?" variado (evita ban) · 2ª (após resposta, ou 24h sem resposta) dor + objeções · 3ª vende (prévia + preço) */
+export const abertura = (l) => oi(l);
+const DOR_N = [
+  (l) => `Me chamo ${nome1()}, da ${emp()}. Analiso empresas de ${cat(l)} e vi que a *${l.nome}* ainda não tem site.\n\nHoje quem pesquisa no Google e não encontra vocês acaba fechando com o concorrente. E não precisa de mensalidade nem dar trabalho pra você. Faz sentido pra vocês?`,
+  (l) => `Aqui é o ${nome1()}, da ${emp()}. Eu analiso ${plural(l)} e reparei que a *${l.nome}* não tem um site próprio.\n\nO Instagram é ótimo pra quem já te segue, mas quem pesquisa no Google não te acha e vai no concorrente. Parece que isso já acontece com vocês, né?`,
+  (l) => `Sou o ${nome1()}, da ${emp()}. Faço análise de ${plural(l)} e notei que a *${l.nome}* ainda está sem site.\n\nSem mostrar o serviço de forma profissional, muito cliente vai direto pra concorrência. E muita gente acha que site é caro e dá trabalho, mas hoje não é assim. Você é contra eu te mostrar como ficaria?`,
+  (l) => `Me chamo ${nome1()}, da ${emp()}. Analiso ${plural(l)} e vi que a *${l.nome}* não aparece com site no Google.\n\nQuem não mostra o serviço acaba perdendo cliente pra quem mostra, mesmo sendo melhor. Seria loucura eu te mandar uma prévia de como ficaria o de vocês?`,
+];
+export const dor = (l) => pick(DOR_N)(l);
 const VALOR_N = [
   (l, k) => `Por isso eu já deixei pronto o site da *${l.nome}*, com seus serviços, fotos, avaliações do Google e o botão direto pro seu WhatsApp 👇${k ? `\n${k}` : ''}\n\nQuem te procura no Google passa a te encontrar e chama na hora. Você não precisa fazer nada e só paga se aprovar. Posso colocar no ar?`,
   (l, k) => `Montei uma prévia do site da *${l.nome}* pra você ver como fica 👇${k ? `\n${k}` : ''}\n\nEle não substitui o Instagram, soma: o cliente que pesquisa no Google vê seu trabalho, confia mais e fala direto com você. E sem risco: você só paga depois de aprovar. Bora colocar no ar?`,
@@ -132,6 +141,8 @@ const FU1_N2 = [
   (l, k) => `Oi! Liberei uma promoção pro site da *${l.nome}* pra fechar hoje: R$ 250 (de R$ 500), pagamento único.${k ? `\n${k}` : ''}\n\nPosso deixar no ar ainda hoje?`,
 ];
 const FU2_N2 = [
+  (l) => `Vou ser bem sincero: quanto você estaria disposto a investir pra não perder mais nenhum cliente pro concorrente no Google? Se o momento tá apertado, consigo até uma condição que nunca fiz, R$ 100 pra efetivar o site da *${l.nome}*. O que acha?`,
+  (l) => `Sem rodeio: o que caberia no seu bolso hoje pra ter o site da *${l.nome}* no ar? Parece que o interesse existe, só o valor que pesa, né? Me fala um número, consigo chegar até R$ 100.`,
   (l) => `Vou ser bem sincero: parece que você tem interesse, mas talvez agora não dê pra fazer o investimento completo, né? Então vou fazer algo que nunca fiz: uma condição especial de R$ 100 pra efetivar o site da *${l.nome}*. Seria loucura deixar ele no ar hoje?`,
   (l) => `Sem rodeio: imagino que o momento esteja apertado. Pra você não perder mais cliente pro concorrente, consigo efetivar o seu site por R$ 100, condição que eu nunca fiz. Você é contra eu colocar no ar agora?`,
 ];
