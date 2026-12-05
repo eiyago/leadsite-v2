@@ -60,7 +60,7 @@ const VALOR = [
   (l, k) => `Já deixei o site da *${l.nome}* pronto 👇\n${k}\n\nSe gostar, coloco no ar ainda hoje. Pode ser?`,
   (l, k) => `Dá uma olhada no que preparei pra vocês 👇\n${k}\n\nVocê só paga se aprovar. Ativo hoje?`,
 ];
-export const valor = (l, k) => pick(VALOR)(l, k);
+export const valor = (l, k) => pick(tabelaNova(l) ? VALOR_N : VALOR)(l, k);
 
 /* 3b — mais tarde, se não respondeu: agrega valor (curta, sem pressão) */
 const AGREGA = [
@@ -83,7 +83,7 @@ export const igPrevia = (l, k) => pick(IG_PREVIA)(l, k);
 
 /* Instagram por etapas, igual ao WhatsApp (uma etapa por vez, esperando a resposta). O Direct não formata *negrito*. */
 export function igEtapa(nome, l, k) {
-  const f = { oi, pitch, agrega, valor: (x) => valor(x, k), preco, objecao, fu1: (x) => fu1(x, k), fu2 }[nome];
+  const f = { oi, abertura, pitch, agrega, valor: (x) => valor(x, k), preco, objecao, fu1: (x) => fu1(x, k), fu2 }[nome];
   return f ? f(l).replace(/\*/g, '') : '';
 }
 
@@ -110,6 +110,32 @@ const FU2_N = [
   (l) => `Sem rodeio: quanto valeria pra você não perder mais nenhum cliente que te procura no Google? Me diz um número e eu tento fechar com você.`,
 ];
 
+/* ROTEIRO NOVO (usuário, 05/12) — leads da tabela nova */
+const plural = (l) => { const c = cat(l); return /s$/.test(c) ? c : c.replace(/(ão)$/, 'ões').replace(/([aeiou])$/, '$1s').replace(/([rzl])$/, '$1es'); };
+const ABERTURA_N = [
+  (l) => `Oi, tudo bem? Me chamo ${nome1()}, da ${emp()}. Analiso empresas de ${cat(l)} e vi que a *${l.nome}* ainda não tem site.\n\nE empresa que não consegue mostrar o serviço pro público acaba deixando cliente pra concorrência, entendeu?`,
+  (l) => `Olá, tudo certo? Aqui é o ${nome1()}, da ${emp()}. Eu analiso ${plural(l)} e reparei que a *${l.nome}* não tem um site próprio.\n\nQuem pesquisa no Google e não encontra vocês acaba fechando com o concorrente, sabe?`,
+  (l) => `Oi! Tudo bem? Sou o ${nome1()}, da ${emp()}. Faço análise de empresas de ${cat(l)} e notei que a *${l.nome}* ainda está sem site.\n\nSem mostrar o serviço de forma profissional, muito cliente vai direto pra concorrência, né?`,
+  (l) => `Bom dia! Tudo certo? Me chamo ${nome1()}, da ${emp()}. Analiso ${plural(l)} e vi que a *${l.nome}* não aparece com site no Google.\n\nE hoje quem não mostra o serviço acaba perdendo cliente pra quem mostra, entendeu?`,
+];
+export const abertura = (l) => { const h = Number(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false })); const t = pick(ABERTURA_N)(l); return h >= 12 ? t.replace(/^Bom dia!/, 'Boa tarde!') : t; };
+const VALOR_N = [
+  (l, k) => `Por isso eu já deixei pronto o site da *${l.nome}*, com seus serviços, fotos, avaliações do Google e o botão direto pro seu WhatsApp 👇${k ? `\n${k}` : ''}\n\nQuem te procura no Google passa a te encontrar e chama na hora. Você não precisa fazer nada e só paga se aprovar. Posso colocar no ar?`,
+  (l, k) => `Montei uma prévia do site da *${l.nome}* pra você ver como fica 👇${k ? `\n${k}` : ''}\n\nEle não substitui o Instagram, soma: o cliente que pesquisa no Google vê seu trabalho, confia mais e fala direto com você. E sem risco: você só paga depois de aprovar. Bora colocar no ar?`,
+];
+const PRECO_N2 = [
+  (l) => `O investimento é R$ 500, pagamento único, sem mensalidade nenhuma. Já inclui um painel só seu pra ver quantas pessoas visitaram e quantas chamaram no WhatsApp, e pra editar o site quando quiser. Consigo te mandar o site ativo em poucos minutos pra você parar de perder cliente pra concorrência. Fechamos?`,
+  (l) => `Fica R$ 500, uma vez só, sem mensalidade. Site completo + painel com seus números reais e edição pelo celular. Em poucos minutos ele está no ar e você já começa a receber quem te procura no Google. Posso ativar?`,
+];
+const FU1_N2 = [
+  (l, k) => `Passando aqui porque consegui uma condição especial hoje: o site da *${l.nome}* de R$ 500 por R$ 250, sem mensalidade 🔥${k ? `\n${k}` : ''}\n\nE você só paga depois de ver no ar. Quer que eu ative?`,
+  (l, k) => `Oi! Liberei uma promoção pro site da *${l.nome}* pra fechar hoje: R$ 250 (de R$ 500), pagamento único.${k ? `\n${k}` : ''}\n\nPosso deixar no ar ainda hoje?`,
+];
+const FU2_N2 = [
+  (l) => `Vou ser bem sincero com você: quanto você estaria disposto a investir pra nunca mais perder uma venda pra concorrência no Google? Me fala um valor que eu tento fazer caber 🙂`,
+  (l) => `Sem rodeio: quanto valeria pra você não perder mais nenhum cliente que te procura no Google? Me diz um número e eu vejo o que consigo fazer.`,
+];
+
 /* 4 — preço (regra do usuário, 28/11 à noite): valor cheio R$250 primeiro; R$150 só no follow-up/objeção. Paga depois de aprovar. */
 const PRECO = [
   (l) => `Fica R$ 250, uma vez só, sem mensalidade. E você só paga depois de aprovar 👍`,
@@ -117,7 +143,7 @@ const PRECO = [
   (l) => `É R$ 250, sem mensalidade nenhuma. Ativo hoje e você paga depois de ver. Bora?`,
   (l) => `Sai por R$ 250, uma vez só. Você vê no ar primeiro e depois paga. Combinado?`,
 ];
-export const preco = (l) => pick(tabelaNova(l) ? PRECO_N : PRECO)(l);
+export const preco = (l) => pick(tabelaNova(l) ? PRECO_N2 : PRECO)(l);
 
 /* objeção ("caro", "vou pensar") depois do preço: tira o risco — paga só depois de aprovar */
 const OBJECAO = [
@@ -132,14 +158,14 @@ const FU1 = [
   (l, k) => `Oi! Consigo fazer o site da *${l.nome}* por R$ 150 hoje 🔥${k ? `\n${k}` : ''}\n\nQuer que eu ative?`,
   (l, k) => `Passando rapidinho: liberei R$ 150 pro site da *${l.nome}*, sem mensalidade.${k ? `\n${k}` : ''}\n\nPosso colocar no ar?`,
 ];
-export const fu1 = (l, k) => pick(tabelaNova(l) ? FU1_N : FU1)(l, k);
+export const fu1 = (l, k) => pick(tabelaNova(l) ? FU1_N2 : FU1)(l, k);
 
 /* follow-up 2 — dia 2/3: último contato, promoção de pé, agradecimento */
 const FU2 = [
   (l) => `Último recado pra não incomodar 🙂 Se quiser o site por R$ 150, é só responder "quero".`,
   (l) => `Vou parar por aqui 🙂 A condição de R$ 150 continua, é só me chamar se quiser.`,
 ];
-export const fu2 = (l) => pick(tabelaNova(l) ? FU2_N : FU2)(l);
+export const fu2 = (l) => pick(tabelaNova(l) ? FU2_N2 : FU2)(l);
 
 /* entende a resposta sem IA */
 const OPTOUT = /n[aã]o (tenho|temos|tem) interesse|sem interesse|n[aã]o (quero|queremos|preciso|precisamos)|n[aã]o precisa|para(r)? de (mandar|enviar)|n[aã]o (me )?(mande|mandem|envie)|remov|descadastr|engano|n[uú]mero errado|n[aã]o (é|e) (aqui|daqui)|bloque|denunci|spam|j[aá] (tenho|temos|possuo|possu[ií]mos) (um )?site|j[aá] (estamos|estou) fazendo|n[aã]o obrigad/i;

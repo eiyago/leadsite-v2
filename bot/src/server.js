@@ -9,6 +9,7 @@ import { enriquecer } from './places.js';
 import { linkPrevia } from './site-link.js';
 import { salvarMidia } from './midia.js';
 import { criarAcesso, acessoDe } from './acesso.js';
+import { tabelaNova } from './funil.js';
 import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil } from './robo.js';
 
 const PAGINA_QR = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conectar WhatsApp — Robô LeadSite</title>
@@ -84,8 +85,9 @@ export function iniciarServidor() {
         const horas = (Date.now() - new Date(l.igEm)) / 36e5; const fu = l.fu || 0;
         let devido = null;
         if (l.etapa === 'ig_oi' && horas >= 24) devido = 'pitch';
-        else if (l.etapa !== 'ig_oi' && fu === 0 && horas >= 48) devido = 'fu1'; // regra do usuário (29/11): no 1º dia o follow-up só quando ele mandar; sozinho só 2 dias depois
-        else if (fu === 1 && horas >= 44) devido = 'fu2';
+        else if (l.etapa !== 'ig_oi' && fu === 0 && tabelaNova(l) && horas >= 3 && (dataBR(l.igEm) !== t.data || t.hora < 17)) devido = 'fu1'; // roteiro 05/12: mesmo dia
+        else if (l.etapa !== 'ig_oi' && fu === 0 && !tabelaNova(l) && horas >= 48) devido = 'fu1'; // regra do usuário (29/11): no 1º dia o follow-up só quando ele mandar; sozinho só 2 dias depois
+        else if (fu === 1 && horas >= (tabelaNova(l) ? 20 : 44)) devido = 'fu2'; // novos: dia seguinte
         else if (fu >= 2 && horas >= 96) devido = 'perdido';
         return { id: l.id, nome: l.nome, insta: handle(l), etapa: l.etapa, fu, desde: l.igEm, horas: Math.round(horas * 10) / 10, devido };
       });
@@ -98,7 +100,7 @@ export function iniciarServidor() {
          ?so=1 só registra a etapa, sem gerar texto */
       if (acao === 'etapa') {
         const nome = url.pathname.split('/')[4];
-        if (!['oi', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
+        if (!['oi', 'abertura', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
         const l = DB.lead(id);
         return (async () => {
           let link = l.linkPrevia;
