@@ -9,7 +9,7 @@ import { enriquecer } from './places.js';
 import { linkPrevia } from './site-link.js';
 import { salvarMidia } from './midia.js';
 import { criarAcesso, acessoDe } from './acesso.js';
-import { tabelaNova } from './funil.js';
+import { tabelaNova, fechamento } from './funil.js';
 import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil } from './robo.js';
 
 const PAGINA_QR = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conectar WhatsApp — Robô LeadSite</title>
@@ -100,7 +100,7 @@ export function iniciarServidor() {
          ?so=1 só registra a etapa, sem gerar texto */
       if (acao === 'etapa') {
         const nome = url.pathname.split('/')[4];
-        if (!['oi', 'abertura', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
+        if (!['oi', 'abertura', 'ultima', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
         const l = DB.lead(id);
         return (async () => {
           let link = l.linkPrevia;
@@ -177,6 +177,14 @@ export function iniciarServidor() {
       const id = decodeURIComponent(url.pathname.split('/')[2]); const l = DB.lead(id);
       if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
       criarAcesso(l).then((r) => { DB.upsert({ id, etapa: 'convertido', linkOficial: r.site, efetivadoEm: new Date().toISOString() }); send({ ok: true, ...r }); }).catch((e) => send({ ok: false, erro: e.message }, 500));
+      return;
+    }
+    /* fechar: cliente aceitou → efetiva (site oficial + painel) e devolve a mensagem com login e Pix. ?valor=500|250|100|50 */
+    if (req.method === 'POST' && /^\/lead\/[^/]+\/fechar$/.test(url.pathname)) {
+      const id = decodeURIComponent(url.pathname.split('/')[2]); const l = DB.lead(id);
+      if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
+      const valor = Number(url.searchParams.get('valor')) || null;
+      criarAcesso(l).then((r) => { DB.upsert({ id, etapa: 'convertido', linkOficial: r.site, efetivadoEm: new Date().toISOString(), valorFechado: valor }); send({ ok: true, site: r.site, senha: r.senha, semPainel: !!r.semPainel, texto: fechamento(l, r, valor).replace(/\*/g, '') }); }).catch((e) => send({ ok: false, erro: e.message }, 500));
       return;
     }
     if (req.method === 'GET' && /^\/lead\/[^/]+\/acesso$/.test(url.pathname)) {

@@ -83,7 +83,7 @@ export const igPrevia = (l, k) => pick(IG_PREVIA)(l, k);
 
 /* Instagram por etapas, igual ao WhatsApp (uma etapa por vez, esperando a resposta). O Direct não formata *negrito*. */
 export function igEtapa(nome, l, k) {
-  const f = { oi, abertura, pitch, agrega, valor: (x) => valor(x, k), preco, objecao, fu1: (x) => fu1(x, k), fu2 }[nome];
+  const f = { oi, abertura, ultima, pitch, agrega, valor: (x) => valor(x, k), preco, objecao, fu1: (x) => fu1(x, k), fu2 }[nome];
   return f ? f(l).replace(/\*/g, '') : '';
 }
 
@@ -132,9 +132,21 @@ const FU1_N2 = [
   (l, k) => `Oi! Liberei uma promoção pro site da *${l.nome}* pra fechar hoje: R$ 250 (de R$ 500), pagamento único.${k ? `\n${k}` : ''}\n\nPosso deixar no ar ainda hoje?`,
 ];
 const FU2_N2 = [
-  (l) => `Vou ser bem sincero com você: quanto você estaria disposto a investir pra nunca mais perder uma venda pra concorrência no Google? Me fala um valor que eu tento fazer caber 🙂`,
-  (l) => `Sem rodeio: quanto valeria pra você não perder mais nenhum cliente que te procura no Google? Me diz um número e eu vejo o que consigo fazer.`,
+  (l) => `Vou ser bem sincero: parece que você tem interesse, mas talvez agora não dê pra fazer o investimento completo, né? Então vou fazer algo que nunca fiz: uma condição especial de R$ 100 pra efetivar o site da *${l.nome}*. Seria loucura deixar ele no ar hoje?`,
+  (l) => `Sem rodeio: imagino que o momento esteja apertado. Pra você não perder mais cliente pro concorrente, consigo efetivar o seu site por R$ 100, condição que eu nunca fiz. Você é contra eu colocar no ar agora?`,
 ];
+/* piso (usuário, 05/12): se recusar os R$100, R$50 é o mínimo; abaixo disso não dá pra efetivar */
+const ULTIMA_N = [
+  (l) => `Entendo. Última condição, e é o mínimo que consigo: R$ 50 e o site da *${l.nome}* fica no ar hoje, sem mensalidade. Abaixo disso não tenho como efetivar. Fechamos?`,
+  (l) => `Tranquilo. Pra não te deixar sem site: R$ 50 é o menor valor possível, pagamento único. Se fizer sentido, ativo agora. Bora?`,
+];
+export const ultima = (l) => pick(ULTIMA_N)(l);
+/* fechamento: cliente aceitou → site efetivado + login do painel + pagamento (Pix do .env; cartão = link sob pedido) */
+export function fechamento(l, a = {}, valor) {
+  const pix = process.env.PIX_CHAVE ? `\n\nDepois de conferir e aprovar, o pagamento${valor ? ` de R$ ${valor}` : ''} é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nSe preferir cartão, te mando um link de pagamento.` : '';
+  const painel = a.senha ? `\n\nSeu painel (visitas, cliques no WhatsApp e editar o site): abra o site e toque 3 vezes no rodapé. Senha: ${a.senha}` : '';
+  return `Pronto! O site da *${l.nome}* está no ar ✅\n${a.site || ''}${painel}${pix}`;
+}
 
 /* 4 — preço (regra do usuário, 28/11 à noite): valor cheio R$250 primeiro; R$150 só no follow-up/objeção. Paga depois de aprovar. */
 const PRECO = [

@@ -29,7 +29,8 @@ export async function criarAcesso(l) {
     headers: { apikey: e.SUPABASE_KEY, Authorization: `Bearer ${e.SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify({ site: sid, nome: l.nome, token: senha }),
   });
-  if (!r.ok) throw new Error(`Supabase ${r.status}: rode o bot/painel.sql no SQL Editor`);
+  const semPainel = !r.ok; // tabela ainda não criada: entrega o site oficial sem painel
+  if (semPainel) { const site = await encurtar(linkLongo(l, { x: 1 })); return { nome: l.nome, site, senha: '', acesso: '', semPainel: true, mensagem: `Seu site está no ar ✅\n${site}` }; }
   const site = await encurtar(linkLongo(l, { x: 1, sid }));
   const longo = linkLongo(l, { x: 1, sid });
   const info = { sid, token: senha, site, acesso: `${longo}#painel`, em: new Date().toISOString() };
