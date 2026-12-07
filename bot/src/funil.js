@@ -176,7 +176,8 @@ const FU2 = [
 export const fu2 = (l) => pick(tabelaNova(l) ? FU2_N : FU2)(l);
 
 /* entende a resposta sem IA */
-const OPTOUT = /n[aã]o (tenho|temos|tem) interesse|sem interesse|n[aã]o (quero|queremos|preciso|precisamos)|n[aã]o precisa|para(r)? de (mandar|enviar)|n[aã]o (me )?(mande|mandem|envie)|remov|descadastr|engano|n[uú]mero errado|n[aã]o (é|e) (aqui|daqui)|bloque|denunci|spam|j[aá] (tenho|temos|possuo|possu[ií]mos) (um )?site|j[aá] (estamos|estou) fazendo|n[aã]o obrigad/i;
+export const AUTO = /mensagem autom[aá]tica|resposta autom[aá]tica|grande demanda|hor[aá]rio de atendimento|fora do (nosso )?hor[aá]rio|no momento (n[aã]o|estamos)|em breve (retornaremos|responderemos|entraremos)|retornaremos (o mais|em breve|assim)|agradecemos (o|seu) contato|obrigad[oa] (por|pelo) (entrar em )?contato|seja bem.?vind[oa]|clique no link|fa[cç]a seu agendamento|agende (pelo|por|no) link|nosso card[aá]pio|digite (o n[uú]mero|uma op[cç][aã]o|1)|escolha uma op[cç][aã]o|aguarde (que|um momento|nosso)/i;
+export const OPTOUT = /\bn([aã]o)? (tenho|temos|tem) interesse|sem interesse|\bn([aã]o)? (quero|queremos|preciso|precisamos)\b|n[aã]o precisa|para(r)? de (mandar|enviar)|n[aã]o (me )?(mande|mandem|envie)|remov|descadastr|engano|n[uú]mero errado|n[aã]o (é|e) (aqui|daqui)|bloque|denunci|spam|j[aá] (tenho|temos|possuo|possu[ií]mos) (um )?site|j[aá] (estamos|estou) fazendo|n[aã]o obrigad/i;
 const FECHAR = /\b(quero|queremos|fechado|fechou|bora|vamos sim|pode (fazer|ativar|mandar|seguir|ser)|manda o pix|me passa o pix|qual (o|a) (pix|chave)|como (eu )?(pago|fa[cç]o (o|pra) pag)|aceito|topo|fecho|vou querer|pode ativar|ativa)\b|pix|cart[aã]o/i;
 const PRECOQ = /quanto|valor|pre[cç]o|custa|investimento|cobra|or[cç]amento/i;
 const OBJ = /caro|pensar|ver (aqui|com)|depois|sem dinheiro|apertad|n[aã]o tenho (como|condi)|mais barato|desconto|agora n[aã]o|outro momento|m[eê]s que vem/i;

@@ -1,6 +1,6 @@
 /* ponte com o TXT: o cliente passou o número no Instagram → o conector do TXT lê "txt" no lead, chama no WhatsApp e devolve o resultado aqui */
 import { DB } from './db.js';
-import { tabelaNova } from './funil.js';
+import { tabelaNova, AUTO, OPTOUT } from './funil.js';
 
 const FASES = ['inicio', 'previa', 'preco', 'condicao', 'fechar'];
 const FIM = { 'Venda concluída': 'venda', Perdido: 'perdido' };
@@ -43,4 +43,39 @@ export function aprendizado() {
     pendencias: todos.filter((l) => !l.txt.fim && (l.txt.estado !== 'enviada' || l.txt.precisaDeVoce)).map((l) => ({ id: l.id, nome: l.nome, estado: l.txt.estado, msg: l.txt.msg || '', passo: l.txt.passo || '', precisaDeVoce: !!l.txt.precisaDeVoce })),
     entregar: todos.filter((l) => l.txt.fim === 'venda' && l.etapa !== 'convertido').map((l) => ({ id: l.id, nome: l.nome, valor: l.txt.valor })),
     foraDoRoteiro: DB.meta.licoesTxt || [] };
+}
+
+/* número que o cliente escreveu no direct: só com DDD e formato de telefone brasileiro (nunca adivinha o DDD) */
+export function acharNumero(msgs) {
+  const nums = new Set(); let semDDD = false;
+  for (const m of msgs) {
+    for (const [, d, n] of m.matchAll(/(?<![\d.,\/-])(?:\+?55[\s.-]*)?\(?0?([1-9][1-9])\)?[\s.-]*(9[\s.]?\d{4}[\s.-]?\d{4}|[2-5]\d{3}[\s.-]?\d{4})(?![\d\/]|[.,-]\d)/g)) nums.add('55' + d + n.replace(/\D/g, ''));
+    if (/(?<![\d.,\/()-])9[\s.]?\d{4}[\s.-]?\d{4}(?!\d)/.test(m)) semDDD = true;
+  }
+  return { nums: [...nums], semDDD };
+}
+/* de onde a conversa parou: última etapa enviada no Instagram */
+const FASE = { oi: 'inicio', abertura: 'inicio', pitch: 'previa', dor: 'previa', valor: 'previa', preco: 'preco', objecao: 'preco', fu1: 'condicao', fu2: 'condicao', confirma: 'fechar' };
+export const faseDe = (l) => FASE[l.igFase || (String(l.etapa).match(/^ig_(\w+)$/) || [])[1]] || (l.fu ? 'condicao' : '');
+/* saudação automática de empresa costuma trazer o WhatsApp da loja: isso NÃO é o cliente passando o número */
+const SAUDACAO = /muito bem.?vind|feliz(es)? com (o )?seu contato|respostas r[aá]pidas|como podemos (te )?ajudar|para agendamentos|agora estamos fechados|(agradece|obrigad[oa] pel)[ao]s? (o )?(seu |sua )?(contato|mensagem)|nexo.digitallco/i;
+/* conversa lida do direct ({insta, nome, msgs do cliente}) → o que fazer com ela */
+export function lerDirect(c, leads) {
+  const h = (x) => (String(x || '').match(/instagram\.com\/([^/?#]+)/i) || [])[1]?.toLowerCase();
+  const msgs = (Array.isArray(c.msgs) ? c.msgs : []).map(String).filter((m) => m && !AUTO.test(m) && !SAUDACAO.test(m)), insta = String(c.insta || '').toLowerCase();
+  const l = insta && leads.find((x) => (h(x.site) || String(x.sx?.ig || '').toLowerCase()) === insta);
+  const r = (acao, aviso = '') => ({ insta, nome: l?.nome || String(c.nome || ''), id: l?.id, acao, aviso });
+  if (!l) return r('avisar', 'conversa sem lead cadastrado');
+  if (l.soDono) return r('nada', 'o usuário responde');
+  if (l.txt && l.txt.estado !== 'falhou') return r('nada', 'já está com o TXT');
+  if (!msgs.length) return r('nada', 'só resposta automática');
+  if (['perdido', 'optout'].includes(l.etapa) && msgs.some((m) => OPTOUT.test(m))) return r('nada', 'já encerrado: recusou');
+  if (OPTOUT.test(msgs.at(-1))) return r('encerrar', 'pediu para parar ou recusou');
+  if (msgs.some((m) => OPTOUT.test(m))) return r('avisar', 'recusou antes e voltou a escrever: leia a conversa, não ofereça de novo sem ele pedir');
+  const { nums, semDDD } = acharNumero(msgs.filter((m) => m.length <= 200)); // texto longo com telefone é quase sempre automático: quem lê decide
+  if (nums.length > 1) return r('avisar', 'passou mais de um número: confirme qual usar');
+  if (!nums.length) return r('responder', semDDD ? 'passou o número sem DDD: pergunte o DDD' : '');
+  const fase = faseDe(l);
+  if (!fase) return r('avisar', 'passou o número, mas não sei em que fase a conversa parou: use /lead/<id>/txt com a fase');
+  return { ...r('txt'), wa: nums[0], fase, valor: fase === 'fechar' ? l.valorCombinado : undefined };
 }

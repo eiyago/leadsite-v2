@@ -10,7 +10,7 @@ import { linkPrevia } from './site-link.js';
 import { salvarMidia } from './midia.js';
 import { criarAcesso, acessoDe } from './acesso.js';
 import { tabelaNova, fechamento } from './funil.js';
-import { prepararTxt, retornoTxt, aprendizado } from './txt.js';
+import { prepararTxt, lerDirect, retornoTxt, aprendizado } from './txt.js';
 import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil } from './robo.js';
 /* padrão de personalização (07/12): nenhuma conversa começa e nenhuma prévia sai sem logo, fotos, avaliações e serviços reais da empresa */
 const foraDoPadrao = (l) => [!l.sx?.lg && 'logo', (l.fotos?.length || 0) < 4 && 'fotos (4+)', !l.avaliacoes?.length && 'avaliações escritas', !l.sx?.sv?.length && 'serviços'].filter(Boolean);
@@ -86,7 +86,7 @@ export function iniciarServidor() {
       /* conversas em andamento: o que está "devido" se o lead NÃO respondeu (se respondeu, quem decide a próxima etapa é a resposta) */
       const conversas = DB.leads().filter((l) => /^ig_(oi|abertura|pitch|dor|valor|preco|objecao|fu1|fu2|ultima|confirma)$/.test(l.etapa)).map((l) => {
         const horas = (Date.now() - new Date(l.igEm)) / 36e5; const fu = l.fu || 0;
-        let devido = null;
+        let devido = null; if (l.soDono) return { id: l.id, nome: l.nome, insta: handle(l), etapa: l.etapa, fu, desde: l.igEm, devido, aviso: 'o usuário responde' };
         const dias = (Date.parse(t.data) - Date.parse(dataBR(l.igEm))) / 864e5, oi1 = /^ig_(oi|abertura)$/.test(l.etapa); // tabela (usuário, 07/12): 2 dias de silêncio → fu1, mais 2 → fu2
         if (l.etapa === 'ig_confirma') devido = dias >= 1 ? 'avisar' : null; // aceitou e sumiu: avisa o Yago, sem desconto
         else if (oi1 && horas >= 24) devido = tabelaNova(l) ? 'dor' : 'pitch';
@@ -115,7 +115,7 @@ export function iniciarServidor() {
           if ((nome === 'valor' || nome === 'fu1') && !link) { try { await enriquecer(l); } catch { /* sem fotos extras */ } link = await linkPrevia(l); }
           const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link, v);
           const fu = nome === 'fu1' ? 1 : nome === 'fu2' ? 2 : l.fu || 0;
-          DB.upsert({ ...l, linkPrevia: link, etapa: ['agrega', 'adiar', 'proposta'].includes(nome) ? l.etapa : 'ig_' + nome, ...(nome === 'confirma' ? { valorCombinado: v } : {}), canal: 'instagram', igEm: new Date().toISOString(), igInicio: l.igInicio || new Date().toISOString(), fu });
+          DB.upsert({ ...l, linkPrevia: link, etapa: ['agrega', 'adiar', 'proposta'].includes(nome) ? l.etapa : 'ig_' + nome, ...(nome === 'confirma' ? { valorCombinado: v } : {}), canal: 'instagram', igEm: new Date().toISOString(), igInicio: l.igInicio || new Date().toISOString(), fu, ...(['agrega', 'adiar', 'proposta'].includes(nome) ? {} : { igFase: nome }) });
           /* portfólio (usuário, 07/12): nunca de primeira; só com o cliente já interessado. Ele mostra R$500, então não vai para quem já recebeu condição menor */
           const pf = nome === 'preco' && tabelaNova(l) && !l.fu ? { portfolio: new URL('nexo/portfolio-nexo-digital.pdf', CFG.demoBase).href, portfolioRegra: 'mande em mensagem separada, só se o cliente gostou da prévia ou pediu mais informação' } : {};
           send({ ok: true, etapa: 'ig_' + nome, texto, link: link || '', ...pf });
@@ -199,6 +199,27 @@ export function iniciarServidor() {
           const link = l.linkPrevia || await linkPrevia(l);
           DB.upsert({ id, txt, wa: txt.wa, linkPrevia: link, etapa: 'negociando', respondeu: true, respondeuEm: l.respondeuEm || new Date().toISOString() });
           send({ ok: true, fase: txt.fase, aviso: 'o TXT chama no WhatsApp dentro do horário e do limite de 5 por dia' });
+        } catch (e) { send({ ok: false, erro: e.message }, 400); }
+      });
+      return;
+    }
+    /* conversas lidas do direct (coleta/direct.js): quem passou o número entra sozinho na fila do TXT, na fase em que parou. ?teste=1 não grava */
+    if (req.method === 'POST' && url.pathname === '/direct') {
+      let body = ''; req.on('data', (c) => { body += c; if (body.length > 2e5) req.destroy(); });
+      req.on('end', async () => {
+        try {
+          const lista = JSON.parse(body || '[]'); if (!Array.isArray(lista)) throw new Error('envie a lista de conversas');
+          const out = [], teste = url.searchParams.get('teste');
+          for (const c of lista.slice(0, 20)) {
+            const r = lerDirect(c, DB.leads()); out.push(r); if (r.acao !== 'txt') continue;
+            try {
+              const l = DB.lead(r.id), falta = foraDoPadrao(l); if (falta.length) throw new Error('passou o número, mas a prévia está fora do padrão, falta: ' + falta.join(', '));
+              const txt = prepararTxt(l, { wa: r.wa, fase: r.fase, valor: r.valor }); r.fase = txt.fase; if (teste) continue;
+              const link = l.linkPrevia || await linkPrevia(l);
+              DB.upsert({ id: r.id, txt, wa: txt.wa, linkPrevia: link, etapa: 'negociando', respondeu: true, respondeuEm: l.respondeuEm || new Date().toISOString() });
+            } catch (e) { r.acao = 'avisar'; r.aviso = e.message; }
+          }
+          send({ ok: true, conversas: out });
         } catch (e) { send({ ok: false, erro: e.message }, 400); }
       });
       return;

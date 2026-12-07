@@ -274,12 +274,11 @@ async function processarResposta(id) {
   return passarParaDono(id, `Respondeu: "${curto}"`);
 }
 
-const AUTO = /mensagem autom[aá]tica|resposta autom[aá]tica|grande demanda|hor[aá]rio de atendimento|fora do (nosso )?hor[aá]rio|no momento (n[aã]o|estamos)|em breve (retornaremos|responderemos|entraremos)|retornaremos (o mais|em breve|assim)|agradecemos (o|seu) contato|obrigad[oa] (por|pelo) (entrar em )?contato|seja bem.?vind[oa]|clique no link|fa[cç]a seu agendamento|agende (pelo|por|no) link|nosso card[aá]pio|digite (o n[uú]mero|uma op[cç][aã]o|1)|escolha uma op[cç][aã]o|aguarde (que|um momento|nosso)/i;
 function respostaAutomatica(l, texto) {
   const ultimaMinha = [...(l.conversa || [])].reverse().find((m) => m.papel === 'eu');
   const segundos = ultimaMinha ? (Date.now() - new Date(ultimaMinha.em)) / 1000 : 9999;
   const repetida = l.autoResposta && texto.slice(0, 300) === l.autoResposta;
-  return repetida || AUTO.test(texto) || (segundos < 20 && texto.length > 60);
+  return repetida || F.AUTO.test(texto) || (segundos < 20 && texto.length > 60);
 }
 
 /* caiu no menu/robô da empresa: uma linha humana pedindo para chegar no dono (uma vez só) */
