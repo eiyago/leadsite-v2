@@ -4,7 +4,7 @@
 (async () => {
   const D = (ms) => new Promise((r) => setTimeout(r, ms));
   if (/challenge|accounts\/login|suspended/.test(location.href)) return 'PAROU ' + location.pathname;
-  const linhas = () => [...document.querySelectorAll('div[role=button]')].map((e) => ({ e, t: (e.innerText || '').split('\n').map((x) => x.trim()).filter(Boolean) }))
+  const linhas = () => [...document.querySelectorAll('div[role=button]')].map((e) => ({ e, t: (e.innerText || '').split('\n').map((x) => x.trim()).filter((x) => x && !/^(Online|Ativo)/i.test(x)) }))
     .filter((x) => x.t.length >= 3 && x.t.length < 9 && x.t.includes('·') && x.e.querySelector('img'));
   for (let i = 0; i < 20 && !linhas().length; i++) await D(500);
   if (!linhas().length) return 'PAROU lista de conversas não abriu';
