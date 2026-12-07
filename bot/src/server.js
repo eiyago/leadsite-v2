@@ -84,7 +84,7 @@ export function iniciarServidor() {
       const hoje = DB.leads().filter((l) => (l.igInicio || (l.etapa === 'ig_enviado' && l.igEm)) && dataBR(l.igInicio || l.igEm) === t.data).length;
       const fila = DB.leads().filter((l) => l.etapa === 'ig_fila').sort((a, b) => (b.temp === 'quente') - (a.temp === 'quente') || b.score - a.score)
         .slice(0, 30).map((l) => ({ falta: foraDoPadrao(l), id: l.id, nome: l.nome, categoria: l.categoria, cidade: l.cidade, temp: l.temp, rating: l.rating, reviews: l.reviews,
-          insta: handle(l), ...(foraDoPadrao(l).length ? { oi: '', aviso: 'Colete o material e confira o site antes de chamar' } : { oi: F.igEtapa('oi', l), story: F.insta(l, true), direct: F.insta(l, false) }) })); // sem site no padrão, a fila não entrega a mensagem
+          insta: handle(l), ...(foraDoPadrao(l).length ? { oi: '', aviso: 'Colete o material e confira o site antes de chamar' } : { oi: F.igEtapa('abertura', l), story: F.insta(l, true), direct: F.insta(l, false) }) })); // sem site no padrão, a fila não entrega a mensagem
       /* conversas em andamento: o que está "devido" se o lead NÃO respondeu (se respondeu, quem decide a próxima etapa é a resposta) */
       const conversas = DB.leads().filter((l) => /^ig_(oi|abertura|pitch|dor|valor|explica|preco|objecao|fu1|fu2|ultima|confirma)$/.test(l.etapa)).map((l) => {
         const horas = (Date.now() - new Date(l.igEm)) / 36e5; const fu = l.fu || 0;
@@ -115,12 +115,10 @@ export function iniciarServidor() {
           if (['oi', 'abertura', 'pitch', 'dor', 'valor', 'agrega', 'fu1', 'fu2'].includes(nome) && foraDoPadrao(l).length && !url.searchParams.get('forcar') && !url.searchParams.get('so')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') + '. Colete e envie em POST /lead/' + id + '/midia (se a empresa não tiver mesmo, use ?forcar=1)' }, 409);
           let link = l.linkPrevia;
           if ((nome === 'valor' || nome === 'fu1') && !link) { try { await enriquecer(l); } catch { /* sem fotos extras */ } link = await linkPrevia(l); }
-          const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link, url.searchParams.get('curta') ? 'curta' : v); // dor?curta=1: já nos apresentamos, manda só a pergunta
+          const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link, nome === 'dor' ? (url.searchParams.get('resp') ? 'resp' : url.searchParams.get('curta') ? 'curta' : '') : nome === 'objecao' ? url.searchParams.get('tipo') : v); // dor?resp=1: respondeu que não tem site · dor?curta=1: já nos apresentamos · objecao?tipo=pensar|instagram|caro|confianca|morna
           const fu = nome === 'fu1' ? 1 : nome === 'fu2' ? 2 : l.fu || 0;
           DB.upsert({ ...l, linkPrevia: link, etapa: ['agrega', 'adiar', 'proposta'].includes(nome) ? l.etapa : 'ig_' + nome, ...(nome === 'confirma' ? { valorCombinado: v } : {}), canal: 'instagram', igEm: new Date().toISOString(), igInicio: l.igInicio || new Date().toISOString(), fu, ...(['agrega', 'adiar', 'proposta'].includes(nome) ? {} : { igFase: nome }) });
-          /* portfólio (usuário, 07/12): nunca de primeira; só com o cliente já interessado. Ele mostra R$500, então não vai para quem já recebeu condição menor */
-          const pf = nome === 'preco' && tabelaNova(l) && !l.fu ? { portfolio: new URL('nexo/portfolio-nexo-digital.pdf', CFG.demoBase).href, portfolioRegra: 'mande em mensagem separada, só se o cliente gostou da prévia ou pediu mais informação' } : {};
-          send({ ok: true, etapa: 'ig_' + nome, texto, link: link || '', ...pf });
+          send({ ok: true, etapa: 'ig_' + nome, texto, link: link || '' });
         })().catch((e) => send({ ok: false, erro: e.message }, 500));
       }
       /* prévia do site (mesmo gerador do app, com a faixa "Prévia por Nexo Digital") + texto pro Direct */
