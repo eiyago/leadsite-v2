@@ -1,7 +1,7 @@
-/* Funil por etapas (prospecção fria, do jeito do Yago):
-   1 oi → 2 apresentação + dor → 3 valor + prévia (após resposta) → 4 preço → passa pra você
-   Follow-up 1: mesmo dia (ou manhã seguinte) com a condição de R$150 · Follow-up 2: 2–3 dias depois, último contato.
-   Cada etapa tem várias versões e pequenas variações: nenhuma mensagem sai igual à outra. */
+/* Funil por etapas (manual de vendas, 07/12): entender antes de vender.
+   1 oi → 2 quem sou + UMA pergunta sobre o dia a dia do ramo → 3 prévia → 4 preço → confirma escopo e valor → Pix
+   Follow-up 1: 2 dias de silêncio, R$250 · Follow-up 2: mais 2 dias, "quanto caberia no seu bolso?".
+   Regras dos textos: curtos, uma pergunta por mensagem, sem escassez inventada, sem prometer resultado. */
 import { CFG } from './config.js';
 
 /* sorteio sem repetir: evita as variações usadas por último em cada lista (mensagens sempre diferentes) */
@@ -16,11 +16,7 @@ const money = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency',
 const nome1 = () => String(CFG.meuNome || 'Yago').split(' ')[0];
 const emp = () => CFG.empresa || 'Nexo Digital';
 const cat = (l) => String(l.categoria || 'negócio local').toLowerCase();
-const cid = (l) => String(l.cidade || '').split(',')[0] || 'aqui na cidade';
 const saud = () => { const h = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false }).format(new Date())); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
-const social = (l) => l.siteTipo === 'social';
-const semSite = (l) => (social(l) ? pick(['ainda não tem um site próprio, só o Instagram', 'aparece no Google sem site, só com o Instagram', 'não tem site, só rede social']) : pick(['ainda não tem site', 'não tem site', 'aparece no Google sem site']));
-const nota = (l) => (l.rating >= 4.5 && l.reviews >= 10 ? pick([` (${String(l.rating).replace('.', ',')}⭐ no Google, parabéns!)`, `, mesmo com ${l.reviews} avaliações ótimas no Google`, '']) : '');
 
 /* 1 — abertura curta (aumenta resposta e reduz denúncia de spam) */
 const OI = [
@@ -31,8 +27,6 @@ const OI = [
 ];
 export const oi = (l) => pick(OI)(l);
 
-/* 2 — quem sou + a dor (concorrência) */
-
 /* elogio com as avaliações REAIS do Google (nunca inventa: sem nota boa, a frase fica neutra) */
 const temElogio = (l) => Number(l.rating) >= 4.3 && Number(l.reviews) >= 10;
 const notaTxt = (l) => String(l.rating).replace('.', ',');
@@ -42,48 +36,62 @@ const elogio = (l) => pick([
   `${l.reviews} avaliações no Google, nota ${notaTxt(l)}⭐`,
 ]);
 
-const PITCH = [
-  (l) => temElogio(l) ? `Vi a *${l.nome}* aqui, ${elogio(l)}, parabéns! 👏 Mas tá sem site, né? Quem pesquisa no Google acaba indo no concorrente.` : `Vi a *${l.nome}* aqui e reparei que tá sem site, né? Quem pesquisa no Google acaba indo no concorrente.`,
-  (l) => temElogio(l) ? `Que reputação a *${l.nome}* tem: ${elogio(l)} 👏 Só que sem site, quem procura no Google fecha com outro.` : `A *${l.nome}* tá sem site, né? Quem procura no Google acaba fechando com outro.`,
-  (l) => temElogio(l) ? `Olhei a *${l.nome}* no Google: ${elogio(l)}, muito bom! Mas cadê o site? 😅 Tem cliente indo pro concorrente por isso.` : `Olhei a *${l.nome}* no Google e não achei site 😅 Tem cliente indo pro concorrente por isso.`,
-  (l) => temElogio(l) ? `Parabéns pela *${l.nome}*, ${elogio(l)} é coisa séria! Só faltou o site: quem pesquisa e não acha vai em outro.` : `Notei que a *${l.nome}* não tem site. Quem pesquisa e não acha acaba indo em outro.`,
-  (l) => temElogio(l) ? `Sou o ${nome1()}, da ${emp()}. Vi que a *${l.nome}* tem ${elogio(l)}, mas tá sem site, né? Aí o Google manda o cliente pro concorrente.` : `Sou o ${nome1()}, da ${emp()}. A *${l.nome}* tá sem site, né? Aí o Google manda o cliente pro concorrente.`,
-  (l) => temElogio(l) ? `Que bacana a *${l.nome}*, ${elogio(l)}! Pena que sem site muita gente nem chega até vocês no Google 😕` : `Pena que a *${l.nome}* tá sem site, muita gente nem chega até vocês pelo Google 😕`,
+/* 2 — quem sou + pergunta de problema do ramo (SPIN): o cliente conta a dificuldade, a gente não afirma por ele */
+const PERGUNTAS = [
+  [/pizz|hamb|lanch|restaur|a[cç]a[ií]|confeit|padaria|doceria|cafeteria|bar\b/i, [
+    'Quando alguém quer ver o cardápio de vocês, acha tudo num lugar só ou precisa chamar e perguntar?',
+    'O pessoal costuma chamar só pra pedir cardápio, preço e horário?']],
+  [/sal[aã]o|barb|sobrancelh|est[eé]tica(?! auto)|manicure|unha|c[ií]lios|tatua/i, [
+    'Quem ainda não conhece vocês consegue ver os trabalhos e os serviços num lugar só, ou precisa chamar e perguntar?',
+    'Antes de marcar, o pessoal costuma perguntar muito sobre serviços e como fica o resultado?']],
+  [/oficina|automotiv|mec[aâ]nic|auto/i, [
+    'Quem procura um serviço desses consegue ver o que vocês fazem antes de chamar, ou tudo é explicado na conversa?',
+    'Os clientes novos chegam mais por indicação ou também por quem pesquisa na internet?']],
+  [/pet|veterin/i, [
+    'Quem procura banho, tosa ou consulta acha os serviços de vocês num lugar só, ou precisa chamar e perguntar?',
+    'O pessoal costuma chamar só pra saber serviços e horários?']],
+  [/academia|pilates|fisio|cl[ií]nica|dent|[oó]tica|psic|nutri/i, [
+    'Quem ainda não conhece vocês consegue ver os serviços e a estrutura antes de chamar, ou precisa perguntar tudo?',
+    'Os clientes novos chegam mais por indicação ou também por quem pesquisa na internet?']],
+  [/loja|boutique|moda|roupa/i, [
+    'Quem não segue vocês no Instagram consegue ver o que a loja tem, ou precisa chamar e perguntar?',
+    'Os clientes novos chegam mais pelo Instagram, por indicação ou por quem passa na frente?']],
 ];
-export const pitch = (l) => pick(PITCH)(l);
+const GERAIS = [
+  'Quem ainda não conhece vocês consegue ver tudo o que fazem num lugar só, ou precisa chamar e perguntar?',
+  'Os clientes novos chegam mais por indicação ou também por quem pesquisa na internet?'];
+const pergunta = (l) => pick((PERGUNTAS.find(([r]) => r.test(cat(l))) || [0, GERAIS])[1]);
+const vi = (l) => (temElogio(l) ? `Vi que a *${l.nome}* tem ${elogio(l)}, parabéns! Só não achei um site de vocês.` : pick([`Vi a *${l.nome}* no Google e não achei um site de vocês.`, `Reparei que a *${l.nome}* ainda não tem site próprio.`]));
+const DOR = [
+  (l) => `Me chamo ${nome1()}, da ${emp()}. ${vi(l)}\n\n${pergunta(l)}`,
+  (l) => `Aqui é o ${nome1()}, da ${emp()}, a gente cria sites pra empresas. ${vi(l)}\n\nMe tira uma dúvida? ${pergunta(l)}`,
+  (l) => `Sou o ${nome1()}, da ${emp()}. ${vi(l)}\n\nFiquei curioso: ${pergunta(l).replace(/^./, (c) => c.toLowerCase())}`,
+];
+export const dor = (l) => pick(DOR)(l);
+export const pitch = dor;
 
-/* 3 — resolve a dor + quebra objeção + prévia pronta + chamada forte (curta) */
+/* 3 — prévia pronta + pergunta aberta (o preço só vem depois que ele reage) */
 const VALOR = [
-  (l, k) => `Fiz o site de vocês, olha 👇\n${k}\n\nSó paga se gostar. Coloco no ar hoje?`,
-  (l, k) => `Montei uma prévia pra *${l.nome}* 👇\n${k}\n\nCurtiu? Se aprovar, ativo hoje mesmo.`,
-  (l, k) => `Olha como ficou 👇\n${k}\n\nSem mensalidade, e você só paga depois de ver. Bora?`,
-  (l, k) => `Já deixei o site da *${l.nome}* pronto 👇\n${k}\n\nSe gostar, coloco no ar ainda hoje. Pode ser?`,
-  (l, k) => `Dá uma olhada no que preparei pra vocês 👇\n${k}\n\nVocê só paga se aprovar. Ativo hoje?`,
+  (l, k) => `Pra você ver na prática, montei uma prévia do site da *${l.nome}* 👇${k ? `\n${k}` : ''}\n\nServiços, fotos e localização num lugar só, e o cliente chama no WhatsApp com um toque. O que achou?`,
+  (l, k) => `Preparei uma prévia do site de vocês 👇${k ? `\n${k}` : ''}\n\nEle não substitui o Instagram, ajuda quem ainda não te segue a conhecer seu trabalho. O que você mudaria?`,
+  (l, k) => `Olha como ficaria a *${l.nome}* com site próprio 👇${k ? `\n${k}` : ''}\n\nDá uma olhada com calma. Ficou com a cara de vocês?`,
 ];
-export const valor = (l, k) => pick(tabelaNova(l) ? VALOR_N : VALOR)(l, k);
+export const valor = (l, k) => pick(VALOR)(l, k);
 
 /* 3b — mais tarde, se não respondeu: agrega valor (curta, sem pressão) */
 const AGREGA = [
-  (l) => `Detalhe: o site trabalha 24h no Google, até enquanto você tá atendendo 😉`,
-  (l) => `Cliente novo confia mais em quem tem site. É a primeira impressão no Google.`,
-  (l) => `E ajusto fotos e textos do jeito que você quiser, sem custo nenhum.`,
-  (l) => `Com o site, suas avaliações aparecem bonitas pra quem ainda não te conhece 👀`,
-  (l) => `O botão de WhatsApp fica em todo o site: o cliente chama com um toque.`,
+  () => 'Detalhe: ajusto fotos e textos do jeito que você quiser antes de ir pro ar.',
+  () => 'O botão de WhatsApp fica em todo o site: o cliente chama com um toque.',
+  () => 'E o site vem com um painel só seu, pra ver as visitas e mudar textos pelo celular.',
 ];
 export const agrega = (l) => pick(AGREGA)(l);
 
 /* Instagram: logo depois da apresentação, já mandando a prévia (sem asterisco, o Direct não formata) */
-const IG_PREVIA = [
-  (l, k) => `Inclusive já montei uma prévia de como ficaria o site da ${l.nome} 👇\n${k}\n\nDá uma olhada com calma e me diz o que achou?`,
-  (l, k) => `Pra você visualizar, preparei o site de vocês com serviços, localização e WhatsApp num clique 👇\n${k}\n\nO que achou?`,
-  (l, k) => `Fiz uma prévia do site da ${l.nome} pra você ver como ficaria 👇\n${k}\n\nSe curtir, deixo no ar em poucos minutos. Me conta o que achou!`,
-  (l, k) => `Olha como ficaria a ${l.nome} com site próprio 👇\n${k}\n\nQuem pesquisa ${cat(l)} em ${cid(l)} já encontra vocês e chama direto no WhatsApp. Curtiu?`,
-];
-export const igPrevia = (l, k) => pick(IG_PREVIA)(l, k);
+export const igPrevia = (l, k) => valor(l, k).replace(/\*/g, '');
 
 /* Instagram por etapas, igual ao WhatsApp (uma etapa por vez, esperando a resposta). O Direct não formata *negrito*. */
-export function igEtapa(nome, l, k) {
-  const f = { oi, abertura, dor, ultima, pitch, agrega, valor: (x) => valor(x, k), preco, objecao, fu1: (x) => fu1(x, k), fu2 }[nome];
+export function igEtapa(nome, l, k, v) {
+  const f = { oi, abertura, dor, ultima, adiar, proposta: (x) => proposta(x, v), confirma: (x) => confirma(x, v), pitch, agrega, valor: (x) => valor(x, k), preco, objecao, fu1: (x) => fu1(x, k), fu2 }[nome];
   return f ? f(l).replace(/\*/g, '') : '';
 }
 
@@ -92,69 +100,52 @@ export function igEtapa(nome, l, k) {
    Preço R$500 (site completo + painel do dono com números reais) · follow-up dia 2: R$250 · dia 4: pergunta sincera. */
 const CORTE_NOVOS = '2026-12-04T23:00:00Z';
 export const tabelaNova = (l) => { const ini = l.igInicio || l.abordadoEm; return !ini || ini >= CORTE_NOVOS; };
+export const abertura = (l) => oi(l); // 1ª mensagem é só o "oi" (evita ban)
 const PRECO_N = [
-  (l) => `Fica R$ 500, uma vez só, sem mensalidade: site completo + um painel só seu pra ver as visitas e os cliques no WhatsApp. E você só paga depois de aprovar 👍`,
-  (l) => `R$ 500, pagamento único. Site completo e painel com seus números reais. Coloco no ar, você confere e só depois paga. Fechado?`,
-  (l) => `É R$ 500, sem mensalidade nenhuma, já com o painel pra você acompanhar quem visita e quem chama. Você paga depois de ver. Bora?`,
+  (l) => `O investimento é R$ 500, pagamento único, sem mensalidade. Inclui o site da *${l.nome}* com sua logo, fotos, serviços e WhatsApp, e um painel só seu. Ficou alguma dúvida?`,
+  (l) => `Fica R$ 500, uma vez só, sem mensalidade. O site vai com a identidade da *${l.nome}* e você aprova antes de pagar. O que falta esclarecer pra você decidir com tranquilidade?`,
 ];
-const OBJECAO_N = [
-  (l) => `Entendo! Consigo fazer por R$ 250 pra você, e só paga depois de ver no ar. Pode ser?`,
-  (l) => `Tranquilo! Deixo por R$ 250, com o painel incluso, e você só paga se aprovar. Fechamos?`,
+/* objeção: primeiro entender o motivo. Desconto só nos follow-ups da tabela, nunca aqui */
+const OBJECAO = [
+  () => 'Entendo. É mais pelo valor ou ficou alguma dúvida sobre o site?',
+  () => 'Faz sentido querer pensar bem. O que mais pesa pra você nessa decisão?',
+  () => 'Tranquilo, obrigado pela sinceridade. É o investimento, o momento ou alguma coisa no site que não agradou?',
 ];
+/* "caro" ou só "não" depois de entender o motivo: ele escolhe, sem insistência */
+const ADIAR = [
+  () => 'Sem problema! Prefere que eu te chame daqui a alguns dias ou encerro o assunto por aqui?',
+  () => 'Tudo bem, respeito sua decisão. Posso falar com você de novo em uns dias ou prefere que eu pare por aqui?',
+];
+export const adiar = (l) => pick(ADIAR)(l);
 const FU1_N = [
-  (l, k) => `Oi! Liberei uma condição pro site da *${l.nome}*: de R$ 500 por R$ 250, sem mensalidade 🔥${k ? `\n${k}` : ''}\n\nQuer que eu coloque no ar?`,
-  (l, k) => `Passando rapidinho: consigo o site da *${l.nome}* por R$ 250 (era R$ 500), pagando só depois de aprovar.${k ? `\n${k}` : ''}\n\nPosso ativar?`,
+  (l, k) => `Oi! Voltando no site da *${l.nome}*: consigo fazer por R$ 250 em vez de R$ 500, pagamento único e sem mensalidade.${k ? `\n${k}` : ''}\n\nAssim fica melhor pra você?`,
+  (l, k) => `Oi, tudo bem? Pra facilitar, posso fazer o site da *${l.nome}* por R$ 250 no lugar dos R$ 500. Mesmo site, uma vez só.${k ? `\n${k}` : ''}\n\nFaz sentido pra vocês?`,
 ];
+/* só a pergunta: o valor quem diz é o cliente. Depois segue a tabela (R$100 ou mais fecha · 50 a 100 propõe 100 · piso 50) */
 const FU2_N = [
-  (l) => `Vou ser bem sincero: quanto você estaria disposto a investir pra não perder nenhuma venda pro concorrente no Google? Me fala um valor que eu vejo se consigo 🙂`,
-  (l) => `Sem rodeio: quanto valeria pra você não perder mais nenhum cliente que te procura no Google? Me diz um número e eu tento fechar com você.`,
+  (l) => `Vou ser bem sincero: quanto caberia no seu bolso hoje pra ter o site da *${l.nome}* pronto?`,
+  (l) => `Oi! Uma pergunta direta, sem compromisso: que valor caberia no seu bolso hoje pra ter o site da *${l.nome}* pronto?`,
 ];
-
-/* ROTEIRO NOVO (usuário, 05/12) — leads da tabela nova */
-const plural1 = (w) => /s$/.test(w) ? w : w.replace(/(ão)$/, 'ões').replace(/([aeiou])$/, '$1s').replace(/([rzl])$/, '$1es');
-const plural = (l) => { const [p, ...r] = cat(l).split(' '); return [plural1(p), ...r].join(' '); }; // salão de beleza → salões de beleza
-const ABERTURA_N = [
-  (l) => `Oi, tudo bem? Me chamo ${nome1()}, da ${emp()}. Analiso empresas de ${cat(l)} e vi que a *${l.nome}* ainda não tem site.\n\nE empresa que não consegue mostrar o serviço pro público acaba deixando cliente pra concorrência, entendeu?`,
-  (l) => `Olá, tudo certo? Aqui é o ${nome1()}, da ${emp()}. Eu analiso ${plural(l)} e reparei que a *${l.nome}* não tem um site próprio.\n\nQuem pesquisa no Google e não encontra vocês acaba fechando com o concorrente, sabe?`,
-  (l) => `Oi! Tudo bem? Sou o ${nome1()}, da ${emp()}. Faço análise de empresas de ${cat(l)} e notei que a *${l.nome}* ainda está sem site.\n\nSem mostrar o serviço de forma profissional, muito cliente vai direto pra concorrência, né?`,
-  (l) => `Bom dia! Tudo certo? Me chamo ${nome1()}, da ${emp()}. Analiso ${plural(l)} e vi que a *${l.nome}* não aparece com site no Google.\n\nE hoje quem não mostra o serviço acaba perdendo cliente pra quem mostra, entendeu?`,
+/* proposta durante a negociação ("não sei, fala você" → 150 → 100; oferta de 50 a 100 → 100) */
+const PROPOSTA = [
+  (l, v) => `Consigo fazer o site da *${l.nome}* por R$ ${v}, pagamento único. Cabe pra você?`,
+  (l, v) => `E se a gente fizer por R$ ${v}, uma vez só, sem mensalidade? Fica bom assim?`,
 ];
-/* roteiro (usuário, 05/12 tarde): 1ª msg só "oi, tudo bem?" variado (evita ban) · 2ª (após resposta, ou 24h sem resposta) dor + objeções · 3ª vende (prévia + preço) */
-export const abertura = (l) => oi(l);
-const DOR_N = [
-  (l) => `Me chamo ${nome1()}, da ${emp()}. Analiso empresas de ${cat(l)} e vi que a *${l.nome}* ainda não tem site.\n\nHoje quem pesquisa no Google e não encontra vocês acaba fechando com o concorrente. E não precisa de mensalidade nem dar trabalho pra você. Faz sentido pra vocês?`,
-  (l) => `Aqui é o ${nome1()}, da ${emp()}. Eu analiso ${plural(l)} e reparei que a *${l.nome}* não tem um site próprio.\n\nO Instagram é ótimo pra quem já te segue, mas quem pesquisa no Google não te acha e vai no concorrente. Parece que isso já acontece com vocês, né?`,
-  (l) => `Sou o ${nome1()}, da ${emp()}. Faço análise de ${plural(l)} e notei que a *${l.nome}* ainda está sem site.\n\nSem mostrar o serviço de forma profissional, muito cliente vai direto pra concorrência. E muita gente acha que site é caro e dá trabalho, mas hoje não é assim. Você é contra eu te mostrar como ficaria?`,
-  (l) => `Me chamo ${nome1()}, da ${emp()}. Analiso ${plural(l)} e vi que a *${l.nome}* não aparece com site no Google.\n\nQuem não mostra o serviço acaba perdendo cliente pra quem mostra, mesmo sendo melhor. Seria loucura eu te mandar uma prévia de como ficaria o de vocês?`,
-];
-export const dor = (l) => pick(DOR_N)(l);
-const VALOR_N = [
-  (l, k) => `Por isso eu já deixei pronto o site da *${l.nome}*, com seus serviços, fotos, avaliações do Google e o botão direto pro seu WhatsApp 👇${k ? `\n${k}` : ''}\n\nQuem te procura no Google passa a te encontrar e chama na hora. Você não precisa fazer nada e só paga se aprovar. Posso colocar no ar?`,
-  (l, k) => `Montei uma prévia do site da *${l.nome}* pra você ver como fica 👇${k ? `\n${k}` : ''}\n\nEle não substitui o Instagram, soma: o cliente que pesquisa no Google vê seu trabalho, confia mais e fala direto com você. E sem risco: você só paga depois de aprovar. Bora colocar no ar?`,
-];
-const PRECO_N2 = [
-  (l) => `O investimento é R$ 500, pagamento único, sem mensalidade nenhuma. Já inclui um painel só seu pra ver quantas pessoas visitaram e quantas chamaram no WhatsApp, e pra editar o site quando quiser. Consigo te mandar o site ativo em poucos minutos pra você parar de perder cliente pra concorrência. Fechamos?`,
-  (l) => `Fica R$ 500, uma vez só, sem mensalidade. Site completo + painel com seus números reais e edição pelo celular. Em poucos minutos ele está no ar e você já começa a receber quem te procura no Google. Posso ativar?`,
-];
-const FU1_N2 = [
-  (l, k) => `Passando aqui porque consegui uma condição especial hoje: o site da *${l.nome}* de R$ 500 por R$ 250, sem mensalidade 🔥${k ? `\n${k}` : ''}\n\nE você só paga depois de ver no ar. Quer que eu ative?`,
-  (l, k) => `Oi! Liberei uma promoção pro site da *${l.nome}* pra fechar hoje: R$ 250 (de R$ 500), pagamento único.${k ? `\n${k}` : ''}\n\nPosso deixar no ar ainda hoje?`,
-];
-const FU2_N2 = [
-  (l) => `Vou ser bem sincero: quanto você estaria disposto a investir pra não perder mais nenhum cliente pro concorrente no Google? Se o momento tá apertado, consigo até uma condição que nunca fiz, R$ 100 pra efetivar o site da *${l.nome}*. O que acha?`,
-  (l) => `Sem rodeio: o que caberia no seu bolso hoje pra ter o site da *${l.nome}* no ar? Parece que o interesse existe, só o valor que pesa, né? Me fala um número, consigo chegar até R$ 100.`,
-  (l) => `Vou ser bem sincero: parece que você tem interesse, mas talvez agora não dê pra fazer o investimento completo, né? Então vou fazer algo que nunca fiz: uma condição especial de R$ 100 pra efetivar o site da *${l.nome}*. Seria loucura deixar ele no ar hoje?`,
-  (l) => `Sem rodeio: imagino que o momento esteja apertado. Pra você não perder mais cliente pro concorrente, consigo efetivar o seu site por R$ 100, condição que eu nunca fiz. Você é contra eu colocar no ar agora?`,
-];
-/* piso (usuário, 05/12): se recusar os R$100, R$50 é o mínimo; abaixo disso não dá pra efetivar */
+export const proposta = (l, v) => pick(PROPOSTA)(l, v);
 const ULTIMA_N = [
-  (l) => `Entendo. Última condição, e é o mínimo que consigo: R$ 50 e o site da *${l.nome}* fica no ar hoje, sem mensalidade. Abaixo disso não tenho como efetivar. Fechamos?`,
-  (l) => `Tranquilo. Pra não te deixar sem site: R$ 50 é o menor valor possível, pagamento único. Se fizer sentido, ativo agora. Bora?`,
+  (l) => `Entendo. O mínimo que consigo é R$ 50, pagamento único, pelo site da *${l.nome}*. Quer seguir assim?`,
+  () => 'Tranquilo. O menor valor que consigo é R$ 50, uma vez só, sem mensalidade. Fica bom pra você?',
 ];
 export const ultima = (l) => pick(ULTIMA_N)(l);
+/* antes do Pix: resume escopo e valor e espera o "sim" */
+const CONFIRMA = [
+  (l, v) => `Ótimo! Só pra alinhar: site da *${l.nome}* com sua identidade, fotos, serviços e WhatsApp, por R$ ${v}, pagamento único. Posso colocar no ar?`,
+  (l, v) => `Combinado! Recapitulando: site da *${l.nome}* com logo, fotos, serviços e contatos, R$ ${v} uma vez só, sem mensalidade. Tudo certo pra eu ativar?`,
+];
+export const confirma = (l, v) => pick(CONFIRMA)(l, v);
 /* fechamento: cliente aceitou → site efetivado + login do painel + pagamento (Pix do .env; cartão = link sob pedido) */
 export function fechamento(l, a = {}, valor) {
-  const pix = process.env.PIX_CHAVE ? `\n\nDepois de conferir e aprovar, o pagamento${valor ? ` de R$ ${valor}` : ''} é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nSe preferir cartão, te mando um link de pagamento.` : '';
+  const pix = process.env.PIX_CHAVE ? `\n\nDepois de conferir e aprovar, o pagamento${valor ? ` de R$ ${valor}` : ''} é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nAntes de confirmar, confira se aparece esse nome no favorecido, e me avise quando enviar.\nSe preferir cartão, te mando um link de pagamento.` : '';
   const painel = a.senha ? `\n\nSeu painel (visitas, cliques no WhatsApp e editar o site): toque no cadeado 🔒 no fim do site. Senha inicial: ${a.senha} (troque pela sua em "Senha")` : '';
   return `Pronto! O site da *${l.nome}* está no ar ✅\n${a.site || ''}${painel}${pix}`;
 }
@@ -166,29 +157,23 @@ const PRECO = [
   (l) => `É R$ 250, sem mensalidade nenhuma. Ativo hoje e você paga depois de ver. Bora?`,
   (l) => `Sai por R$ 250, uma vez só. Você vê no ar primeiro e depois paga. Combinado?`,
 ];
-export const preco = (l) => pick(tabelaNova(l) ? PRECO_N2 : PRECO)(l);
+export const preco = (l) => pick(tabelaNova(l) ? PRECO_N : PRECO)(l);
 
-/* objeção ("caro", "vou pensar") depois do preço: tira o risco — paga só depois de aprovar */
-const OBJECAO = [
-  (l) => `Entendo! Faço por R$ 150 pra você, e só paga depois de ver no ar. Pode ser?`,
-  (l) => `Consigo por R$ 150 hoje 🤝 Coloco no ar, você aprova e paga. Bora?`,
-  (l) => `Tranquilo! Deixo por R$ 150, e você só paga se aprovar. Fechamos?`,
-];
-export const objecao = (l) => pick(tabelaNova(l) ? OBJECAO_N : OBJECAO)(l);
+export const objecao = (l) => pick(OBJECAO)(l);
 
 /* follow-up 1 — mesmo dia (ou manhã seguinte): a promoção de R$150 */
 const FU1 = [
-  (l, k) => `Oi! Consigo fazer o site da *${l.nome}* por R$ 150 hoje 🔥${k ? `\n${k}` : ''}\n\nQuer que eu ative?`,
+  (l, k) => `Oi! Consigo fazer o site da *${l.nome}* por R$ 150, pagamento único.${k ? `\n${k}` : ''}\n\nQuer que eu ative?`,
   (l, k) => `Passando rapidinho: liberei R$ 150 pro site da *${l.nome}*, sem mensalidade.${k ? `\n${k}` : ''}\n\nPosso colocar no ar?`,
 ];
-export const fu1 = (l, k) => pick(tabelaNova(l) ? FU1_N2 : FU1)(l, k);
+export const fu1 = (l, k) => pick(tabelaNova(l) ? FU1_N : FU1)(l, k);
 
 /* follow-up 2 — dia 2/3: último contato, promoção de pé, agradecimento */
 const FU2 = [
   (l) => `Último recado pra não incomodar 🙂 Se quiser o site por R$ 150, é só responder "quero".`,
   (l) => `Vou parar por aqui 🙂 A condição de R$ 150 continua, é só me chamar se quiser.`,
 ];
-export const fu2 = (l) => pick(tabelaNova(l) ? FU2_N2 : FU2)(l);
+export const fu2 = (l) => pick(tabelaNova(l) ? FU2_N : FU2)(l);
 
 /* entende a resposta sem IA */
 const OPTOUT = /n[aã]o (tenho|temos|tem) interesse|sem interesse|n[aã]o (quero|queremos|preciso|precisamos)|n[aã]o precisa|para(r)? de (mandar|enviar)|n[aã]o (me )?(mande|mandem|envie)|remov|descadastr|engano|n[uú]mero errado|n[aã]o (é|e) (aqui|daqui)|bloque|denunci|spam|j[aá] (tenho|temos|possuo|possu[ií]mos) (um )?site|j[aá] (estamos|estou) fazendo|n[aã]o obrigad/i;
@@ -213,6 +198,6 @@ export const despedida = (l, temSite) => (temSite
    Story: elogio curto + apresentação. Direct: oi + apresentação. */
 const ELOGIO = ['Que trabalho top! 👏', 'Muito bom esse conteúdo 👏', 'Ficou show isso aqui! 🔥', 'Mandaram muito bem 👏', 'Que capricho! 👏'];
 export function insta(l, story) {
-  const base = pick(PITCH)(l).replace(/\*/g, '');
+  const base = dor(l).replace(/\*/g, '');
   return story ? `${pick(ELOGIO)} ${base}` : `${pick(OI)(l)} ${base}`;
 }
