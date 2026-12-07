@@ -155,7 +155,7 @@ export const ultima = (l) => pick(ULTIMA_N)(l);
 /* fechamento: cliente aceitou → site efetivado + login do painel + pagamento (Pix do .env; cartão = link sob pedido) */
 export function fechamento(l, a = {}, valor) {
   const pix = process.env.PIX_CHAVE ? `\n\nDepois de conferir e aprovar, o pagamento${valor ? ` de R$ ${valor}` : ''} é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nSe preferir cartão, te mando um link de pagamento.` : '';
-  const painel = a.senha ? `\n\nSeu painel (visitas, cliques no WhatsApp e editar o site): abra o site e toque 3 vezes no rodapé. Senha: ${a.senha}` : '';
+  const painel = a.senha ? `\n\nSeu painel (visitas, cliques no WhatsApp e editar o site): toque no cadeado 🔒 no fim do site. Senha inicial: ${a.senha} (troque pela sua em "Senha")` : '';
   return `Pronto! O site da *${l.nome}* está no ar ✅\n${a.site || ''}${painel}${pix}`;
 }
 

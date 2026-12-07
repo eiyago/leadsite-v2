@@ -1,10 +1,11 @@
-/* Rastreio dos sites efetivados (painel do dono): grava visita e cliques no Supabase.
-   Só roda em site oficial (d.x) com id de painel (d.sid). Usa a chave PUBLISHABLE (feita para o navegador):
+/* Rastreio dos sites (painel do dono): grava visita e cliques no Supabase.
+   Roda em todo site com id de painel (d.sid, oficial ou prévia). Usa a chave PUBLISHABLE (feita para o navegador):
    pelas regras do banco ela só consegue gravar eventos de sites cadastrados — não lê nada. */
 (function () {
   window.NexoRastreio = function (d) {
     var C = window.NEXO_PUB;
-    if (!d || !d.x || !d.sid || !C || !C.url || !C.key) return;
+    if (!d || !d.sid || !C || !C.url || !C.key) return;
+    if (location.hash === '#vitrine') return; // miniatura dentro do site da Nexo
     if (/[?&#]nexo-teste/.test(location.href)) return; // nossas conferências não contam
     var ref = (function () {
       var r = document.referrer || '';

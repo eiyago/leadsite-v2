@@ -103,7 +103,7 @@ function bindGerar() {
       const msg = ac ? ac.mensagem : `Pronto! O site da ${lead.nome} já está no ar 🚀\n${lead.oficial}`;
       const wa = lead.wa ? `https://wa.me/${lead.wa}?text=${encodeURIComponent(msg)}` : '';
       $('#gerarOut').innerHTML = `<div class="gerar-ok"><b>✅ Site efetivado (oficial, sem faixa de prévia)</b><input readonly value="${esc(lead.oficial)}" onclick="this.select()">
-        ${ac ? `<b style="display:block;margin-top:12px">🔐 Painel do dono</b><small>Senha: <b style="font-size:18px;letter-spacing:.08em">${esc(ac.senha)}</b> · entrar: abrir o site e tocar 3x no rodapé (ou o link com #painel)</small><textarea readonly rows="6" onclick="this.select()" style="width:100%;margin-top:8px">${esc(msg)}</textarea>` : '<small>Painel do dono indisponível (robô desligado ou Supabase sem o SQL).</small>'}
+        ${ac ? `<b style="display:block;margin-top:12px">🔐 Painel do dono</b><small>Senha: <b style="font-size:18px;letter-spacing:.08em">${esc(ac.senha)}</b> · entrar: abrir o site e tocar no cadeado no fim da página (ou o link com #painel)</small><textarea readonly rows="6" onclick="this.select()" style="width:100%;margin-top:8px">${esc(msg)}</textarea>` : '<small>Painel do dono indisponível (robô desligado ou Supabase sem o SQL).</small>'}
         <div class="row actions"><button type="button" class="btn primary" id="gCopiarOf">${ac ? 'Copiar mensagem com login' : 'Copiar link oficial'}</button><a class="btn" href="${esc(lead.oficial)}" target="_blank" rel="noopener">Abrir</a>
         ${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">Mandar no WhatsApp</a>` : ''}
         <button type="button" class="btn" id="gCRMOf">Abrir no CRM</button></div></div>`;

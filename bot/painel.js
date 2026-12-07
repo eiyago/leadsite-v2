@@ -19,6 +19,9 @@ if (arg === 'config') {
   if (/^sb_secret/.test(PUB)) { console.log('SUPABASE_PUBLISHABLE está com a chave SECRET — use a publishable (sb_publishable_...)'); process.exit(1); }
   writeFileSync(join(AQUI, '..', 'js', 'config-publica.js'), `/* gerado por bot/painel.js — chave PUBLISHABLE (pública por natureza; o banco só deixa gravar eventos) */\nwindow.NEXO_PUB = ${JSON.stringify({ url: URL_, key: PUB })};\n`);
   console.log('ok: js/config-publica.js gerado');
+  if (!env.SENHA_PAINEL) { console.log('Falta SENHA_PAINEL no bot/.env'); process.exit(1); }
+  const rc = await fetch(`${URL_}/rest/v1/nexo_config?on_conflict=chave`, { method: 'POST', headers: { apikey: SEC, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ chave: 'senha_inicial', valor: env.SENHA_PAINEL }) });
+  console.log(rc.ok ? 'ok: senha inicial gravada no banco' : 'erro ao gravar a senha inicial: ' + rc.status);
   process.exit(0);
 }
 
