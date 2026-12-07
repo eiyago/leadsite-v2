@@ -153,6 +153,19 @@ export function iniciarServidor() {
         try {
           const { texto, wa } = JSON.parse(body || '{}'); const l = DB.lead(id); // wa: número que o cliente passou no Instagram (opcional)
           if (!l || !texto) return send({ ok: false, erro: 'lead ou texto ausente' }, 400);
+          /* aquecimento (07/12): só quem passou o número ou já conversou; mensagem que nós puxamos tem intervalo, horário, teto do dia e nunca repete texto */
+          const ult = (l.conversa || []).at(-1), resposta = ult && ult.papel !== 'eu' && Date.now() - new Date(ult.em || ult.ts || ult.data || 0) < 24 * 36e5;
+          if (!wa && !l.jid && !l.respondeu) return send({ ok: false, erro: 'esse cliente não passou o número: chame pelo Instagram' }, 409);
+          if (!resposta) {
+            const t = agoraBR(), w = DB.meta.waPuxadas?.dia === t.data ? DB.meta.waPuxadas : { dia: t.data, n: 0, livre: DB.meta.waPuxadas?.livre || 0 };
+            const h = +new Date().toLocaleString('en-US', { timeZone: CFG.fuso, hour: 'numeric', hourCycle: 'h23' }), dom = new Date().toLocaleDateString('en-US', { timeZone: CFG.fuso, weekday: 'short' }) === 'Sun';
+            if (h < 7 || h >= 18 || dom) return send({ ok: false, erro: 'fora do horário (7h às 18h, sem domingo)' }, 409);
+            if (w.n >= 10) return send({ ok: false, erro: 'teto de 10 mensagens puxadas hoje' }, 409);
+            if (Date.now() < w.livre) return send({ ok: false, erro: 'aguarde ' + Math.ceil((w.livre - Date.now()) / 6e4) + ' min para a próxima' }, 409);
+            const limpo = (x) => String(x || '').toLowerCase().replace(/[^p{L}p{N}]+/gu, ' ').trim();
+            if (DB.leads().some((x) => (x.conversa || []).some((m) => m.papel === 'eu' && limpo(m.texto) === limpo(texto)))) return send({ ok: false, erro: 'texto já usado: escreva de outro jeito' }, 409);
+            DB.setMeta('waPuxadas', { dia: t.data, n: w.n + 1, livre: Date.now() + (12 + Math.random() * 23) * 6e4 }); // 12 a 35 min
+          }
           const num = String(wa || l.wa || '').replace(/[^0-9]/g, '');
           const jid = (!wa && l.jid) || (num ? await jidDoNumero(num) : null);
           if (!jid) return send({ ok: false, erro: 'sem WhatsApp' }, 400);
@@ -179,7 +192,7 @@ export function iniciarServidor() {
       if (!cidades.length) return send({ ok: false, erro: 'informe ?cidades=A, UF;B, UF' }, 400);
       minerarBrasil(cidades, rodadas); return send({ ok: true, cidades, rodadas });
     }
-    if (req.method === 'POST' && url.pathname === '/pausar') { DB.setMeta('pausado', true); return send({ ok: true }); }
+    if (req.method === 'POST' && url.pathname === '/pausar') { DB.setMeta('pausado', true); DB.setMeta('retomarEm', null); return send({ ok: true }); }
     if (req.method === 'POST' && url.pathname === '/retomar') { DB.setMeta('pausado', false); return send({ ok: true }); }
     /* efetivar: cria o acesso do dono (link oficial + senha) e já marca convertido */
     if (req.method === 'POST' && /^\/lead\/[^/]+\/efetivar$/.test(url.pathname)) {

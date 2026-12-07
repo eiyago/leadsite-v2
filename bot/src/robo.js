@@ -375,6 +375,7 @@ async function comando(c, original = c) {
 /* lead que VOCÊ trouxe de fora: busca no Google pelo nome, completa com o que você passar e aborda.
    Não passa pelo filtro de "quente/sem site" e não conta na cota automática. */
 export async function leadManual({ busca, telefone, instagram, categoria }) {
+  if (DB.meta.pausado) throw new Error('prospecção pausada: só falamos no WhatsApp com quem passou o número');
   if (!busca) throw new Error('informe o nome do negócio');
   let l = null;
   try { l = await buscarNegocio(busca, cidadeAtual()); } catch (e) { log('[manual] busca falhou:', e.message); }
@@ -411,6 +412,7 @@ export async function leadManual({ busca, telefone, instagram, categoria }) {
 
 /* aborda o próximo lead agora (respeitando a cota do dia) e reagenda o ritmo normal */
 export async function abordarAgora() {
+  if (DB.meta.pausado) throw new Error('prospecção pausada: só falamos no WhatsApp com quem passou o número');
   const t = agoraBR();
   if (!conectado()) throw new Error('WhatsApp desconectado');
   if (DB.enviadosHoje(t.data) >= cotaHoje()) throw new Error('cota de hoje já atingida');
