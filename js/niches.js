@@ -140,7 +140,7 @@ var LS_NICHES = {
     img: ['1517248135467-4c7edcad34c4', '1414235077428-338989a2e8c0', '1555396273-367ea4eb4db5', '1504674900247-0877df9cc836', '1559339352-11d035aa65de'],
   },
   academia: {
-    re: /academ|crossfit|pilates|fitness|muscula|funcional|yoga|luta|jiu|boxe|muay|dan[cç]a|nata[cç]|personal|treino|box\b/i, svcT: 'Modalidades', cta: 'Agendar aula experimental', short: 'Aula grátis', wa: 'Olá! Vim pelo site e quero agendar uma aula experimental.',
+    re: /academ|crossfit|pilates|fitness|muscula|funcional|yoga|luta|jiu|boxe|muay|dan[cç]a|nata[cç]|personal|treino|box\b/i, svcT: 'Modalidades', cta: 'Conhecer a academia', short: 'Contato', wa: 'Olá! Vim pelo site e quero conhecer a academia.',
     kick: ['Treine em {ci}', 'Saúde, força e foco', 'Comece hoje · {ci}'],
     heads: ['Seu melhor treino começa hoje', 'Força, foco e resultado', 'Treine com quem entende', 'Supere seus limites'],
     subs: ['Estrutura completa, professores atentos e um ambiente que te motiva a voltar todo dia.', 'Do iniciante ao avançado, com acompanhamento de verdade.', 'Agende sua aula experimental pelo WhatsApp e sinta a diferença.'],

@@ -376,8 +376,7 @@ async function baixarZip(l) {
   try {
     try { await prepareLead(l); } catch { /* segue */ }
     const d = { ...LV.siteData(S.cfg, l), x: 1 };
-    const P = LSite.plan(d);
-    const urls = P.photos.slice(0, 8);
+    const urls = (d.ph || []).filter(Boolean).slice(0, 12); // só as fotos do negócio: imagem de banco não vira "foto real"
     const files = []; const local = [];
     for (let i = 0; i < urls.length; i++) {
       try {
@@ -485,10 +484,10 @@ const TABS = {
     const P = LSite.plan(LV.siteData(S.cfg, l));
     const nichos = LS_NICHE_ORDER.map((k) => `<option value="${k}" ${sx.k === k ? 'selected' : ''}>${k}</option>`).join('');
     const fontes = LS_FONTS.map((f, i) => `<option value="${i}" ${String(sx.f) === String(i) ? 'selected' : ''}>${f.d}</option>`).join('');
-    const tops = [['full', 'Foto de fundo'], ['split', 'Texto + colagem'], ['center', 'Centralizado + carrossel'], ['editorial', 'Editorial (nome gigante)']]
+    const tops = [['full', 'Texto à esquerda'], ['center', 'Centralizado'], ['editorial', 'Nome gigante']]
       .map(([v, t]) => `<option value="${v}" ${sx.hl2 === v ? 'selected' : ''}>${t}</option>`).join('');
     const svTxt = (sx.sv || []).map((s) => s.filter(Boolean).join(' | ')).join('\n');
-    const status = l.enriched ? `✅ ${l.fotos?.length || 0} fotos próprias, ${l.avaliacoes?.length || 0} avaliações reais${l.horarios?.length ? ', horários' : ''}${l.resumo ? ' e descrição' : ''} do Google${(l.fotos?.length || 0) < 6 ? ' (completado com banco de imagens)' : ''}` : (S.cfg.apiKey ? '⏳ Buscando fotos e avaliações reais do Google…' : 'ℹ️ Sem chave do Google: usando fotos do banco de imagens');
+    const status = l.enriched ? `✅ ${l.fotos?.length || 0} fotos próprias, ${l.avaliacoes?.length || 0} avaliações reais${l.horarios?.length ? ', horários' : ''}${l.resumo ? ' e descrição' : ''} do Google${(l.fotos?.length || 0) < 6 ? ' (galeria aparece a partir de 4 fotos)' : ''}` : (S.cfg.apiKey ? '⏳ Buscando fotos e avaliações reais do Google…' : 'ℹ️ Sem chave do Google: usando fotos do banco de imagens');
     return `
     <div class="panel sitebar">
       <div><b>Prévia premium</b> <span class="muted small">· ${esc(P.nk)} · direção <b>${esc(P.dirLabel)}</b> · ${esc(P.font.d)}</span><br><span class="small muted">${status}</span></div>
