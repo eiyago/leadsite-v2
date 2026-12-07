@@ -6,6 +6,7 @@
     var C = window.NEXO_PUB;
     if (!d || !d.sid || !C || !C.url || !C.key) return;
     if (location.hash === '#vitrine') return; // miniatura dentro do site da Nexo
+    if (localStorage.getItem('nx_dono_' + d.sid)) return; // o próprio dono não conta como visita
     if (/[?&#]nexo-teste/.test(location.href)) return; // nossas conferências não contam
     var ref = (function () {
       var r = document.referrer || '';
@@ -20,7 +21,7 @@
         fetch(C.url + '/rest/v1/eventos', {
           method: 'POST', keepalive: true,
           headers: { apikey: C.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ site: d.sid, tipo: tipo, ref: tipo === 'visita' ? ref : null }),
+          body: JSON.stringify({ site: d.sid, tipo: tipo, ref: tipo === 'visita' ? ref : null, disp: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'celular' : 'computador' }),
         }).catch(function () {});
       } catch (e) { /* sem rede */ }
     }

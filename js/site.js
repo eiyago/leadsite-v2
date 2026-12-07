@@ -125,7 +125,7 @@ var LSite = (function () {
 
   function plan(d) {
     var nk = d.k || nicheOf(d.c); if (!LS_NICHES[nk]) nk = nicheOf(d.c) || "generico"; if (!LS_NICHES[nk]) nk = "generico"; var N = LS_NICHES[nk];
-    var r = rng(hash(cleanName(d.n) + '|' + (d.v || 0)));
+    var r = rng(hash(cleanName(d.sn || d.n) + '|' + (d.v || 0)));
     var ci = String(d.ci || '').split(',')[0].trim();
     var fill = function (s) { return String(s).replace(/\{n\}/g, d.n || '').replace(/\{ci\}/g, ci || 'sua cidade'); };
     var dk = d.dir || pick(r, NICHE_DIRS[nk] || ['clean']); var D = DIRS[dk];
@@ -538,7 +538,7 @@ var LSite = (function () {
     var rating = d.r ? String(d.r).replace('.', ',') : '';
     /* imagem de banco nunca se passa por foto real: ganha o selo "Imagem ilustrativa" */
     var ownSet = {}; (d.ph || []).forEach(function (u) { ownSet[u] = 1; });
-    var ilu = function (u) { return ownSet[u] ? '' : ' data-ilu'; };
+    var ilu = function (u) { return ownSet[u] || /\/object\/public\/sites\//.test(u || '') ? '' : ' data-ilu'; };
     var words = function (t) {
       var ws = String(t).split(/\s+/);
       return ws.map(function (w, i) { return '<span class="wl"><span class="w' + (i === ws.length - 1 && P.font.up === 0 ? ' hl' : '') + '" style="--i:' + i + '">' + esc(w) + '</span></span>'; }).join(' ');
@@ -686,7 +686,7 @@ var LSite = (function () {
     var introNome = String(d.n || '').split('').map(function (c, k) { return c === ' ' ? ' ' : '<i style="--k:' + k + '">' + esc(c) + '</i>'; }).join('');
     var intro = '<div class="intro" aria-hidden="true"><div class="ib"><div class="il">' + (d.lg ? '<img src="' + esc(d.lg) + '" alt="">' : brandMark(P, d)) + '</div><div class="in2">' + introNome + '</div><div class="ibar"></div></div></div>';
     var hz = hero.lastIndexOf('</header>'); if (hz > 0) hero = hero.slice(0, hz) + '<div class="aur"><b></b><b></b><b></b></div>' + hero.slice(hz);
-    if (!ownSet[ph[0]] && P.hero !== 'poster') hero = hero.replace('</header>', '<span class="ilu-tag">Imagem ilustrativa</span></header>');
+    if (!ownSet[ph[0]] && !/\/object\/public\/sites\//.test(d.hb || '') && P.hero !== 'poster') hero = hero.replace('</header>', '<span class="ilu-tag">Imagem ilustrativa</span></header>');
     var SECS = { hero: hero, marquee: marquee, services: services, team: team, gallery: gallery, about: about, reviews: reviews, igFeed: igFeed, perks: perks, band: band, contact: contact, faq: faq };
     if (eq.length) nav.splice(1, 0, ['equipe', 'Equipe']);
     var body = intro + '<div class="grain"></div><div class="cur"></div><div class="cur2"></div><a class="skip" href="#servicos">Pular para o conteúdo</a><div class="prog"></div><nav class="nav" aria-label="Principal"><div class="wrap"><a class="logo" href="#">' + monoHtml + '<span>' + esc(d.n) + '</span></a><div class="links">' +
