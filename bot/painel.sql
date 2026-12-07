@@ -140,3 +140,69 @@ grant insert on public.eventos to anon;
 grant usage on sequence public.eventos_id_seq to anon;
 grant select, insert, update, delete on public.sites, public.eventos, public.site_conteudo, public.nexo_config to service_role;
 notify pgrst, 'reload schema';
+
+-- ===== Página do painel (painel.html): gráficos, aparelho e envio de fotos =====
+alter table public.eventos add column if not exists disp text;   -- celular | computador
+drop policy if exists eventos_insert on public.eventos;
+create policy eventos_insert on public.eventos for insert to anon
+  with check (
+    tipo in ('visita','whatsapp','ligar','instagram','mapa')
+    and public.site_existe(site) and (ref is null or length(ref) <= 20)
+    and (disp is null or disp in ('celular','computador'))
+  );
+
+-- números do período (p_dias contando hoje) e do período anterior, no fuso de São Paulo
+create or replace function public.painel_dados(p_site text, p_token text, p_dias int)
+returns json language plpgsql stable security definer set search_path = public as $$
+declare n int := least(greatest(coalesce(p_dias, 30), 1), 365); h date := (now() at time zone 'America/Sao_Paulo')::date; r json;
+begin
+  if not site_ok(p_site, p_token) then return json_build_object('erro', 'acesso negado'); end if;
+  with e as (
+    select tipo, coalesce(ref, 'direto') as ref, disp, ts at time zone 'America/Sao_Paulo' as t, (ts at time zone 'America/Sao_Paulo')::date as d
+    from eventos where site = p_site and ts >= now() - make_interval(days => 2 * n + 1)
+  ), a as (select * from e where d > h - n), b as (select * from e where d <= h - n and d > h - 2 * n)
+  select json_build_object(
+    'inicial', (select senha is null from sites where site = p_site),
+    'desde', (select to_char(criado at time zone 'America/Sao_Paulo', 'YYYY-MM-DD') from sites where site = p_site),
+    'atual', (select coalesce(json_object_agg(tipo, q), '{}'::json) from (select tipo, count(*) q from a group by 1) x),
+    'antes', (select coalesce(json_object_agg(tipo, q), '{}'::json) from (select tipo, count(*) q from b group by 1) x),
+    'dias', (select json_agg(json_build_object('d', to_char(g, 'YYYY-MM-DD'), 'v', (select count(*) from a where a.d = g::date and tipo = 'visita'), 'c', (select count(*) from a where a.d = g::date and tipo in ('whatsapp','ligar'))) order by g)
+             from generate_series(h - n + 1, h, interval '1 day') g),
+    'origem', (select coalesce(json_object_agg(ref, q), '{}'::json) from (select ref, count(*) q from a where tipo = 'visita' group by 1) x),
+    'disp', (select coalesce(json_object_agg(disp, q), '{}'::json) from (select disp, count(*) q from a where tipo = 'visita' and disp is not null group by 1) x),
+    'horas', (select json_agg((select count(*) from a where tipo = 'visita' and extract(hour from t) = g) order by g) from generate_series(0, 23) g),
+    'semana', (select json_agg((select count(*) from a where tipo = 'visita' and extract(dow from t) = g) order by g) from generate_series(0, 6) g)
+  ) into r;
+  return r;
+end $$;
+
+-- fotos e logo: o painel pede um caminho com a senha e só esse caminho aceita envio, por 10 minutos
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('sites', 'sites', true, 1572864, array['image/jpeg','image/png','image/webp'])
+  on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+create table if not exists public.site_envios (caminho text primary key, site text not null references public.sites(site) on delete cascade, criado timestamptz not null default now());
+alter table public.site_envios enable row level security;
+revoke all on public.site_envios from anon, authenticated;
+
+create or replace function public.site_envio_novo(p_site text, p_token text, p_ext text)
+returns json language plpgsql security definer set search_path = public as $$
+declare c text;
+begin
+  if not site_ok(p_site, p_token) then return json_build_object('ok', false, 'erro', 'senha inválida'); end if;
+  if p_ext not in ('webp','jpg','png') then return json_build_object('ok', false, 'erro', 'formato não aceito'); end if;
+  if (select count(*) from site_envios where site = p_site) >= 80 then return json_build_object('ok', false, 'erro', 'limite de fotos deste site atingido'); end if;
+  if (select count(*) from site_envios) >= 3000 then return json_build_object('ok', false, 'erro', 'espaço de fotos cheio, fale com a Nexo'); end if;
+  c := p_site || '/' || gen_random_uuid() || '.' || p_ext;
+  insert into site_envios(caminho, site) values (c, p_site);
+  return json_build_object('ok', true, 'caminho', c);
+end $$;
+create or replace function public.site_envio_ok(p_nome text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from site_envios where caminho = p_nome and criado > now() - interval '10 minutes');
+$$;
+drop policy if exists sites_envio on storage.objects;
+create policy sites_envio on storage.objects for insert to anon with check (bucket_id = 'sites' and public.site_envio_ok(name));
+
+revoke all on function public.painel_dados(text, text, int), public.site_envio_novo(text, text, text), public.site_envio_ok(text) from public;
+grant execute on function public.painel_dados(text, text, int), public.site_envio_novo(text, text, text), public.site_envio_ok(text) to anon;
+notify pgrst, 'reload schema';
