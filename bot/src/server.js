@@ -160,11 +160,11 @@ export function iniciarServidor() {
             const t = agoraBR(), w = DB.meta.waPuxadas?.dia === t.data ? DB.meta.waPuxadas : { dia: t.data, n: 0, livre: DB.meta.waPuxadas?.livre || 0 };
             const h = +new Date().toLocaleString('en-US', { timeZone: CFG.fuso, hour: 'numeric', hourCycle: 'h23' }), dom = new Date().toLocaleDateString('en-US', { timeZone: CFG.fuso, weekday: 'short' }) === 'Sun';
             if (h < 7 || h >= 18 || dom) return send({ ok: false, erro: 'fora do horário (7h às 18h, sem domingo)' }, 409);
-            if (w.n >= 10) return send({ ok: false, erro: 'teto de 10 mensagens puxadas hoje' }, 409);
+            if (w.n >= 5) return send({ ok: false, erro: 'teto de 5 mensagens puxadas hoje' }, 409);
             if (Date.now() < w.livre) return send({ ok: false, erro: 'aguarde ' + Math.ceil((w.livre - Date.now()) / 6e4) + ' min para a próxima' }, 409);
             const limpo = (x) => String(x || '').toLowerCase().replace(/[^p{L}p{N}]+/gu, ' ').trim();
             if (DB.leads().some((x) => (x.conversa || []).some((m) => m.papel === 'eu' && limpo(m.texto) === limpo(texto)))) return send({ ok: false, erro: 'texto já usado: escreva de outro jeito' }, 409);
-            DB.setMeta('waPuxadas', { dia: t.data, n: w.n + 1, livre: Date.now() + (12 + Math.random() * 23) * 6e4 }); // 12 a 35 min
+            DB.setMeta('waPuxadas', { dia: t.data, n: w.n + 1, livre: Date.now() + (40 + Math.random() * 50) * 6e4 }); // 40 a 90 min
           }
           const num = String(wa || l.wa || '').replace(/[^0-9]/g, '');
           const jid = (!wa && l.jid) || (num ? await jidDoNumero(num) : null);
