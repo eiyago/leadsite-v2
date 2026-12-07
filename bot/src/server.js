@@ -84,7 +84,7 @@ export function iniciarServidor() {
         .slice(0, 30).map((l) => ({ falta: foraDoPadrao(l), id: l.id, nome: l.nome, categoria: l.categoria, cidade: l.cidade, temp: l.temp, rating: l.rating, reviews: l.reviews,
           insta: handle(l), ...(foraDoPadrao(l).length ? { oi: '', aviso: 'Colete o material e confira o site antes de chamar' } : { oi: F.igEtapa('oi', l), story: F.insta(l, true), direct: F.insta(l, false) }) })); // sem site no padrão, a fila não entrega a mensagem
       /* conversas em andamento: o que está "devido" se o lead NÃO respondeu (se respondeu, quem decide a próxima etapa é a resposta) */
-      const conversas = DB.leads().filter((l) => /^ig_(oi|abertura|pitch|dor|valor|preco|objecao|fu1|fu2|ultima|confirma)$/.test(l.etapa)).map((l) => {
+      const conversas = DB.leads().filter((l) => /^ig_(oi|abertura|pitch|dor|valor|explica|preco|objecao|fu1|fu2|ultima|confirma)$/.test(l.etapa)).map((l) => {
         const horas = (Date.now() - new Date(l.igEm)) / 36e5; const fu = l.fu || 0;
         let devido = null; if (l.soDono) return { id: l.id, nome: l.nome, insta: handle(l), etapa: l.etapa, fu, desde: l.igEm, devido, aviso: 'o usuário responde' };
         const dias = (Date.parse(t.data) - Date.parse(dataBR(l.igEm))) / 864e5, oi1 = /^ig_(oi|abertura)$/.test(l.etapa); // tabela (usuário, 07/12): 2 dias de silêncio → fu1, mais 2 → fu2
@@ -105,7 +105,7 @@ export function iniciarServidor() {
          ?so=1 só registra a etapa, sem gerar texto */
       if (acao === 'etapa') {
         const nome = url.pathname.split('/')[4];
-        if (!['oi', 'abertura', 'dor', 'ultima', 'adiar', 'proposta', 'confirma', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
+        if (!['oi', 'abertura', 'dor', 'explica', 'ultima', 'adiar', 'proposta', 'confirma', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
         const l = DB.lead(id), v = Number(url.searchParams.get('valor')) || 0;
         if (['proposta', 'confirma'].includes(nome) && !(v >= 50 && v <= 500)) return send({ ok: false, erro: 'informe ?valor= entre 50 e 500' }, 400);
         return (async () => {
@@ -113,7 +113,7 @@ export function iniciarServidor() {
           if (['oi', 'abertura', 'valor', 'fu1'].includes(nome) && foraDoPadrao(l).length && !url.searchParams.get('forcar')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') + '. Colete e envie em POST /lead/' + id + '/midia (se a empresa não tiver mesmo, use ?forcar=1)' }, 409);
           let link = l.linkPrevia;
           if ((nome === 'valor' || nome === 'fu1') && !link) { try { await enriquecer(l); } catch { /* sem fotos extras */ } link = await linkPrevia(l); }
-          const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link, v);
+          const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link, url.searchParams.get('curta') ? 'curta' : v); // dor?curta=1: já nos apresentamos, manda só a pergunta
           const fu = nome === 'fu1' ? 1 : nome === 'fu2' ? 2 : l.fu || 0;
           DB.upsert({ ...l, linkPrevia: link, etapa: ['agrega', 'adiar', 'proposta'].includes(nome) ? l.etapa : 'ig_' + nome, ...(nome === 'confirma' ? { valorCombinado: v } : {}), canal: 'instagram', igEm: new Date().toISOString(), igInicio: l.igInicio || new Date().toISOString(), fu, ...(['agrega', 'adiar', 'proposta'].includes(nome) ? {} : { igFase: nome }) });
           /* portfólio (usuário, 07/12): nunca de primeira; só com o cliente já interessado. Ele mostra R$500, então não vai para quem já recebeu condição menor */
@@ -132,7 +132,7 @@ export function iniciarServidor() {
           send({ ok: true, link, texto: F.igPrevia(l, link), fotos: (l.fotos || []).length });
         })().catch((e) => send({ ok: false, erro: e.message }, 500));
       }
-      if (acao === 'enviado' && /^ig_(fu|pitch|dor|valor|preco|objecao|ultima|confirma)/.test(DB.lead(id)?.etapa || '')) { /* já registrado pela etapa: não volta pro oi */ }
+      if (acao === 'enviado' && /^ig_(fu|pitch|dor|valor|explica|preco|objecao|ultima|confirma)/.test(DB.lead(id)?.etapa || '')) { /* já registrado pela etapa: não volta pro oi */ }
       else if (acao === 'enviado') DB.upsert({ id, etapa: 'ig_oi', canal: 'instagram', fu: 0, igEm: new Date().toISOString(), igInicio: DB.lead(id).igInicio || new Date().toISOString() });
       else if (acao === 'pular') DB.upsert({ id, etapa: 'ig_pulado' });
       else if (acao === 'perdido') DB.upsert({ id, etapa: 'perdido' });
