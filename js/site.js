@@ -73,7 +73,7 @@ var LSite = (function () {
 
   /* ---------- fatos reais: tudo que o site afirma sai daqui (Google, Instagram ou o próprio dono) ---------- */
   function cleanName(n) { /* tira as palavras-chave que o Google cola no nome; "Barbearia | R10 - ..." vira "R10", não "Barbearia" */
-    var p = String(n || '').split(/s*[|–—]s*|s+-s+|:s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var p = String(n || '').split(/\s+[|–—-]\s+|:\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
     return (p.length > 1 && /^(barbearia|sal[aã]o( de beleza)?|cl[ií]nica|restaurante|academia|pet ?shop|est[uú]dio|studio|loja|oficina)$/i.test(p[0]) ? p[1] : p[0]) || String(n || '');
   }
   var hex = function (c) { return '#' + c.map(function (v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join(''); };
@@ -215,7 +215,7 @@ var LSite = (function () {
 
   function plan(d) {
     var nk = d.k || nicheOf(d.c); if (!LS_NICHES[nk]) nk = nicheOf(d.c) || 'generico'; if (!LS_NICHES[nk]) nk = 'generico'; var N = LS_NICHES[nk];
-    var r = rng(hash(cleanName(d.sn || d.n) + '|' + (d.v || 0)));
+    var r = rng(hash(String(d.sn || d.n || '').split(/\s+[|–—-]\s+/)[0].trim() + '|' + (d.v || 0)));
     var ci = String(d.ci || '').split(',')[0].trim();
     var fill = function (s) { return String(s).replace(/\{n\}/g, d.n || '').replace(/\{ci\}/g, ci || 'sua cidade'); };
     var dk = DIRS[d.dir] ? d.dir : pick(r, NICHE_DIRS[nk] || ['clean']); var D = DIRS[dk];
@@ -385,7 +385,7 @@ var LSite = (function () {
   function page(d, opts) {
     opts = Object.assign({}, opts || {});
     if (d.x) opts.exported = true; // site efetivado: sem faixa de prévia, liberado para o Google
-    d = Object.assign({}, d, { n: d.dn || cleanName(d.n) });
+    d = Object.assign({}, d, { sn: d.sn || d.n, n: d.dn || cleanName(d.n) }); /* sn: o visual sai do nome original, o nome curto não troca a fonte nem o estilo */
     var P = plan(d), N = P.N;
     var tel = String(d.t || '').replace(/\D/g, ''); if (tel.indexOf('55') === 0 && tel.length >= 12) tel = tel.slice(2);
     var temWa = tel.length >= 10;
