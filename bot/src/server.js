@@ -10,6 +10,7 @@ import { linkPrevia } from './site-link.js';
 import { salvarMidia } from './midia.js';
 import { criarAcesso, acessoDe } from './acesso.js';
 import { tabelaNova, fechamento } from './funil.js';
+import { prepararTxt, retornoTxt, aprendizado } from './txt.js';
 import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil } from './robo.js';
 /* padrão de personalização (07/12): nenhuma conversa começa e nenhuma prévia sai sem logo, fotos, avaliações e serviços reais da empresa */
 const foraDoPadrao = (l) => [!l.sx?.lg && 'logo', (l.fotos?.length || 0) < 4 && 'fotos (4+)', !l.avaliacoes?.length && 'avaliações escritas', !l.sx?.sv?.length && 'serviços'].filter(Boolean);
@@ -155,6 +156,7 @@ export function iniciarServidor() {
         try {
           const { texto, wa } = JSON.parse(body || '{}'); const l = DB.lead(id); // wa: número que o cliente passou no Instagram (opcional)
           if (!l || !texto) return send({ ok: false, erro: 'lead ou texto ausente' }, 400);
+          if (l.txt && l.txt.estado !== 'falhou') return send({ ok: false, erro: 'esse cliente está com o TXT: responda pelo Inbox de lá' }, 409);
           /* aquecimento (07/12): só quem passou o número ou já conversou; mensagem que nós puxamos tem intervalo, horário, teto do dia e nunca repete texto */
           const ult = (l.conversa || []).at(-1), resposta = ult && ult.papel !== 'eu' && Date.now() - new Date(ult.em || ult.ts || ult.data || 0) < 24 * 36e5;
           if (!wa && !l.jid && !l.respondeu) return send({ ok: false, erro: 'esse cliente não passou o número: chame pelo Instagram' }, 409);
@@ -164,7 +166,7 @@ export function iniciarServidor() {
             if (h < 7 || h >= 18 || dom) return send({ ok: false, erro: 'fora do horário (7h às 18h, sem domingo)' }, 409);
             if (w.n >= 5) return send({ ok: false, erro: 'teto de 5 mensagens puxadas hoje' }, 409);
             if (Date.now() < w.livre) return send({ ok: false, erro: 'aguarde ' + Math.ceil((w.livre - Date.now()) / 6e4) + ' min para a próxima' }, 409);
-            const limpo = (x) => String(x || '').toLowerCase().replace(/[^p{L}p{N}]+/gu, ' ').trim();
+            const limpo = (x) => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
             if (DB.leads().some((x) => (x.conversa || []).some((m) => m.papel === 'eu' && limpo(m.texto) === limpo(texto)))) return send({ ok: false, erro: 'texto já usado: escreva de outro jeito' }, 409);
             DB.setMeta('waPuxadas', { dia: t.data, n: w.n + 1, livre: Date.now() + (40 + Math.random() * 50) * 6e4 }); // 40 a 90 min
           }
@@ -176,6 +178,26 @@ export function iniciarServidor() {
           DB.log(id, 'eu', String(texto)); DB.upsert({ id, atendidoEm: new Date().toISOString() });
           send({ ok: true });
         } catch (e) { send({ ok: false, erro: e.message }, 500); }
+      });
+      return;
+    }
+    /* TXT: {wa, nome, onde, fase, valor} passa o cliente; /txt-retorno recebe o resultado do conector; /aprendizado resume */
+    if (url.pathname === '/aprendizado') return send(aprendizado());
+    if (req.method === 'POST' && (url.pathname === '/txt-licoes' || /^\/lead\/[^/]+\/txt(-retorno)?$/.test(url.pathname))) {
+      let body = ''; req.on('data', (c) => { body += c; if (body.length > 2e5) req.destroy(); });
+      req.on('end', async () => {
+        try {
+          const d = JSON.parse(body || '{}');
+          if (url.pathname === '/txt-licoes') { DB.setMeta('licoesTxt', (Array.isArray(d.licoes) ? d.licoes : []).slice(0, 60)); return send({ ok: true }); }
+          const id = decodeURIComponent(url.pathname.split('/')[2]), l = DB.lead(id);
+          if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
+          if (url.pathname.endsWith('-retorno')) { if (!l.txt) return send({ ok: false, erro: 'lead não está no TXT' }, 409); DB.upsert(retornoTxt(l, d)); return send({ ok: true }); }
+          if (foraDoPadrao(l).length && !url.searchParams.get('forcar')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') }, 409);
+          const txt = prepararTxt(l, d);
+          const link = l.linkPrevia || await linkPrevia(l);
+          DB.upsert({ id, txt, wa: txt.wa, linkPrevia: link, etapa: 'negociando', respondeu: true, respondeuEm: l.respondeuEm || new Date().toISOString() });
+          send({ ok: true, fase: txt.fase, aviso: 'o TXT chama no WhatsApp dentro do horário e do limite de 5 por dia' });
+        } catch (e) { send({ ok: false, erro: e.message }, 400); }
       });
       return;
     }

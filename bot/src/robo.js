@@ -324,6 +324,7 @@ async function aoReceber({ jid, alt, texto }) {
     if (!l.pediuEncaminhar) pedirEncaminhar(l.id);
     return;
   }
+  if (l.txt && l.txt.estado !== 'falhou') { DB.log(l.id, 'cliente', texto); return; } // quem responde é o TXT
   DB.log(l.id, 'cliente', texto);
   const primeira = !l.respondeu;
   DB.upsert({ id: l.id, respondeu: true, respondeuEm: l.respondeuEm || new Date().toISOString() });
