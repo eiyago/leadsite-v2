@@ -67,7 +67,7 @@ export function idPrevia(nome, tel) {
   a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
   return 'p-' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36).padStart(11, '0');
 }
-const NO_KIT = ['lg', 'ph', 'ft', 'rv', 'h', 'hl', 'sub', 'ab', 'sv', 'ig', 'pk', 'ac', 'dir', 'hb', 'eq', 'k', 'es', 'dn', 'c', 'r', 'u'];
+const NO_KIT = ['lg', 'ph', 'ft', 'rv', 'h', 'hl', 'sub', 'ab', 'sv', 'ig', 'pk', 'ac', 'dir', 'hb', 'eq', 'k', 'es', 'dn', 'c', 'r', 'u', 'mc', 'bm'];
 export function publicarKit(l) {
   const d = siteData(l), kit = {}; NO_KIT.forEach((c) => { if (d[c] != null) kit[c] = d[c]; });
   const pasta = join(RAIZ, 'img', 'l', 'k'); mkdirSync(pasta, { recursive: true });
@@ -91,7 +91,7 @@ export async function salvarMidia(id, k = {}) {
     try { fotos.push(urlDe(await baixar(u, join(pasta, 'f' + String(i + 1).padStart(2, '0'))))); tags.push(String((k.fotoTags || [])[i] || '')); } catch (e) { log(l.nome, 'foto', i + 1, e.message); }
   }
   // só apaga as fotos antigas depois que as novas baixaram (se o download falhar, o site fica como estava)
-  if (fotos.length) { const novas = fotos.map((u) => u.split('/').pop()); for (const f of readdirSync(pasta)) if (/^fd+./.test(f) && !novas.includes(f)) unlinkSync(join(pasta, f)); }
+  if (fotos.length) { const novas = fotos.map((u) => u.split('/').pop()); for (const f of readdirSync(pasta)) if (/^f\d+\./.test(f) && !novas.includes(f)) unlinkSync(join(pasta, f)); }
   const sx = { ...(l.sx || {}) };
   if (logo) sx.lg = logo;
   if (fotos.length) { if (tags.some(Boolean)) sx.ft = tags; else delete sx.ft; } // tipo de cada foto: ambiente, fachada, trabalho, pessoa, produto, texto
@@ -113,6 +113,8 @@ export async function salvarMidia(id, k = {}) {
   if (k.sobre) sx.ab = String(k.sobre).slice(0, 600);
   if (/^#[0-9a-f]{6}$/i.test(k.cor || '')) sx.ac = k.cor;
   if (k.servicos?.length && k.servicos.some((s) => s[3])) sx.sv = sx.sv.map((s, i) => [...s, k.servicos[i]?.[3] || '']); // foto por serviço (url real)
+  if (k.marcas?.length) sx.mc = k.marcas.slice(0, 60).map((m) => (Array.isArray(m) ? m : [m])).map((m) => [String(m[0]).slice(0, 40), String(m[1] || '')]); // marcas que a loja revende
+  if (k.assinatura) sx.bm = { n: String(k.assinatura.n || ''), s: String(k.assinatura.s || '') }; // nome e símbolo da marca em imagem transparente (do manual do cliente)
   if (k.estilo) sx.dir = String(k.estilo); // direção visual (luxo, noturno, urbano...)
   if (k.fundo) sx.hb = String(k.fundo); // foto do ramo no fundo da abertura
   if (k.nicho) sx.k = String(k.nicho); // corrige o tipo de negócio quando a categoria do Google engana (ex.: podologia cadastrada como manicure)

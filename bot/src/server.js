@@ -11,6 +11,8 @@ import { salvarMidia } from './midia.js';
 import { criarAcesso, acessoDe } from './acesso.js';
 import { tabelaNova, fechamento } from './funil.js';
 import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil } from './robo.js';
+/* padrão de personalização (07/12): nenhuma conversa começa e nenhuma prévia sai sem logo, fotos, avaliações e serviços reais da empresa */
+const foraDoPadrao = (l) => [!l.sx?.lg && 'logo', (l.fotos?.length || 0) < 4 && 'fotos (4+)', !l.avaliacoes?.length && 'avaliações escritas', !l.sx?.sv?.length && 'serviços'].filter(Boolean);
 
 const PAGINA_QR = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conectar WhatsApp — Robô LeadSite</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f172a;color:#e2e8f0;font:16px system-ui;text-align:center}
@@ -78,8 +80,8 @@ export function iniciarServidor() {
       const handle = (l) => (String(l.site || '').match(/instagram\.com\/([^/?#]+)/i) || [])[1] || '';
       const hoje = DB.leads().filter((l) => (l.igInicio || (l.etapa === 'ig_enviado' && l.igEm)) && dataBR(l.igInicio || l.igEm) === t.data).length;
       const fila = DB.leads().filter((l) => l.etapa === 'ig_fila').sort((a, b) => (b.temp === 'quente') - (a.temp === 'quente') || b.score - a.score)
-        .slice(0, 30).map((l) => ({ id: l.id, nome: l.nome, categoria: l.categoria, cidade: l.cidade, temp: l.temp, rating: l.rating, reviews: l.reviews,
-          insta: handle(l), oi: F.igEtapa('oi', l), story: F.insta(l, true), direct: F.insta(l, false) }));
+        .slice(0, 30).map((l) => ({ falta: foraDoPadrao(l), id: l.id, nome: l.nome, categoria: l.categoria, cidade: l.cidade, temp: l.temp, rating: l.rating, reviews: l.reviews,
+          insta: handle(l), ...(foraDoPadrao(l).length ? { oi: '', aviso: 'Colete o material e confira o site antes de chamar' } : { oi: F.igEtapa('oi', l), story: F.insta(l, true), direct: F.insta(l, false) }) })); // sem site no padrão, a fila não entrega a mensagem
       /* conversas em andamento: o que está "devido" se o lead NÃO respondeu (se respondeu, quem decide a próxima etapa é a resposta) */
       const conversas = DB.leads().filter((l) => /^ig_(oi|pitch|valor|preco|objecao|fu1|fu2)$/.test(l.etapa)).map((l) => {
         const horas = (Date.now() - new Date(l.igEm)) / 36e5; const fu = l.fu || 0;
@@ -88,7 +90,7 @@ export function iniciarServidor() {
         if (l.etapa === 'ig_oi' && horas >= 24) devido = tabelaNova(l) ? 'dor' : 'pitch';
         else if (l.etapa !== 'ig_oi' && fu === 0 && tabelaNova(l) && outroDia && horas >= 12) devido = 'fu1'; // dia 2: R$250
         else if (l.etapa !== 'ig_oi' && fu === 0 && !tabelaNova(l) && horas >= 48) devido = 'fu1'; // regra do usuário (29/11): no 1º dia o follow-up só quando ele mandar; sozinho só 2 dias depois
-        else if (fu === 1 && (tabelaNova(l) ? outroDia && horas >= 12 : horas >= 44)) devido = 'fu2'; // novos: dia 3, realista
+        else if (fu === 1 && (tabelaNova(l) ? Date.parse(t.data) - Date.parse(dataBR(l.igEm)) >= 2 * 864e5 : horas >= 44)) devido = 'fu2'; // novos: dia 4 (2 dias depois do fu1), usuário 06/12
         else if (fu >= 2 && horas >= 96) devido = 'perdido';
         return { id: l.id, nome: l.nome, insta: handle(l), etapa: l.etapa, fu, desde: l.igEm, horas: Math.round(horas * 10) / 10, devido };
       });
@@ -104,6 +106,8 @@ export function iniciarServidor() {
         if (!['oi', 'abertura', 'dor', 'ultima', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
         const l = DB.lead(id);
         return (async () => {
+          /* padrão da Nexo (06/12): prévia só sai com material real da empresa (logo, fotos, avaliações, serviços) */
+          if (['oi', 'abertura', 'valor', 'fu1'].includes(nome) && foraDoPadrao(l).length && !url.searchParams.get('forcar')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') + '. Colete e envie em POST /lead/' + id + '/midia (se a empresa não tiver mesmo, use ?forcar=1)' }, 409);
           let link = l.linkPrevia;
           if ((nome === 'valor' || nome === 'fu1') && !link) { try { await enriquecer(l); } catch { /* sem fotos extras */ } link = await linkPrevia(l); }
           const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link);
@@ -115,6 +119,7 @@ export function iniciarServidor() {
       /* prévia do site (mesmo gerador do app, com a faixa "Prévia por Nexo Digital") + texto pro Direct */
       if (acao === 'previa') {
         const l = DB.lead(id);
+        if (foraDoPadrao(l).length && !url.searchParams.get('forcar')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') + '. Colete e envie em POST /lead/' + id + '/midia (se a empresa não tiver mesmo, use ?forcar=1)' }, 409);
         return (async () => {
           if (!l.linkPrevia) { try { await enriquecer(l); } catch { /* sem fotos extras */ } }
           const link = await linkPrevia(l);
@@ -132,13 +137,13 @@ export function iniciarServidor() {
     /* banco de mídia: quem precisa de coleta (logo, fotos, avaliações) — próximos da fila do WhatsApp, do Instagram e conversas */
     if (url.pathname === '/coletar') {
       const handle = (l) => (String(l.site || '').match(/instagram\.com\/([^/?#]+)/i) || [])[1] || l.sx?.ig || '';
-      const sem = (l) => !l.midiaEm;
+      const sem = (l) => foraDoPadrao(l).length > 0;
       // prioridade: quem está pra fechar → quem já viu prévia → conversas em andamento → filas
       const peso = { negociando: 0, preco: 1, ig_preco: 1, valor: 2, ig_valor: 2, abordado: 3, followup1: 3, followup2: 3, oi: 4, pitch: 4, ig_oi: 4, ig_pitch: 4 };
       const conv = DB.leads().filter((l) => sem(l) && peso[l.etapa] != null).sort((a, b) => peso[a.etapa] - peso[b.etapa]).slice(0, 12);
       const ig = DB.leads().filter((l) => sem(l) && l.etapa === 'ig_fila').sort((a, b) => b.score - a.score).slice(0, 3);
       const wa = DB.leads().filter((l) => sem(l) && l.etapa === 'fila').sort((a, b) => (b.temp === 'quente') - (a.temp === 'quente') || b.score - a.score).slice(0, 3);
-      return send([...conv, ...ig, ...wa].map((l) => ({ id: l.id, nome: l.nome, categoria: l.categoria, insta: handle(l), maps: `https://www.google.com/maps/place/?q=place_id:${l.id}&hl=pt-BR`, etapa: l.etapa })));
+      return send([...conv, ...ig, ...wa].map((l) => ({ id: l.id, nome: l.nome, categoria: l.categoria, falta: foraDoPadrao(l), insta: handle(l), maps: `https://www.google.com/maps/place/?q=place_id:${l.id}&hl=pt-BR`, etapa: l.etapa })));
     }
     /* mensagem manual pelo WhatsApp do robô (pedido do usuário): {texto} → envia e registra na conversa */
     if (req.method === 'POST' && /^\/lead\/[^/]+\/mensagem$/.test(url.pathname)) {
@@ -146,11 +151,13 @@ export function iniciarServidor() {
       let body = ''; req.on('data', (c) => { body += c; if (body.length > 2e4) req.destroy(); });
       req.on('end', async () => {
         try {
-          const { texto } = JSON.parse(body || '{}'); const l = DB.lead(id);
+          const { texto, wa } = JSON.parse(body || '{}'); const l = DB.lead(id); // wa: número que o cliente passou no Instagram (opcional)
           if (!l || !texto) return send({ ok: false, erro: 'lead ou texto ausente' }, 400);
-          const jid = l.jid || (l.wa ? await jidDoNumero(l.wa) : null);
+          const num = String(wa || l.wa || '').replace(/[^0-9]/g, '');
+          const jid = (!wa && l.jid) || (num ? await jidDoNumero(num) : null);
           if (!jid) return send({ ok: false, erro: 'sem WhatsApp' }, 400);
-          await enviar(jid, String(texto));
+          const real = await enviar(jid, String(texto));
+          DB.upsert({ id, jid: real, jids: [...new Set([...(l.jids || []), jid, real])], ...(wa ? { wa: num } : {}) }); // para reconhecer a resposta
           DB.log(id, 'eu', String(texto)); DB.upsert({ id, atendidoEm: new Date().toISOString() });
           send({ ok: true });
         } catch (e) { send({ ok: false, erro: e.message }, 500); }

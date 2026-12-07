@@ -16,6 +16,8 @@ var LS_FONTS = [
   { d: 'Alfa Slab One', b: 'Work Sans', q: 'family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700', up: 0, w: 400, ls: '-.01em', lh: 1, sc: .92 },
   { d: 'Instrument Serif', b: 'Inter', q: 'family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600', up: 0, w: 400, ls: '-.025em', lh: .98, sc: 1.12 },
   { d: 'Big Shoulders Display', cw: .46, b: 'Inter', q: 'family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;500;600', up: 1, w: 900, ls: '.005em', lh: .9, sc: 1.15 },
+  /* 14: fonte de marca própria (Geraal: Red Hat, do brand book) */
+  { d: 'Red Hat Display', cw: .62, b: 'Red Hat Text', q: 'family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@300;400;500;600;700', up: 0, w: 900, ls: '-.035em', lh: .98 },
 ];
 
 var LS_NICHES = {

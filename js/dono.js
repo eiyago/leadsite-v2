@@ -20,7 +20,7 @@
   /* só os campos que o painel edita, sem HTML; imagem só do próprio site (original ou enviada pelo painel) */
   function limpa(o, d) {
     var r = {}, t = function (v, n) { return String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n); };
-    var orig = {}; [d.lg, d.hb].concat(d.ph || [], (d.sv || []).map(function (s) { return s[3]; }), (d.eq || []).map(function (x) { return x.f; })).forEach(function (u) { if (u) orig[u] = 1; });
+    var orig = {}; [d.lg, d.hb].concat(d.ph || [], (d.sv || []).map(function (s) { return s[3]; }), (d.eq || []).map(function (x) { return x.f; }), (d.mc || []).map(function (m) { return m[1]; })).forEach(function (u) { if (u) orig[u] = 1; });
     var pasta = C().url + '/storage/v1/object/public/sites/' + d.sid + '/';
     var img = function (u) { u = String(u || ''); return orig[u] || (u.indexOf(pasta) === 0 && /^[\w-]+\.(webp|jpg|png)$/.test(u.slice(pasta.length))) ? u : ''; };
     [['dn', 60], ['hl', 80], ['sub', 180], ['ab', 900], ['t', 20], ['a', 160], ['ig', 40]].forEach(function (k) { if (typeof o[k[0]] === 'string') r[k[0]] = t(o[k[0]], k[1]); });
@@ -28,12 +28,13 @@
     if (typeof r.ig === 'string') r.ig = r.ig.replace(/[^\w.]/g, '');
     if (typeof o.m === 'string') r.m = /^https:\/\/(www\.google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)[^\s"'<>\\]*$/.test(o.m) ? o.m : '';
     if (/^#[0-9a-f]{6}$/i.test(o.ac || '')) r.ac = o.ac;
-    if (typeof o.lg === 'string') r.lg = img(o.lg);
+    if (typeof o.lg === 'string') { r.lg = img(o.lg); if (r.lg !== (d.lg || '')) r.bm = null; } // logo nova: sai a assinatura antiga
     if (typeof o.hb === 'string') r.hb = img(o.hb);
     if (Array.isArray(o.ph)) { r.ph = o.ph.slice(0, 24).map(img).filter(Boolean); r.ft = null; }
     if (Array.isArray(o.h)) r.h = o.h.slice(0, 7).map(function (x) { return t(x, 70); }).filter(function (x) { return x.indexOf(':') > 0; });
     if (Array.isArray(o.sv)) r.sv = o.sv.slice(0, 30).filter(Array.isArray).map(function (s) { var l = [t(s[0], 60), t(s[1], 140), t(s[2], 20)], f = img(s[3]); if (f) l.push(f); return l; });
     if (Array.isArray(o.eq)) r.eq = o.eq.slice(0, 12).filter(function (x) { return x && x.n; }).map(function (x) { return { n: t(x.n, 50), c: t(x.c, 50), e: t(x.e, 80), b: t(x.b, 200), f: img(x.f) }; });
+    if (Array.isArray(o.mc)) r.mc = o.mc.slice(0, 60).filter(function (m) { return Array.isArray(m) && m[0]; }).map(function (m) { return [t(m[0], 40), img(m[1])]; });
     return r;
   }
 
@@ -44,7 +45,7 @@
       .then(function (o) { return o && typeof o === 'object' && !o.code ? o : {}; });
   }
   /* kit publicado depois que o link foi enviado (logo, fotos, serviços, avaliações reais): o mesmo link ganha o material novo */
-  var KIT = ['lg', 'ph', 'ft', 'rv', 'h', 'hl', 'sub', 'ab', 'sv', 'ig', 'pk', 'ac', 'dir', 'hb', 'eq', 'k', 'es', 'dn', 'c', 'r', 'u'];
+  var KIT = ['lg', 'ph', 'ft', 'rv', 'h', 'hl', 'sub', 'ab', 'sv', 'ig', 'pk', 'ac', 'dir', 'hb', 'eq', 'k', 'es', 'dn', 'c', 'r', 'u', 'mc', 'bm'];
   function kit(d) {
     if (!d || d.sid || demo(d)) return Promise.resolve(d);
     var busca = fetch('img/l/k/' + idPrevia(d) + '.json').then(function (r) { return r.ok ? r.json() : null; });

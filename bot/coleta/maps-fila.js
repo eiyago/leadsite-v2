@@ -9,7 +9,7 @@ for(let i=0;i<30&&!(h1()&&document.querySelectorAll('[role=tab]').length>1);i++)
 const titulo=h1();if(!titulo)return rep('nome');
 const T=[...document.querySelectorAll('[role=tab]')];
 const H=[...document.querySelectorAll('table tr')].map(t=>t.innerText.replace(/\s+/g,' ').trim()).filter(t=>/^(segunda|terça|quarta|quinta|sexta|sábado|domingo)/i.test(t)).map(t=>t.replace(/^(\S+)\s/,'$1: '));
-T.find(t=>/Avalia/.test(t.innerText))?.click();await D(3200);if(!h1())return rep('mudou');
+T.find(t=>/Avalia/.test(t.innerText))?.click();await D(3200);if(!h1()&&N(document.title).slice(0,8)!==N(cur[2]).slice(0,8))return rep('mudou');
 const p=document.querySelector('div[role=main] div[tabindex="-1"]')||document.querySelector('div[role=main]');for(let i=0;i<3;i++){p?.scrollBy(0,2500);await D(700)}
 document.querySelectorAll('button.w8nwRe').forEach(b=>b.click());await D(500);
 const V=new Set(),rv=[...document.querySelectorAll('div[data-review-id]')].map(e=>({a:e.querySelector('.d4r55')?.innerText?.trim(),r:+((e.querySelector('[role=img][aria-label*=estrela]')?.getAttribute('aria-label')||'').match(/\d/)?.[0]||0),t:(e.querySelector('.wiI7pd')?.innerText||'').replace(/\s+/g,' ').trim()})).filter(v=>v.a&&v.t.length>=35&&v.r>=4&&!V.has(v.a)&&V.add(v.a)).slice(0,6);
