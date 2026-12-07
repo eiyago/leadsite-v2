@@ -113,7 +113,9 @@ export function iniciarServidor() {
           const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link);
           const fu = nome === 'fu1' ? 1 : nome === 'fu2' ? 2 : l.fu || 0;
           DB.upsert({ ...l, linkPrevia: link, etapa: nome === 'agrega' ? l.etapa : 'ig_' + nome, canal: 'instagram', igEm: new Date().toISOString(), igInicio: l.igInicio || new Date().toISOString(), fu });
-          send({ ok: true, etapa: 'ig_' + nome, texto, link: link || '' });
+          /* portfólio (usuário, 07/12): nunca de primeira; só com o cliente já interessado. Ele mostra R$500, então não vai para quem já recebeu condição menor */
+          const pf = nome === 'preco' && tabelaNova(l) && !l.fu ? { portfolio: new URL('nexo/portfolio-nexo-digital.pdf', CFG.demoBase).href, portfolioRegra: 'mande em mensagem separada, só se o cliente gostou da prévia ou pediu mais informação' } : {};
+          send({ ok: true, etapa: 'ig_' + nome, texto, link: link || '', ...pf });
         })().catch((e) => send({ ok: false, erro: e.message }, 500));
       }
       /* prévia do site (mesmo gerador do app, com a faixa "Prévia por Nexo Digital") + texto pro Direct */
