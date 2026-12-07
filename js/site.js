@@ -72,7 +72,10 @@ var LSite = (function () {
   var stars = function (n) { var s = ''; for (var i = 0; i < 5; i++) s += '<i class="' + (i < Math.round(n || 5) ? 'on' : '') + '" style="--k:' + i + '">' + ICON.star + '</i>'; return '<span class="stars">' + s + '</span>'; };
 
   /* ---------- fatos reais: tudo que o site afirma sai daqui (Google, Instagram ou o próprio dono) ---------- */
-  function cleanName(n) { return String(n || '').split(/\s+[|–—-]\s+/)[0].trim() || String(n || ''); }
+  function cleanName(n) { /* tira as palavras-chave que o Google cola no nome; "Barbearia | R10 - ..." vira "R10", não "Barbearia" */
+    var p = String(n || '').split(/s*[|–—]s*|s+-s+|:s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    return (p.length > 1 && /^(barbearia|sal[aã]o( de beleza)?|cl[ií]nica|restaurante|academia|pet ?shop|est[uú]dio|studio|loja|oficina)$/i.test(p[0]) ? p[1] : p[0]) || String(n || '');
+  }
   var hex = function (c) { return '#' + c.map(function (v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join(''); };
   var mix = function (a, b, t) { var x = rgb(a), y = rgb(b); return hex(x.map(function (v, i) { return v + (y[i] - v) * t; })); };
   var contr = function (a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -310,7 +313,7 @@ var LSite = (function () {
     '.eyb{display:inline-block;color:var(--ac);font-size:15px;font-weight:600;margin-bottom:12px}.sh{margin-bottom:clamp(24px,3.4vw,44px);max-width:760px}.sh p{color:var(--mut);margin-top:12px;max-width:560px}',
     /* navegação */
     '.prog{position:fixed;inset:0 0 auto;height:3px;background:var(--ac);transform-origin:0 50%;transform:scaleX(0);z-index:61}',
-    '.pv{position:fixed;inset:0 0 auto;height:48px;z-index:60;display:flex;align-items:center;justify-content:center;gap:12px;background:#101014;color:#fff;font:500 14px/1 system-ui,sans-serif;padding:0 12px}.pv a{background:#25d366;color:#04120a;font-weight:700;padding:13px 16px;border-radius:99px;white-space:nowrap}',
+    '.pv{position:fixed;inset:0 0 auto;height:48px;z-index:60;display:flex;align-items:center;justify-content:center;gap:12px;background:#101014;color:#fff;font:500 14px/1 system-ui,sans-serif;padding:0 12px}.pv a{background:#25d366;color:#04120a;font-weight:700;padding:13px 16px;border-radius:99px;white-space:nowrap}.pv .nx{width:auto;height:28px}.pv2{position:fixed;z-index:39;left:22px;bottom:22px;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 8px;border-radius:99px;background:#101014;color:#fff;font:500 14px/1 system-ui,sans-serif;box-shadow:0 10px 30px -12px rgba(0,0,0,.7);transition:transform .45s var(--ease)}.pv2 img{width:32px;height:32px;border-radius:50%}.pv2 a{display:flex;align-items:center;min-height:44px;background:#25d366;color:#04120a;font-weight:700;padding:0 18px;border-radius:99px;white-space:nowrap}.menu .pv2{visibility:hidden}.tem-pv .hero{padding-bottom:96px}',
     '.nav{position:fixed;inset:var(--pv) 0 auto;z-index:50;padding:16px 0;transition:background .3s,padding .3s}.nav.on{background:var(--shade);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:8px 0}.menu .nav{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}',
     '.nav .wrap{display:flex;align-items:center;gap:26px}.logo{display:inline-flex;align-items:center;gap:12px;font-family:var(--fd);font-weight:var(--dw);text-transform:var(--tt);font-size:calc(18px*var(--dsc));line-height:1.1;max-width:48%}',
     '.mono{display:grid;place-items:center;width:44px;height:44px;border-radius:min(var(--r),12px);background:var(--ac);color:var(--on);overflow:hidden;position:relative;flex:none}.mono img{width:100%;height:100%;object-fit:contain;background:#fff;display:none}.mono.has-img img{display:block}.mono.has-img .ini{display:none}.ini{font-size:16px}',
@@ -331,7 +334,7 @@ var LSite = (function () {
     '.prova{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:24px;font-size:16px}.nota{display:inline-flex;align-items:center;gap:10px}.nota b{font-size:20px}',
     '.stars{display:inline-flex;gap:3px;color:var(--ac)}.stars i{display:inline-flex;opacity:.25}.stars i.on{opacity:1}.stars svg{width:18px;height:18px}.ready .prova .stars i,.in .stars i{animation:estr .5s var(--mola) both;animation-delay:calc(.5s + var(--k)*.09s)}@keyframes estr{from{transform:scale(0) rotate(-70deg)}}',
     '.open{display:inline-flex;align-items:center;gap:9px;font-weight:600}.open:empty{display:none}.open:before{content:"";width:10px;height:10px;border-radius:50%;background:#8a8f98}.is-on:before{background:#2ecc71;animation:pu 2s infinite}@keyframes pu{from{box-shadow:0 0 0 0 rgba(46,204,113,.6)}to{box-shadow:0 0 0 12px rgba(46,204,113,0)}}',
-    '.ilu-tag{position:absolute;right:14px;top:calc(82px + var(--pv));font-size:12px;line-height:1;padding:6px 10px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff}',
+    '',
     /* montar o pedido: toca nos serviços e a mensagem já sai pronta */
     '.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pk{display:flex;align-items:center;gap:16px;width:100%;min-height:76px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:max(var(--r),2px);padding:14px 18px;position:relative;overflow:hidden;isolation:isolate;transition:transform .2s var(--ease),border-color .2s}.alt .pk{background:var(--bg)}',
     '.pk:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ac);opacity:.2;transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--ease)}.pk[aria-pressed=true]:before{transform:none}.pk[aria-pressed=true]{border-color:var(--ac)}.pk:active{transform:scale(.975)}',
@@ -374,7 +377,7 @@ var LSite = (function () {
     '@media (max-width:900px){.links,.nav .btn{display:none}.burger{display:block}.logo{max-width:calc(100% - 74px)}.mesa,.conv,.about,.contact{grid-template-columns:minmax(0,1fr)}.comanda{position:static}.about figure{aspect-ratio:1}.cel{max-width:400px;width:100%;margin:0 auto}.map,.map iframe{min-height:300px}',
     '.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 20px;scroll-padding:0 20px}.gal::-webkit-scrollbar{display:none}.gal figure{flex:0 0 78%;max-width:420px;aspect-ratio:4/5;scroll-snap-align:center}',
     '.fwa{left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--shade);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.fwa .z{flex:1;padding:0 12px;box-shadow:none}.fwa .q{display:flex}}',
-    '@media (max-width:640px){.pick{grid-template-columns:1fr;gap:10px}.ex .pick{grid-template-columns:1fr 1fr}.ex .quadro .pick,.ex .mesa .pick{grid-template-columns:1fr}.ex .pk{padding:12px;gap:10px}.ex .pk b{font-size:16px}.hero h1{max-width:none}.cta .btn{width:100%}.quadro{grid-template-columns:1fr;padding:14px 14px 6px}.poste{min-height:0;height:26px;border-width:3px}.poste i{inset:0 -120px;animation-name:posteh}.quadro .pk{padding:14px 2px;gap:12px}.dia{grid-template-columns:64px 1fr 104px;gap:10px}.team{grid-template-columns:1fr 1fr}.pv span{display:none}}@keyframes posteh{to{transform:translateX(120px)}}',
+    '@media (max-width:640px){.pick{grid-template-columns:1fr;gap:10px}.ex .pick{grid-template-columns:1fr 1fr}.ex .quadro .pick,.ex .mesa .pick{grid-template-columns:1fr}.ex .pk{padding:12px;gap:10px}.ex .pk b{font-size:16px}.hero h1{max-width:none}.cta .btn{width:100%}.quadro{grid-template-columns:1fr;padding:14px 14px 6px}.poste{min-height:0;height:26px;border-width:3px}.poste i{inset:0 -120px;animation-name:posteh}.quadro .pk{padding:14px 2px;gap:12px}.dia{grid-template-columns:64px 1fr 104px;gap:10px}.team{grid-template-columns:1fr 1fr}.pv2{left:12px;bottom:calc(12px + env(safe-area-inset-bottom));gap:8px}.pv2 span{display:none}.fwa.on~.pv2{transform:translateY(-76px)}}@keyframes posteh{to{transform:translateX(120px)}}',
     '@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.intro{display:none}[data-r]{opacity:1;transform:none;clip-path:none}.w,.trk i{transform:none}}',
   ].join('');
 
@@ -405,9 +408,9 @@ var LSite = (function () {
     var hero = '<header class="hero v-' + P.hero + '"><div class="h-bg"><img src="' + esc(HP) + '"' + srcset + ' alt="' + (real ? esc(d.n + (P.ci ? ', em ' + P.ci : '')) : '') + '" fetchpriority="high"></div><div class="h-sh"></div>' +
       '<div class="wrap"><span class="eyb" data-r>' + esc(P.kick) + '</span>' + (P.hero === 'nome' ? '<div class="giant" style="--gw:' + gw + ';--cw:' + (P.font.cw || .62) + '" aria-hidden="true">' + words(d.n) + '</div>' : '') +
       '<h1 class="disp" style="--hs:' + (P.hero === 'nome' ? 1 : hs) + '">' + words(h1) + '</h1>' + (P.autor ? '<span class="aut" data-r>' + esc(P.autor) + ', em avaliação no Google</span>' : '') +
-      '<p class="lead" data-r>' + esc(P.sub) + '</p><div class="cta" data-r>' + btnWA() + '<a class="btn btn-gh" href="#servicos">Ver ' + esc(N.svcT.toLowerCase().replace(/^nossos |^o que /, '')) + '</a></div>' +
+      '<p class="lead" data-r>' + esc(P.sub) + '</p><div class="cta" data-r>' + btnWA() + '<a class="btn btn-gh" href="#servicos">Ver ' + esc(N.svcT.toLowerCase().replace(/^nossos /, '')) + '</a></div>' +
       (d.r || P.ag ? '<div class="prova" data-r>' + (d.r ? '<span class="nota">' + stars(d.r) + '<b>' + rating + '</b>' + (d.u ? '<span>' + d.u + ' avaliações no Google</span>' : '<span>no Google</span>') + '</span>' : '') + (P.ag ? '<span class="open"' + agAttr + '></span>' : '') + '</div>' : '') +
-      '</div>' + (real ? '' : '<span class="ilu-tag">Imagem ilustrativa</span>') + '</header>';
+      '</div>' + '</header>';
 
     var risco = markSvg(P.nk).replace(/<(path|circle|rect) /g, '<$1 pathLength="1" ');
     /* serviços: toca, marca e a mensagem sai pronta. Barbearia vira quadro; comida vira comanda. */
@@ -474,7 +477,11 @@ var LSite = (function () {
     var cr = (opts.exported && d.s && d.cr !== 0) ? '<small>Site por ' + (d.w ? '<a href="https://wa.me/' + esc(d.w) + '"' + ext + '>' + esc(d.s) + '</a>' : esc(d.s)) + '</small>' : '';
     var footer = '<footer><div class="wrap ft"><div class="f-seal">' + seal(P, d) + '</div><div style="flex:1;min-width:150px"><div class="big">' + esc(d.n) + '</div><small>' + esc(d.c || '') + (P.ci ? ' em ' + esc(P.ci) : '') + ' · ' + new Date().getFullYear() + '</small></div>' + cr + '</div></footer>';
     var temPv = !opts.exported && (d.s || d.w);
-    var pv = temPv ? '<div class="pv"><b>Prévia</b>' + (d.s ? '<span>por ' + esc(d.s) + '</span>' : '') + (d.w ? '<a href="https://wa.me/' + esc(d.w) + '?text=' + encodeURIComponent('Oi! Vi a prévia do site da ' + d.n + ' e quero colocar no ar.') + '"' + ext + '>Quero no ar</a>' : '') + '</div>' : '';
+    var querUrl = d.w ? 'https://wa.me/' + esc(d.w) + '?text=' + encodeURIComponent('Oi! Vi a prévia do site da ' + d.n + ' e quero colocar no ar.') : '';
+    var nexoLg = '<img class="nx" src="nexo/nexo-previa.png" width="86" height="30" alt="Nexo Digital">';
+    var pv = temPv ? '<div class="pv"><span>Prévia por</span>' + nexoLg + (querUrl ? '<a href="' + querUrl + '"' + ext + '>Quero no ar</a>' : '') + '</div>' : '';
+    /* selo da Nexo no canto inferior esquerdo: só na prévia, some no site efetivado */
+    var selo = temPv && querUrl ? '<div class="pv2"><img src="nexo/nexo-simbolo-p.png" width="32" height="32" alt=""><span>Prévia por Nexo Digital</span><a href="' + querUrl + '"' + ext + '>Quero no ar</a></div>' : '';
     var intro = '<div class="intro" aria-hidden="true"><div class="ib"><div class="il">' + (d.lg ? '<img src="' + esc(d.lg) + '" alt="">' : brandMark(P, d)) + '</div><div class="in2">' + esc(d.n) + '</div></div></div>';
     var barra = '<div class="fwa"><a class="z" href="' + wa + '"' + (temWa ? ext : '') + '>' + ICON.wa + '<span aria-live="polite">' + esc(N.cta) + '</span></a>' + (tel ? '<a class="q" href="tel:+55' + tel + '" aria-label="Ligar">' + ICON.phone + '</a>' : '') + (d.a ? '<a class="q" href="' + esc(mapsUrl) + '"' + ext + ' aria-label="Traçar rota">' + ICON.pin + '</a>' : '') + '</div>';
 
@@ -482,7 +489,7 @@ var LSite = (function () {
     var links = [['servicos', N.svcT, services], ['galeria', 'Fotos', gallery], ['equipe', 'Equipe', team], ['avaliacoes', 'Avaliações', reviews], ['contato', 'Horários e local', contact]].filter(function (x) { return x[2]; }).map(function (x) { return '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('');
     var body = intro + '<a class="skip" href="#servicos">Pular para o conteúdo</a><div class="prog"></div>' + pv + '<nav class="nav" aria-label="Principal"><div class="wrap"><a class="logo" href="#">' + mono + '<span>' + esc(d.n) + '</span></a><div class="links">' + links + '</div>' + btnWA('WhatsApp', 'sm') +
       '<button class="burger" aria-label="Abrir o menu" aria-expanded="false"><i></i><i></i></button></div></nav><div class="mnav">' + links + '<div class="cta">' + btnWA() + '</div></div>' +
-      '<main>' + ORDEM[P.seg].map(function (k) { return SECS[k] || ''; }).join('') + '</main>' + footer + barra + '<button class="lb" aria-label="Fechar foto"><img alt=""></button>';
+      '<main>' + ORDEM[P.seg].map(function (k) { return SECS[k] || ''; }).join('') + '</main>' + footer + barra + selo + '<button class="lb" aria-label="Fechar foto"><img alt=""></button>';
 
     var title = d.n + (d.c ? ' | ' + d.c : '') + (P.ci ? ' em ' + P.ci : ''), desc = P.sub + (rating && d.u ? ' Nota ' + rating + ' em ' + d.u + ' avaliações no Google.' : '');
     var DIA = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], hm = function (m) { m = m >= 1440 ? (m === 1440 ? 1439 : m - 1440) : m; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); };
@@ -587,7 +594,7 @@ var LSite = (function () {
     if (tel.length < 10) add('bloqueia', 'telefone', 'WhatsApp/telefone inválido: o botão principal não funcionaria.');
     if (!d.lg) add('aviso', 'logo', 'Sem logo oficial: o site usa um monograma com as iniciais. Cole a logo real se existir.');
     var own = (d.ph || []).filter(Boolean);
-    if (!own.length) add('aviso', 'fotos', 'Nenhuma foto real: a capa é ilustrativa (marcada no site) e não há galeria.');
+    if (!own.length) add('aviso', 'fotos', 'Nenhuma foto real: a capa é ilustrativa e não há galeria.');
     else if (own.length < 4) add('aviso', 'fotos', 'Só ' + own.length + ' foto(s) real(is): a galeria só aparece a partir de 4.');
     var vistos = {}, dup = 0; own.forEach(function (u) { var k = String(u).split('?')[0]; if (vistos[k]) dup++; vistos[k] = 1; });
     if (dup) add('aviso', 'fotos', dup + ' foto(s) repetida(s) na lista.');

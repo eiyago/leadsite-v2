@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { CFG } from './config.js';
 import { DB } from './db.js';
+import { siteData } from './site-link.js';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..'); // pasta do LeadSite (repositório do site)
 const log = (...a) => console.log('[mídia]', ...a);
@@ -59,14 +60,29 @@ function agendarPublicacao() {
   }, 90e3);
 }
 
+/* mesmo código de site do js/dono.js (nome + telefone): é por ele que um link já enviado encontra o kit novo */
+export function idPrevia(nome, tel) {
+  const s = String(nome || '').toLowerCase() + '|' + String(tel || '').replace(/[^0-9]/g, ''); let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return 'p-' + (4294967296 * (2097151 & b) + (a >>> 0)).toString(36).padStart(11, '0');
+}
+const NO_KIT = ['lg', 'ph', 'ft', 'rv', 'h', 'hl', 'sub', 'ab', 'sv', 'ig', 'pk', 'ac', 'dir', 'hb', 'eq', 'k', 'es', 'dn', 'c', 'r', 'u'];
+export function publicarKit(l) {
+  const d = siteData(l), kit = {}; NO_KIT.forEach((c) => { if (d[c] != null) kit[c] = d[c]; });
+  const pasta = join(RAIZ, 'img', 'l', 'k'); mkdirSync(pasta, { recursive: true });
+  const ids = [...new Set([...(l.kitIds || []), idPrevia(l.nome, l.telefone)])];
+  ids.forEach((i) => writeFileSync(join(pasta, i + '.json'), JSON.stringify(kit)));
+  agendarPublicacao();
+  return ids;
+}
+
 /* recebe o que foi coletado no navegador e monta o "kit" do site do lead */
 export async function salvarMidia(id, k = {}) {
   const l = DB.lead(id); if (!l) throw new Error('lead não encontrado');
   const slug = slugDe(l); const pasta = join(RAIZ, 'img', 'l', slug); mkdirSync(pasta, { recursive: true });
   const base = `${CFG.demoBase.replace(/\/?$/, '/')}img/l/${slug}/`;
   const urlDe = (arq) => base + arq.split(/[\\/]/).pop();
-  // apaga a mídia antiga desse lead (recoleta)
-  if (k.fotos?.length) for (const f of readdirSync(pasta)) if (/^f\d+\./.test(f)) unlinkSync(join(pasta, f));
 
   let logo = l.sx?.lg || '';
   if (k.logo) { try { logo = urlDe(await baixar(k.logo, join(pasta, 'logo'), 1200)); } catch (e) { log(l.nome, 'logo:', e.message); } }
@@ -74,6 +90,8 @@ export async function salvarMidia(id, k = {}) {
   for (const [i, u] of (k.fotos || []).slice(0, 12).entries()) {
     try { fotos.push(urlDe(await baixar(u, join(pasta, 'f' + String(i + 1).padStart(2, '0'))))); tags.push(String((k.fotoTags || [])[i] || '')); } catch (e) { log(l.nome, 'foto', i + 1, e.message); }
   }
+  // só apaga as fotos antigas depois que as novas baixaram (se o download falhar, o site fica como estava)
+  if (fotos.length) { const novas = fotos.map((u) => u.split('/').pop()); for (const f of readdirSync(pasta)) if (/^fd+./.test(f) && !novas.includes(f)) unlinkSync(join(pasta, f)); }
   const sx = { ...(l.sx || {}) };
   if (logo) sx.lg = logo;
   if (fotos.length) { if (tags.some(Boolean)) sx.ft = tags; else delete sx.ft; } // tipo de cada foto: ambiente, fachada, trabalho, pessoa, produto, texto
@@ -106,7 +124,10 @@ export async function salvarMidia(id, k = {}) {
   if (k.categoria) up.categoria = String(k.categoria).slice(0, 60); // categoria certa quando a do Google engana (ex.: loja cadastrada como estética)
   if (k.bio) up.resumo = String(k.bio).slice(0, 400);
   if (existsSync(pasta) && (logo || fotos.length)) agendarPublicacao();
+  const antes = [...new Set([...(l.kitIds || []), idPrevia(l.nome, l.telefone)])]; // links já enviados usam o nome antigo
+  if (k.dn) sx.dn = String(k.dn).slice(0, 60); // nome curto só para mostrar
   DB.upsert(up);
+  DB.upsert({ id, kitIds: publicarKit({ ...DB.lead(id), kitIds: antes }) });
   log(`${l.nome}: logo ${logo ? 'sim' : 'não'}, ${fotos.length} fotos, ${up.avaliacoes?.length || 0} avaliações, ${sx.sv?.length || 0} serviços`);
   return { slug, logo, fotos, avaliacoes: up.avaliacoes?.length || 0, servicos: sx.sv?.length || 0, publicaEm: '~2 min' };
 }

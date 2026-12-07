@@ -43,7 +43,18 @@
     return (previa ? rpc('site_previa', { p_site: d.sid }) : Promise.resolve()).then(function () { return demo(d) ? {} : rpc('site_conteudo_ler', { p_site: d.sid }); })
       .then(function (o) { return o && typeof o === 'object' && !o.code ? o : {}; });
   }
-  window.NexoBase = { rpc: rpc, demo: demo, limpa: limpa, conteudo: conteudo, cfg: C, chave: function (d) { return 'nx_dono_' + d.sid; } };
+  /* kit publicado depois que o link foi enviado (logo, fotos, serviços, avaliações reais): o mesmo link ganha o material novo */
+  var KIT = ['lg', 'ph', 'ft', 'rv', 'h', 'hl', 'sub', 'ab', 'sv', 'ig', 'pk', 'ac', 'dir', 'hb', 'eq', 'k', 'es', 'dn', 'c', 'r', 'u'];
+  function kit(d) {
+    if (!d || d.sid || demo(d)) return Promise.resolve(d);
+    var busca = fetch('img/l/k/' + idPrevia(d) + '.json').then(function (r) { return r.ok ? r.json() : null; });
+    return Promise.race([busca, new Promise(function (ok) { setTimeout(ok, 2500); })]).then(function (k) {
+      if (!k) return d;
+      var r = Object.assign({}, d); KIT.forEach(function (c) { if (k[c] != null) r[c] = k[c]; }); if (k.ph && !k.ft) delete r.ft; return r;
+    }).catch(function () { return d; });
+  }
+  window.NexoKit = kit;
+  window.NexoBase = { kit: kit, rpc: rpc, demo: demo, limpa: limpa, conteudo: conteudo, cfg: C, chave: function (d) { return 'nx_dono_' + d.sid; } };
 
   /* aplica as edições do dono antes de montar a página */
   window.NexoConteudo = function (d) {

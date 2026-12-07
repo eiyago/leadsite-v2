@@ -18,11 +18,11 @@
 </head>
 <body style="margin:0;background:#0f0f10">
 <p style="color:#999;font:14px system-ui;text-align:center;padding-top:45vh;margin:0">Carregando prévia…</p>
-<script src="js/niches.js?v=1211"></script>
-<script src="js/site.js?v=1211"></script>
-<script src="js/config-publica.js?v=1211"></script>
-<script src="js/rastreio.js?v=1211"></script>
-<script src="js/dono.js?v=1211"></script>
+<script src="js/niches.js?v=1212"></script>
+<script src="js/site.js?v=1212"></script>
+<script src="js/config-publica.js?v=1212"></script>
+<script src="js/rastreio.js?v=1212"></script>
+<script src="js/dono.js?v=1212"></script>
 <script>
 (async function () {
   function bytes(b64) {
@@ -45,6 +45,7 @@
   }
   let d;
   try { d = await decode(); } catch (e) { document.body.innerHTML = '<p>Link de prévia inválido ou incompleto.</p>'; return; }
+  if (window.NexoKit) d = await window.NexoKit(d); /* material real coletado depois do envio do link */
   if (d.lg && !d.ac && LSite.corDaLogo) { const ac = await LSite.corDaLogo(d.lg); if (ac) d.ac = ac; } /* cor da marca vinda da logo */
   if (window.NexoConteudo) d = await window.NexoConteudo(d); /* edições feitas pelo dono no painel escondido */
   const html = LSite.page(d, { exported: false });
@@ -57,7 +58,7 @@
   if (window.NexoDono) window.NexoDono(d);  /* cadeado no rodapé → painel.html */
   /* #vitrine: modo de exibição dentro do site da Nexo (sem intro, tudo visível, sem botões flutuantes, topo com altura fixa) */
   if (location.hash === '#vitrine') {
-    var st = document.createElement('style'); st.textContent = 'body{--pv:0px!important}.hero{min-height:760px!important}.fwa,.pv,.grain,.cur,.cur2{display:none!important}html{overflow:hidden!important}';
+    var st = document.createElement('style'); st.textContent = 'body{--pv:0px!important}.hero{min-height:760px!important}.fwa,.pv,.pv2,.grain,.cur,.cur2{display:none!important}html{overflow:hidden!important}';
     document.head.appendChild(st);
     var it = document.querySelector('.intro'); if (it) it.remove();
     document.querySelectorAll('[data-r],.sh').forEach(function (x) { x.classList.add('in'); });

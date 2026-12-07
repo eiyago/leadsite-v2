@@ -23,6 +23,7 @@
   let D, salvo;
   try { D = await ler(); } catch { return erroTela('Abra o painel pelo cadeado que fica no fim do seu site.'); }
   if (!B || !B.cfg().url) return erroTela('O painel ainda não está ligado. Fale com a Nexo Digital.');
+  if (B.kit) D = await B.kit(D);
   if (D.lg && !D.ac && LSite.corDaLogo) { try { const c = await LSite.corDaLogo(D.lg); if (c) D.ac = c; } catch { /* sem cor */ } }
   try { salvo = await B.conteudo(D); } catch { return erroTela('Sem conexão agora. Recarregue a página para tentar de novo.'); }
   const DEMO = B.demo(D), KEY = B.chave(D), SITE = (() => { const u = new URL('demo.html', location.href); u.search = location.search; return u.href; })();
@@ -133,7 +134,7 @@
   function previa() {
     const f = $('.cel iframe'); if (!f) return; let y = 0; try { y = f.contentWindow.scrollY; } catch { /* ok */ }
     f.onload = () => { try { f.contentWindow.scrollTo(0, y); f.contentDocument.addEventListener('click', (e) => { const a = e.target.closest('a'); if (a && !/^#/.test(a.getAttribute('href') || '')) e.preventDefault(); }, true); } catch { /* ok */ } };
-    f.srcdoc = LSite.page(Object.assign({}, D, B.limpa(dados(), D)), { exported: true }).replace('</head>', '<style>.intro,.fwa,.pv,.cur,.cur2{display:none!important}html{scrollbar-width:none}</style></head>');
+    f.srcdoc = LSite.page(Object.assign({}, D, B.limpa(dados(), D)), { exported: true }).replace('</head>', '<style>.intro,.fwa,.pv,.pv2,.cur,.cur2{display:none!important}html{scrollbar-width:none}</style></head>');
   }
   /* foto: reduz no aparelho, pede um caminho ao banco com a senha e envia */
   async function envia(arq, logo) {
