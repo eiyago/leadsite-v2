@@ -24,17 +24,30 @@ export function prepararTxt(l, { wa, nome = '', onde = '', fase = 'inicio', valo
   return { wa: num, nome: String(nome).slice(0, 80), onde: 'Instagram' + painel + ': ' + (String(onde).slice(0, 150) || 'passou o número no direct'), fase, valor, estado: 'pendente', em: new Date().toISOString() };
 }
 
+/* primeiro contato pelo WhatsApp 02 (usuário, 08/12): texto escrito na rodada; 'dizer' e 'mostrar' só depois que a pessoa respondeu */
+export function frioTxt(l, fase, texto, wa) {
+  texto = String(texto || '').trim();
+  if (fase === 'frio') return { wa, onde: 'número divulgado pela empresa', fase, texto, estado: 'pendente', em: new Date().toISOString(), frio: true };
+  if (!l.txt?.frio || !l.txt.respondeu) throw new Error('só para quem respondeu no WhatsApp 02');
+  if (l.txt.estado === 'pendente') throw new Error('a mensagem anterior ainda não saiu');
+  if (l.txt.fim || l.etapa === 'optout') throw new Error('essa conversa já terminou');
+  if (l.txt.fase === 'mostrar') throw new Error('a prévia já foi: continue pelo Inbox do TXT');
+  if (!texto) throw new Error('sem texto');
+  return { ...l.txt, fase, texto, estado: 'pendente', msg: '', em: new Date().toISOString() };
+}
+
 /* o conector devolve: chamada {estado, msg} e depois a situação da conversa {status, value, replied, step, needsYou, error} */
 export function retornoTxt(l, r) {
   const t = { ...l.txt };
   if (['enviada', 'aguarda', 'falhou'].includes(r.estado)) { t.estado = r.estado === 'aguarda' ? 'pendente' : r.estado; t.msg = String(r.msg || '').slice(0, 200); if (r.estado === 'enviada') t.chamadoEm ||= new Date().toISOString(); }
   if (r.status) {
     Object.assign(t, { status: String(r.status), passo: String(r.step || ''), respondeu: !!r.replied, precisaDeVoce: !!r.needsYou });
+    if (Array.isArray(r.talk)) t.conversa = r.talk.slice(-5).map((x) => String(x).slice(0, 320));
     if (r.error) { t.estado = 'falhou'; t.msg = String(r.error).slice(0, 200); }
     if (Number(r.value)) t.valor = Number(r.value);
     if (FIM[r.status] && t.fim !== FIM[r.status]) { t.fim = FIM[r.status]; t.fimEm = new Date().toISOString(); }
   }
-  return { id: l.id, txt: t, ...(r.optOut ? { etapa: 'optout' } : t.fim === 'perdido' && l.etapa === 'negociando' ? { etapa: 'perdido' } : {}) };
+  return { id: l.id, txt: t, ...(t.frio && t.respondeu && !l.respondeu ? { respondeu: true, respondeuEm: new Date().toISOString(), etapa: 'negociando' } : {}), ...(r.optOut ? { etapa: 'optout' } : t.fim === 'perdido' && l.etapa === 'negociando' ? { etapa: 'perdido' } : {}) };
 }
 
 /* resumo para melhorar o roteiro: números reais + o que tirou as conversas do roteiro */
