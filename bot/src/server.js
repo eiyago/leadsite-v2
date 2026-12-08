@@ -203,8 +203,8 @@ export function iniciarServidor() {
           if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
           if (acao === 'whatsapp') {
             if (l.soDono || l.abordadoEm || l.igInicio || l.txt || !/^(fila|ig_fila|ig_pulado)$/.test(l.etapa)) return send({ ok: false, erro: 'esse lead já foi chamado ou é só do usuário' }, 409);
-            const wa = String(d.wa || (l.mobile && l.wa) || '').replace(/D/g, ''); // d.wa = WhatsApp que a empresa divulga na bio
-            if (!/^55d{10,11}$/.test(wa)) return send({ ok: false, erro: 'sem WhatsApp' }, 409);
+            const wa = String(d.wa || (l.mobile && l.wa) || '').replace(/\D/g, ''); // d.wa = WhatsApp que a empresa divulga na bio
+            if (!/^55\d{10,11}$/.test(wa)) return send({ ok: false, erro: 'sem WhatsApp' }, 409);
             if (texto.length < 60) return send({ ok: false, erro: 'escreva a primeira mensagem personalizada' }, 400);
             DB.upsert({ id, ...(d.nome ? { nome: String(d.nome) } : {}), wa, textoWpp: texto, wppOk: new Date().toISOString(), etapa: 'fila', canal: 'whatsapp' });
           } else if (acao === 'dizer') { if (!texto) return send({ ok: false, erro: 'sem texto' }, 400); await dizer(id, texto); }
