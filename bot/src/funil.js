@@ -40,20 +40,31 @@ const elogio = (l) => pick([
 /* 1 — abertura com contexto: quem somos, a reputação REAL e uma pergunta que o dono sabe responder */
 const cidade = (l) => String(l.cidade || '').split(/,| - /)[0].trim();
 const busca = (l) => `pesquisa por ${cat(l)}${cidade(l) ? ` em ${cidade(l)}` : ''}`;
-const nota = (l) => (temElogio(l) ? ` e vimos a nota ${notaTxt(l)} com ${l.reviews} avaliações, uma reputação excelente!` : '.');
 const o = (l) => da(l).slice(1); // do → o, da → a
-const ABERTURA = [
-  (l) => `Olá! Somos da ${emp()}, especializados em sites profissionais. Encontramos ${o(l)} *${l.nome}* no Google${nota(l)}
-
-Me diz uma coisa: quando alguém ${busca(l)} no Google, vocês aparecem com um site próprio?`,
-  (l) => `${saud()}! Aqui é o ${nome1()}, da ${emp()}, fazemos sites profissionais. Encontramos ${o(l)} *${l.nome}* no Google${nota(l)}
-
-Uma dúvida: quem ${busca(l)} já encontra um site de vocês?`,
-  (l) => `Oi! Sou o ${nome1()}, da ${emp()}, criamos sites profissionais. Achamos ${o(l)} *${l.nome}* no Google${nota(l)}
-
-Hoje, quando alguém ${busca(l)}, vocês têm um site próprio pra mostrar?`,
+/* a abertura é montada por partes sorteadas (usuário, 07/12: sempre variar as mensagens) */
+const AB_OI = [() => 'Oi!', () => 'Olá!', () => `${saud()}!`, () => 'Oi, tudo bem?', () => `${saud()}, tudo bem?`];
+const AB_QUEM = [
+  () => `Sou o ${nome1()}, da ${emp()}, e criamos sites profissionais.`,
+  () => `Aqui é o ${nome1()}, da ${emp()}. Fazemos sites profissionais.`,
+  () => `Somos da ${emp()}, especializados em sites profissionais.`,
+  () => `Meu nome é ${nome1()}, trabalho com criação de sites na ${emp()}.`,
 ];
-export const abertura = (l) => pick(ABERTURA)(l);
+const AB_ACHEI = [(l) => `Encontrei ${o(l)} *${l.nome}* no Google`, (l) => `Conheci ${o(l)} *${l.nome}* no Google`, (l) => `Cheguei até ${o(l)} *${l.nome}* pelo Google`];
+const AB_NOTA = [
+  (l) => ` e vi a nota ${notaTxt(l)} com ${l.reviews} avaliações, uma reputação excelente!`,
+  (l) => `: nota ${notaTxt(l)} com ${l.reviews} avaliações, parabéns pelo trabalho!`,
+  (l) => ` e gostei de ver ${l.reviews} avaliações com nota ${notaTxt(l)}. Parabéns!`,
+];
+const AB_PERGUNTA = [
+  (l) => `Me diz uma coisa: quando alguém ${busca(l)} no Google, vocês aparecem com um site próprio?`,
+  (l) => `Uma dúvida: quem ${busca(l)} já encontra um site de vocês?`,
+  (l) => `Hoje, quando alguém ${busca(l)}, vocês têm um site próprio pra mostrar?`,
+  () => 'Queria te perguntar: vocês já têm um site próprio ou hoje é só o Instagram?',
+  () => 'Me conta: quem quer conhecer vocês melhor hoje encontra um site ou só o Instagram?',
+];
+export const abertura = (l) => `${pick(AB_OI)()} ${pick(AB_QUEM)()} ${pick(AB_ACHEI)(l)}${temElogio(l) ? pick(AB_NOTA)(l) : '.'}
+
+${pick(AB_PERGUNTA)(l)}`;
 
 /* 2 — seguimento: respondeu que não tem site (resp) ou 24h sem resposta. Quem só recebeu "oi" ainda não sabe quem somos: recebe a abertura */
 const CORTE_ROTEIRO = '2026-12-07T23:00:00Z';
@@ -61,11 +72,19 @@ const jaApresentou = (l) => !!l.igInicio && l.igInicio >= CORTE_ROTEIRO;
 const PORQUE = [
   'antes de decidir, muita gente pesquisa no Google. Quem mostra boas informações, fotos e avaliações passa mais confiança e sai na frente.',
   'muita gente pesquisa no Google antes de escolher. Com tudo num lugar só, fotos, serviços e avaliações, fica mais fácil a pessoa escolher vocês.',
+  'quem ainda não conhece vocês costuma pesquisar antes de chamar. Um site com fotos, serviços e avaliações já responde as primeiras dúvidas.',
+  'no Instagram as informações ficam espalhadas. No site, a pessoa vê serviços, fotos, endereço e avaliações de uma vez só.',
 ];
-const POSSO = (l) => `Já preparamos uma prévia do site ${da(l)} *${l.nome}*. Posso te mostrar?`;
+const GANCHO = ['Pensando em vocês', 'Passando pra deixar uma ideia', 'Uma coisa que vale lembrar'];
+const POSSOS = [
+  (l) => `Já preparamos uma prévia do site ${da(l)} *${l.nome}*. Posso te mostrar?`,
+  (l) => `Deixamos pronta uma prévia do site ${da(l)} *${l.nome}*. Quer ver?`,
+  (l) => `Montamos uma prévia do site ${da(l)} *${l.nome}*, sem compromisso. Posso te enviar?`,
+];
+const POSSO = (l) => pick(POSSOS)(l);
 export const dor = (l, modo) => (modo === 'resp' ? `Pois é, e esse é o ponto: ${pick(PORQUE)}
 
-${POSSO(l)}` : modo === 'curta' || jaApresentou(l) ? `${saud()}! Pensando em vocês: ${pick(PORQUE)}
+${POSSO(l)}` : modo === 'curta' || jaApresentou(l) ? `${saud()}! ${pick(GANCHO)}: ${pick(PORQUE)}
 
 ${POSSO(l)}` : abertura(l));
 export const pitch = (l) => dor(l);
@@ -201,6 +220,8 @@ const FU1_N = [
 const FU2_N = [
   (l) => `Vou ser bem sincero: quanto caberia no seu bolso hoje pra ter o site ${da(l)} *${l.nome}* pronto?`,
   (l) => `Oi! Uma pergunta direta, sem compromisso: que valor caberia no seu bolso hoje pra ter o site ${da(l)} *${l.nome}* pronto?`,
+  (l) => `${saud()}! Queria chegar num valor bom pra você: quanto caberia hoje pelo site ${da(l)} *${l.nome}*?`,
+  (l) => `Oi, tudo bem? O site ${da(l)} *${l.nome}* continua pronto aqui. Quanto ficaria confortável pra você investir nele?`,
 ];
 /* proposta durante a negociação ("não sei, fala você" → 150 → 100; oferta de 50 a 100 → 100) */
 const PROPOSTA = [

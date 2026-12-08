@@ -98,9 +98,9 @@ export function iniciarServidor() {
         else if (fu >= 2 && horas >= 96) devido = 'perdido';
         return { id: l.id, nome: l.nome, insta: handle(l), etapa: l.etapa, fu, desde: l.igEm, horas: Math.round(horas * 10) / 10, devido };
       });
-      /* intervalo entre abordagens ativas (usuário, 07/12): 2 a 5 min, sorteado pelo horário da última mensagem. Resposta a cliente não espera */
+      /* intervalo entre abordagens ativas (usuário, 07/12 à noite): 15 a 20 min, sorteado pelo horário da última mensagem. Resposta a cliente não espera */
       const ultima = Math.max(0, ...DB.leads().map((l) => (l.canal === 'instagram' && Date.parse(l.igEm)) || 0));
-      const aguardar = Math.max(0, Math.ceil((ultima + (120 + (Math.imul(ultima % 1e9, 2654435761) >>> 0) % 181) * 1000 - Date.now()) / 1000)); // segundos
+      const aguardar = Math.max(0, Math.ceil((ultima + (900 + (Math.imul(ultima % 1e9, 2654435761) >>> 0) % 301) * 1000 - Date.now()) / 1000)); // segundos
       return send({ hoje, limite: 20, aguardar, fila, conversas, enviados: DB.leads().filter((l) => /^ig_(?!fila|pulado)/.test(l.etapa)).length });
     }
     if (req.method === 'POST' && url.pathname.startsWith('/instagram/')) {
