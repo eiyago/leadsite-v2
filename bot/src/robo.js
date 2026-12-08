@@ -254,12 +254,12 @@ async function processarResposta(id) {
   }
   if (l.etapa === 'pitch') {
     await mandarValor(id);
-    if (r.tipo === 'preco') { await new Promise((ok) => setTimeout(ok, 35e3)); await etapa(id, 'preco', F.preco(DB.lead(id))); }
+    if (r.tipo === 'preco') { await new Promise((ok) => setTimeout(ok, 35e3)); await etapa(id, 'preco', F.preco(DB.lead(id))); DB.upsert({ id, precoEm: DB.lead(id).precoEm || new Date().toISOString() }); }
     return;
   }
   if (l.etapa === 'valor') {
     if (r.tipo === 'outro' && texto.includes('?')) return passarParaDono(id, `Fez uma pergunta: "${curto}"`);
-    await etapa(id, 'preco', F.preco(DB.lead(id)));
+    await etapa(id, 'preco', F.preco(DB.lead(id))); DB.upsert({ id, precoEm: DB.lead(id).precoEm || new Date().toISOString() });
     if (r.tipo === 'fechar') return passarParaDono(id, `Quer fechar: "${curto}"`);
     return;
   }

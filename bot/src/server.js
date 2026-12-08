@@ -98,7 +98,10 @@ export function iniciarServidor() {
         else if (fu >= 2 && horas >= 96) devido = 'perdido';
         return { id: l.id, nome: l.nome, insta: handle(l), etapa: l.etapa, fu, desde: l.igEm, horas: Math.round(horas * 10) / 10, devido };
       });
-      return send({ hoje, limite: 20, fila, conversas, enviados: DB.leads().filter((l) => /^ig_(?!fila|pulado)/.test(l.etapa)).length });
+      /* intervalo entre abordagens ativas (usuário, 07/12): 2 a 5 min, sorteado pelo horário da última mensagem. Resposta a cliente não espera */
+      const ultima = Math.max(0, ...DB.leads().map((l) => (l.canal === 'instagram' && Date.parse(l.igEm)) || 0));
+      const aguardar = Math.max(0, Math.ceil((ultima + (120 + (Math.imul(ultima % 1e9, 2654435761) >>> 0) % 181) * 1000 - Date.now()) / 1000)); // segundos
+      return send({ hoje, limite: 20, aguardar, fila, conversas, enviados: DB.leads().filter((l) => /^ig_(?!fila|pulado)/.test(l.etapa)).length });
     }
     if (req.method === 'POST' && url.pathname.startsWith('/instagram/')) {
       const [, , id, acao] = url.pathname.split('/').map(decodeURIComponent);
@@ -117,7 +120,7 @@ export function iniciarServidor() {
           if ((nome === 'valor' || nome === 'fu1') && !link) { try { await enriquecer(l); } catch { /* sem fotos extras */ } link = await linkPrevia(l); }
           const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link, nome === 'dor' ? (url.searchParams.get('resp') ? 'resp' : url.searchParams.get('curta') ? 'curta' : '') : nome === 'objecao' ? url.searchParams.get('tipo') : v); // dor?resp=1: respondeu que não tem site · dor?curta=1: já nos apresentamos · objecao?tipo=pensar|instagram|caro|confianca|morna
           const fu = nome === 'fu1' ? 1 : nome === 'fu2' ? 2 : l.fu || 0;
-          DB.upsert({ ...l, linkPrevia: link, etapa: ['agrega', 'adiar', 'proposta'].includes(nome) ? l.etapa : 'ig_' + nome, ...(nome === 'confirma' ? { valorCombinado: v } : {}), canal: 'instagram', igEm: new Date().toISOString(), igInicio: l.igInicio || new Date().toISOString(), fu, ...(['agrega', 'adiar', 'proposta'].includes(nome) ? {} : { igFase: nome }) });
+          DB.upsert({ ...l, linkPrevia: link, etapa: ['agrega', 'adiar', 'proposta'].includes(nome) ? l.etapa : 'ig_' + nome, ...(nome === 'confirma' ? { valorCombinado: v, comPainel: F.temPainel(l) } : {}), ...(nome === 'preco' && !l.precoEm ? { precoEm: new Date().toISOString() } : {}), canal: 'instagram', igEm: new Date().toISOString(), igInicio: l.igInicio || new Date().toISOString(), fu, ...(['agrega', 'adiar', 'proposta'].includes(nome) ? {} : { igFase: nome }) });
           send({ ok: true, etapa: 'ig_' + nome, texto, link: link || '' });
         })().catch((e) => send({ ok: false, erro: e.message }, 500));
       }
@@ -248,12 +251,14 @@ export function iniciarServidor() {
       criarAcesso(l).then((r) => { DB.upsert({ id, etapa: 'convertido', linkOficial: r.site, efetivadoEm: new Date().toISOString() }); send({ ok: true, ...r }); }).catch((e) => send({ ok: false, erro: e.message }, 500));
       return;
     }
-    /* fechar: cliente aceitou → efetiva (site oficial + painel) e devolve a mensagem com login e Pix. ?valor=500|250|100|50 */
+    /* fechar: cliente aceitou → efetiva e devolve a mensagem com Pix (e login, se o painel entrou). ?valor=500|250|100|50
+       Painel: vale o que foi dito na confirmação; ?painel=1 para quem pagou os R$249 à parte */
     if (req.method === 'POST' && /^\/lead\/[^/]+\/fechar$/.test(url.pathname)) {
       const id = decodeURIComponent(url.pathname.split('/')[2]); const l = DB.lead(id);
       if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
       const valor = Number(url.searchParams.get('valor')) || null;
-      criarAcesso(l).then((r) => { DB.upsert({ id, etapa: 'convertido', linkOficial: r.site, efetivadoEm: new Date().toISOString(), valorFechado: valor }); send({ ok: true, site: r.site, senha: r.senha, semPainel: !!r.semPainel, texto: fechamento(l, r, valor).replace(/\*/g, '') }); }).catch((e) => send({ ok: false, erro: e.message }, 500));
+      const painel = url.searchParams.get('painel') === '1' || (l.comPainel ?? F.temPainel(l));
+      criarAcesso(l, painel).then((r) => { DB.upsert({ id, etapa: 'convertido', linkOficial: r.site, efetivadoEm: new Date().toISOString(), valorFechado: valor, comPainel: painel }); send({ ok: true, site: r.site, senha: r.senha, semPainel: !!r.semPainel, texto: fechamento(l, r, valor).replace(/\*/g, '') }); }).catch((e) => send({ ok: false, erro: e.message }, 500));
       return;
     }
     if (req.method === 'GET' && /^\/lead\/[^/]+\/acesso$/.test(url.pathname)) {

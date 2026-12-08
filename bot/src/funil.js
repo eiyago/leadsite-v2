@@ -77,7 +77,7 @@ const itens = (l) => ['Design exclusivo, com animações',
   l.fotos?.length && 'Galeria com fotos reais de vocês',
   l.avaliacoes?.length && 'Avaliações reais do Google',
   'Botão direto pro WhatsApp, localização' + (l.horarios?.length ? ' e horários' : ''),
-  'Painel do dono: você troca fotos, preços e horários e vê quantas pessoas visitaram e clicaram no WhatsApp'].filter(Boolean).map((x) => '– ' + x).join('\n');
+  !painelAparte(l) && 'Painel do dono: você troca fotos, preços e horários e vê quantas pessoas visitaram e clicaram no WhatsApp'].filter(Boolean).map((x) => '– ' + x).join('\n');
 const VALOR = ['O que achou?', 'Ficou com a cara de vocês?', 'O que você achou dele?'];
 export const valor = (l, k) => `Aqui está${k ? `: ${k}` : ' a prévia'}
 
@@ -114,7 +114,7 @@ const AGREGA = [
   () => 'O botão de WhatsApp fica em todo o site: o cliente chama com um toque.',
   () => 'E o site vem com um painel só seu, pra ver as visitas e mudar textos pelo celular.',
 ];
-export const agrega = (l) => pick(AGREGA)(l);
+export const agrega = (l) => pick(painelAparte(l) ? AGREGA.slice(0, 2) : AGREGA)(l);
 
 /* Instagram: logo depois da apresentação, já mandando a prévia (sem asterisco, o Direct não formata) */
 export const igPrevia = (l, k) => valor(l, k).replace(/\*/g, '');
@@ -130,6 +130,36 @@ export function igEtapa(nome, l, k, v) {
    Preço R$500 (site completo + painel do dono com números reais) · follow-up dia 2: R$250 · dia 4: pergunta sincera. */
 const CORTE_NOVOS = '2026-12-04T23:00:00Z';
 export const tabelaNova = (l) => { const ini = l.igInicio || l.abordadoEm; return !ini || ini >= CORTE_NOVOS; };
+/* PAINEL DO PROPRIETÁRIO (usuário, 07/12): custa R$249 à parte e sai por R$0 para quem fecha no mesmo dia em que ouve o preço.
+   Quem foi abordado antes de 08/12 já recebeu a promessa do painel incluso e continua com ele. */
+const CORTE_PAINEL = '2026-12-08T03:00:00Z';
+export const painelAparte = (l) => { const ini = l.igInicio || l.abordadoEm; return !ini || ini >= CORTE_PAINEL; };
+export const diaBR = (d) => new Date(new Date(d).getTime() - 3 * 36e5).toISOString().slice(0, 10);
+const ofertaHoje = (l) => !l.precoEm || diaBR(l.precoEm) === diaBR(Date.now()); // ainda não ouviu o preço, ou ouviu hoje
+/** o painel entra na venda fechada agora? */
+export const temPainel = (l) => !painelAparte(l) || (!!l.precoEm && ofertaHoje(l));
+const PAINEL_OFERTA = [
+  `Fechando hoje, o painel do proprietário, que custa R$ 249, sai por R$ 0. Com ele você:
+– vê quantas pessoas visitaram o site e quantas clicaram no WhatsApp
+– troca fotos, preços e horários pelo celular, na hora
+– não depende de ninguém pra atualizar o site`,
+  `E se fechar hoje, você leva o painel do proprietário de R$ 249 por R$ 0. Pelo celular, você:
+– acompanha as visitas e os cliques no WhatsApp
+– muda fotos, serviços, preços e horários quando quiser
+– atualiza o site sem precisar chamar ninguém`,
+];
+const PRECO_PAINEL = [
+  (l) => `O investimento no site é R$ 500, pagamento único, sem mensalidade. Você aprova a versão final antes de ir pro ar.
+
+${ofertaHoje(l) ? PAINEL_OFERTA[0] : 'O painel do proprietário é opcional: R$ 249, também uma vez só.'}
+
+Pix ou cartão, como você prefere?`,
+  (l) => `O site fica R$ 500, uma vez só, sem mensalidade. Se quiser mudar algo, ajustamos antes de colocar no ar.
+
+${ofertaHoje(l) ? PAINEL_OFERTA[1] : 'O painel do proprietário é opcional: R$ 249, também uma vez só.'}
+
+Prefere Pix ou cartão?`,
+];
 const PRECO_N = [
   () => `O investimento é R$ 500, pagamento único, sem mensalidade.
 
@@ -159,6 +189,10 @@ const ADIAR = [
   () => 'Tudo bem, respeito sua decisão. Posso falar com você de novo em uns dias ou prefere que eu pare por aqui?',
 ];
 export const adiar = (l) => pick(ADIAR)(l);
+const FU1_PAINEL = [
+  (l, k) => `Oi! Voltando no site ${da(l)} *${l.nome}*: consigo fazer por R$ 250 em vez de R$ 500, pagamento único e sem mensalidade. O painel do proprietário fica à parte, opcional, por R$ 249.${k ? `\n${k}` : ''}\n\nAssim fica melhor pra você?`,
+  (l, k) => `Oi, tudo bem? Pra facilitar, posso fazer o site ${da(l)} *${l.nome}* por R$ 250 no lugar dos R$ 500, uma vez só. Só o painel do proprietário é à parte (R$ 249, se quiser).${k ? `\n${k}` : ''}\n\nFaz sentido pra vocês?`,
+];
 const FU1_N = [
   (l, k) => `Oi! Voltando no site ${da(l)} *${l.nome}*: consigo fazer por R$ 250 em vez de R$ 500, pagamento único e sem mensalidade.${k ? `\n${k}` : ''}\n\nAssim fica melhor pra você?`,
   (l, k) => `Oi, tudo bem? Pra facilitar, posso fazer o site ${da(l)} *${l.nome}* por R$ 250 no lugar dos R$ 500. Mesmo site, uma vez só.${k ? `\n${k}` : ''}\n\nFaz sentido pra vocês?`,
@@ -184,7 +218,11 @@ const CONFIRMA = [
   (l, v) => `Ótimo! Só pra alinhar: site ${da(l)} *${l.nome}* com sua identidade, fotos, serviços e WhatsApp, por R$ ${v}, pagamento único. Posso colocar no ar?`,
   (l, v) => `Combinado! Recapitulando: site ${da(l)} *${l.nome}* com logo, fotos, serviços e contatos, R$ ${v} uma vez só, sem mensalidade. Tudo certo pra eu ativar?`,
 ];
-export const confirma = (l, v) => pick(CONFIRMA)(l, v);
+const CONFIRMA_PAINEL = [
+  (l, v) => `Ótimo! Só pra alinhar: site ${da(l)} *${l.nome}* com sua identidade, fotos, serviços e WhatsApp, por R$ ${v}, pagamento único, e o painel do proprietário por R$ 0. Posso colocar no ar?`,
+  (l, v) => `Combinado! Recapitulando: site ${da(l)} *${l.nome}* com logo, fotos, serviços e contatos, R$ ${v} uma vez só, mais o painel do proprietário de R$ 249 por R$ 0. Tudo certo pra eu ativar?`,
+];
+export const confirma = (l, v) => pick(painelAparte(l) && temPainel(l) ? CONFIRMA_PAINEL : CONFIRMA)(l, v);
 /* fechamento: cliente aceitou → site efetivado + login do painel + pagamento (Pix do .env; cartão = link sob pedido) */
 export function fechamento(l, a = {}, valor) {
   const pix = process.env.PIX_CHAVE ? `\n\nDepois de conferir e aprovar, o pagamento${valor ? ` de R$ ${valor}` : ''} é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nAntes de confirmar, confira se aparece esse nome no favorecido, e me avise quando enviar.\nSe preferir cartão, te mando um link de pagamento.` : '';
@@ -199,7 +237,7 @@ const PRECO = [
   (l) => `É R$ 250, sem mensalidade nenhuma. Ativo hoje e você paga depois de ver. Bora?`,
   (l) => `Sai por R$ 250, uma vez só. Você vê no ar primeiro e depois paga. Combinado?`,
 ];
-export const preco = (l) => pick(tabelaNova(l) ? PRECO_N : PRECO)(l);
+export const preco = (l) => pick(painelAparte(l) ? PRECO_PAINEL : tabelaNova(l) ? PRECO_N : PRECO)(l);
 
 export const objecao = (l, tipo) => pick(OBJECAO[tipo] || OBJECAO.pensar)(l);
 
@@ -218,7 +256,7 @@ const fase = (l) => String(l.igFase || l.etapa || '').replace(/^ig_/, '');
 export const fu1 = (l, k) => {
   if (l.igInicio && /^(oi|abertura|pitch|dor)$/.test(fase(l))) return pick(FU1_NAO_VIU)(l, k);
   if (l.igInicio && /^(valor|explica)$/.test(fase(l))) return pick(FU1_VIU)(l, k);
-  return pick(tabelaNova(l) ? FU1_N : FU1)(l, k);
+  return pick(painelAparte(l) ? FU1_PAINEL : tabelaNova(l) ? FU1_N : FU1)(l, k);
 };
 
 /* follow-up 2 — dia 2/3: último contato, promoção de pé, agradecimento */

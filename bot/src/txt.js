@@ -1,6 +1,6 @@
 /* ponte com o TXT: o cliente passou o número no Instagram → o conector do TXT lê "txt" no lead, chama no WhatsApp e devolve o resultado aqui */
 import { DB } from './db.js';
-import { tabelaNova, AUTO, OPTOUT } from './funil.js';
+import { tabelaNova, painelAparte, diaBR, AUTO, OPTOUT } from './funil.js';
 
 const FASES = ['inicio', 'previa', 'preco', 'condicao', 'fechar'];
 const FIM = { 'Venda concluída': 'venda', Perdido: 'perdido' };
@@ -19,7 +19,9 @@ export function prepararTxt(l, { wa, nome = '', onde = '', fase = 'inicio', valo
     if ((l.fu || 0) >= 2) throw new Error('já está negociando valor: combine o preço no Instagram e use fase=fechar com o valor');
     if (!tabelaNova(l) || l.fu) fase = 'condicao'; // já recebeu (ou é da tabela de) R$250: nunca volta para R$500
   }
-  return { wa: num, nome: String(nome).slice(0, 80), onde: 'Instagram: ' + (String(onde).slice(0, 150) || 'passou o número no direct'), fase, valor, estado: 'pendente', em: new Date().toISOString() };
+  /* o TXT lê isto para não cobrar (nem oferecer de novo) um painel já combinado aqui */
+  const painel = !painelAparte(l) ? ' [painel incluso]' : l.precoEm ? ` [painel R$ 0 em ${diaBR(l.precoEm)}]` : '';
+  return { wa: num, nome: String(nome).slice(0, 80), onde: 'Instagram' + painel + ': ' + (String(onde).slice(0, 150) || 'passou o número no direct'), fase, valor, estado: 'pendente', em: new Date().toISOString() };
 }
 
 /* o conector devolve: chamada {estado, msg} e depois a situação da conversa {status, value, replied, step, needsYou, error} */

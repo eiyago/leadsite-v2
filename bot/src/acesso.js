@@ -12,7 +12,8 @@ const env = () => Object.fromEntries(readFileSync(join(AQUI, '..', '.env'), 'utf
 
 /* senha inicial padrão de todos os sites: SENHA_PAINEL no .env (o repositório é público); o dono troca no próprio painel */
 
-export async function criarAcesso(l) {
+export async function criarAcesso(l, comPainel = true) {
+  if (!comPainel) { const site = await encurtar(linkLongo(l, { x: 1 })); return { nome: l.nome, site, senha: '', acesso: '', semPainel: true, mensagem: `Seu site está no ar ✅\n${site}` }; }
   const e = env();
   if (!e.SUPABASE_URL || !e.SUPABASE_KEY) throw new Error('Supabase não configurado no .env');
   const todos = existsSync(ARQ) ? JSON.parse(readFileSync(ARQ, 'utf8')) : {};
