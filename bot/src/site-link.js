@@ -3,13 +3,15 @@ import zlib from 'node:zlib';
 import { CFG } from './config.js';
 import { phoneInfo } from './places.js';
 
+const whatsBotao = () => CFG.whatsVendas || phoneInfo(CFG.meuWhats).wa;
+
 const b64u = (buf) => Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 export function siteData(l, extra = {}) {
   const d = { n: l.nome, c: l.categoria, ci: l.cidade, t: l.telefone, a: (l.endereco || '').replace(/, Brasil$|, \d{5}-\d{3}/g, ''), r: l.rating, u: l.reviews };
   if (/cid=/.test(l.maps || '')) d.m = l.maps;
   const s = CFG.empresa || CFG.meuNome; if (s) d.s = s;
-  const w = phoneInfo(CFG.meuWhats).wa; if (w) d.w = w;
+  const w = whatsBotao(); if (w) d.w = w;
   if (l.fotos?.length) d.ph = l.fotos;
   if (l.avaliacoes?.length) d.rv = l.avaliacoes;
   if (l.horarios?.length) d.h = l.horarios;
@@ -35,8 +37,10 @@ export async function encurtar(url) {
   return url;
 }
 
+/* link ainda não mostrado ao cliente é refeito quando o número do botão muda; o já enviado fica como está */
+const naoViu = (l) => /^ig_(fila|oi|abertura|pitch|dor)$/.test(l.etapa || '');
 export async function linkPrevia(l) {
-  if (l.linkPrevia) return l.linkPrevia;
-  l.linkPrevia = await encurtar(linkLongo(l));
+  if (l.linkPrevia && (l.linkW === whatsBotao() || !naoViu(l))) return l.linkPrevia;
+  l.linkPrevia = await encurtar(linkLongo(l)); l.linkW = whatsBotao();
   return l.linkPrevia;
 }

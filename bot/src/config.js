@@ -8,6 +8,7 @@ export const CFG = {
   placesKey: process.env.GOOGLE_PLACES_KEY || '',
   meuNome: process.env.MEU_NOME || '',
   empresa: process.env.EMPRESA || '',
+  whatsVendas: String(process.env.WHATS_VENDAS || '').replace(/\D/g, ''), // número dos botões de venda, como o wa.me abre (com 55). Vazio = MEU_WHATS
   meuWhats: String(process.env.MEU_WHATS || '').replace(/\D/g, ''),
   preco: num(process.env.PRECO, 250),
   precoPromo: num(process.env.PRECO_PROMO, 150),
