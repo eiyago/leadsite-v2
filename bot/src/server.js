@@ -82,7 +82,9 @@ export function iniciarServidor() {
       const dataBR = (iso) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: CFG.fuso });
       const handle = (l) => (String(l.site || '').match(/instagram\.com\/([^/?#]+)/i) || [])[1] || '';
       const hoje = DB.leads().filter((l) => (l.igInicio || (l.etapa === 'ig_enviado' && l.igEm)) && dataBR(l.igInicio || l.igEm) === t.data).length;
-      const fila = DB.leads().filter((l) => l.etapa === 'ig_fila').sort((a, b) => (b.temp === 'quente') - (a.temp === 'quente') || b.score - a.score)
+      /* quem mais respondeu até 08/12: Foz (9 de 31, contra 5 de 53 fora) e nota 4,5 ou mais; 30 a 600 avaliações = negócio de dono, não rede */
+      const chance = (l) => (/^Foz/.test(l.cidade) ? 2 : 0) + (l.rating >= 4.5 ? 1 : 0) + (l.reviews >= 30 && l.reviews <= 600 ? 1 : 0);
+      const fila = DB.leads().filter((l) => l.etapa === 'ig_fila').sort((a, b) => chance(b) - chance(a) || (b.temp === 'quente') - (a.temp === 'quente') || b.score - a.score)
         .slice(0, 30).map((l) => ({ falta: foraDoPadrao(l), id: l.id, nome: l.nome, categoria: l.categoria, cidade: l.cidade, temp: l.temp, rating: l.rating, reviews: l.reviews,
           insta: handle(l), ...(foraDoPadrao(l).length ? { oi: '', aviso: 'Colete o material e confira o site antes de chamar' } : { oi: F.igEtapa('abertura', l), story: F.insta(l, true), direct: F.insta(l, false) }) })); // sem site no padrão, a fila não entrega a mensagem
       /* conversas em andamento: o que está "devido" se o lead NÃO respondeu (se respondeu, quem decide a próxima etapa é a resposta) */
@@ -96,6 +98,7 @@ export function iniciarServidor() {
         else if (!oi1 && fu === 0 && !tabelaNova(l) && horas >= 48) devido = 'fu1'; // regra do usuário (29/11): no 1º dia o follow-up só quando ele mandar; sozinho só 2 dias depois
         else if (fu === 1 && (tabelaNova(l) ? dias >= 2 : horas >= 44)) devido = 'fu2'; // novos: dia 4 (2 dias depois do fu1), usuário 06/12
         else if (fu >= 2 && horas >= 96) devido = 'perdido';
+        if (!l.respondeu && devido !== 'avisar') devido = null; // usuário, 08/12: enquanto o cliente não responder, não vai segunda mensagem
         return { id: l.id, nome: l.nome, insta: handle(l), etapa: l.etapa, fu, desde: l.igEm, horas: Math.round(horas * 10) / 10, devido };
       });
       /* intervalo entre abordagens ativas (usuário, 07/12 à noite): 15 a 20 min, sorteado pelo horário da última mensagem. Resposta a cliente não espera */
