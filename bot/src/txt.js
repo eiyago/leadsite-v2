@@ -40,6 +40,7 @@ export function frioTxt(l, fase, texto, wa) {
 export function retornoTxt(l, r) {
   const t = { ...l.txt };
   if (['enviada', 'aguarda', 'falhou'].includes(r.estado)) { t.estado = r.estado === 'aguarda' ? 'pendente' : r.estado; t.msg = String(r.msg || '').slice(0, 200); if (r.estado === 'enviada') t.chamadoEm ||= new Date().toISOString(); }
+  if (r.estado === 'enviada' && t.fase === 'audio' && t.depois) Object.assign(t, { fase: 'mostrar', texto: t.depois, depois: '', estado: 'pendente', em: new Date().toISOString() }); // saiu o áudio: a prévia vai em seguida
   if (r.status) {
     Object.assign(t, { status: String(r.status), passo: String(r.step || ''), respondeu: !!r.replied, precisaDeVoce: !!r.needsYou });
     if (Array.isArray(r.talk)) t.conversa = r.talk.slice(-5).map((x) => String(x).slice(0, 320));

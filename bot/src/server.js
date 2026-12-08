@@ -217,8 +217,9 @@ export function iniciarServidor() {
               if (l.wppOk && l.etapa === 'fila') return send({ ok: false, erro: 'já está na fila do WhatsApp 01' }, 409);
               DB.upsert({ id, ...(d.nome ? { nome: String(d.nome) } : {}), wa, txt: frioTxt(l, 'frio', texto, wa), etapa: 'txt_frio', canal: 'whatsapp' });
             } else DB.upsert({ id, ...(d.nome ? { nome: String(d.nome) } : {}), wa, textoWpp: texto, wppOk: new Date().toISOString(), etapa: 'fila', canal: 'whatsapp' });
-          } else if (acao === 'audio' && l.txt?.frio) { if (!temAudio()) return send({ ok: false, erro: 'falta o arquivo de áudio' }, 409); DB.upsert({ id, txt: frioTxt(l, 'audio', '[áudio de apresentação]') }); }
-          else if (acao === 'audio') await mandarAudio(id); // respondeu "áudio"
+          } else if (acao === 'audio' && foraDoPadrao(l).length) return send({ ok: false, erro: 'o áudio diz que a prévia já está montada: termine o site antes, falta: ' + foraDoPadrao(l).join(', ') }, 409);
+          else if (acao === 'audio' && l.txt?.frio) { if (!temAudio()) return send({ ok: false, erro: 'falta o arquivo de áudio' }, 409); const t = frioTxt(l, 'audio', '[áudio de apresentação]'), link = l.linkPrevia || await linkPrevia(l); DB.upsert({ id, linkPrevia: link, txt: { ...t, depois: F.valor(l, link) } }); }
+          else if (acao === 'audio') await mandarAudio(id); // respondeu "áudio": vai o áudio e, em seguida, a prévia
           else if (acao === 'script') return send({ ok: true, apresenta: F.apresenta(l, temAudio() && (!l.txt || l.txt.frio)), problema: F.dor(l, 'resp') }); // só mostra os textos, não envia
           else if (acao === 'dizer' && l.txt?.frio) DB.upsert({ id, txt: frioTxt(l, 'dizer', texto) });
           else if (acao === 'dizer') { if (!texto) return send({ ok: false, erro: 'sem texto' }, 400); await dizer(id, texto); }

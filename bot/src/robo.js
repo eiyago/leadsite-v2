@@ -149,13 +149,16 @@ export async function dizer(id, texto) {
 }
 /* apresentação do script (08/12): o arquivo vem do usuário; sem arquivo, o áudio nem é oferecido */
 export const temAudio = () => fs.existsSync(CFG.audioApresentacao);
+/* a gravação diz que a prévia já está montada: quem chama confere o site antes, e o link sai em seguida */
 export async function mandarAudio(id) {
   const l = DB.lead(id);
   if (!temAudio()) throw new Error('falta o arquivo ' + CFG.audioApresentacao);
   if (!l?.jid || !l.respondeu) throw new Error('só para quem já respondeu no WhatsApp');
   if (l.soDono || l.humano || l.txt || ['optout', 'convertido'].includes(l.etapa)) throw new Error('essa conversa não é do robô');
+  if (!l.aguardaSite) throw new Error('a prévia já foi enviada para esse lead');
   if (!conectado() || !podeResponder(agoraBR())) throw new Error('WhatsApp desconectado ou fora do horário');
   await enviarAudio(l.jid, CFG.audioApresentacao); DB.log(id, 'eu', '[áudio de apresentação]'); log(`🎙️ ${l.nome}: áudio enviado`);
+  try { await previaWhatsapp(id); } catch (e) { throw new Error('o áudio saiu, mas a prévia não: mande com /previa-whatsapp (' + e.message + ')'); }
 }
 export async function previaWhatsapp(id) {
   const l = DB.lead(id);
