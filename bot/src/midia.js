@@ -121,7 +121,7 @@ export async function salvarMidia(id, k = {}) {
   const up = { id, sx, midiaEm: new Date().toISOString(), linkPrevia: null };
   if (fotos.length) up.fotos = fotos;
   if (k.avaliacoes?.length) up.avaliacoes = k.avaliacoes.slice(0, 6).map((v) => ({ a: String(v.a || 'Cliente').slice(0, 60), r: Number(v.r) || 5, t: String(v.t).length > 280 ? String(v.t).slice(0, 277).trim() + '…' : String(v.t) }));
-  if (k.horarios?.length) up.horarios = k.horarios;
+  if (k.horarios?.length) { up.horarios = k.horarios; up.horarioDaEmpresa = true; } // o do Google não passa por cima
   if (k.nome) up.nome = String(k.nome).slice(0, 60); // nome limpo (o do Google às vezes vem com palavras-chave)
   if (k.categoria) up.categoria = String(k.categoria).slice(0, 60); // categoria certa quando a do Google engana (ex.: loja cadastrada como estética)
   if (k.endereco) up.endereco = String(k.endereco).slice(0, 160); // endereço informado pela própria empresa quando o do Google está errado
