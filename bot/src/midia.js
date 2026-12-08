@@ -125,6 +125,7 @@ export async function salvarMidia(id, k = {}) {
   if (k.nome) up.nome = String(k.nome).slice(0, 60); // nome limpo (o do Google às vezes vem com palavras-chave)
   if (k.categoria) up.categoria = String(k.categoria).slice(0, 60); // categoria certa quando a do Google engana (ex.: loja cadastrada como estética)
   if (k.endereco) up.endereco = String(k.endereco).slice(0, 160); // endereço informado pela própria empresa quando o do Google está errado
+  if (k.telefone) up.telefone = String(k.telefone).slice(0, 30); // WhatsApp que a empresa divulga na bio, quando o do Google é fixo
   if (k.bio) up.resumo = String(k.bio).slice(0, 400);
   if (existsSync(pasta) && (logo || fotos.length)) agendarPublicacao();
   const antes = [...new Set([...(l.kitIds || []), idPrevia(l.nome, l.telefone)])]; // links já enviados usam o nome antigo
