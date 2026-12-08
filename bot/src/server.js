@@ -184,6 +184,8 @@ export function iniciarServidor() {
           const real = await enviar(jid, String(texto));
           DB.upsert({ id, jid: real, jids: [...new Set([...(l.jids || []), jid, real])], ...(wa ? { wa: num } : {}) }); // para reconhecer a resposta
           DB.log(id, 'eu', String(texto)); DB.upsert({ id, atendidoEm: new Date().toISOString() });
+          /* chamado no Instagram, sem resposta, e o usuário pediu para chamar no WhatsApp: conta no limite do dia e a resposta segue o mesmo caminho dos outros */
+          if (l.etapa === 'ig_abertura' && !l.respondeu) { const em = new Date().toISOString(); DB.upsert({ id, etapa: 'oi', canal: 'whatsapp', wppOk: em, abordadoEm: em }); DB.contarEnvio(agoraBR().data); }
           send({ ok: true });
         } catch (e) { send({ ok: false, erro: e.message }, 500); }
       });
