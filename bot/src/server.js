@@ -208,7 +208,8 @@ export function iniciarServidor() {
           const d = JSON.parse(body || '{}'), [, , cod, acao] = url.pathname.split('/'), id = decodeURIComponent(cod), l = DB.lead(id), texto = String(d.texto || '').trim();
           if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
           if (acao === 'whatsapp') {
-            if (l.soDono || l.abordadoEm || l.igInicio || l.txt || !/^(fila|ig_fila|ig_pulado)$/.test(l.etapa)) return send({ ok: false, erro: 'esse lead já foi chamado ou é só do usuário' }, 409);
+            const naEspera = Number(d.chip) === 2 && l.etapa === 'txt_frio' && l.txt?.fase === 'frio' && l.txt.estado === 'pendente'; // ainda não saiu: dá para trocar o texto
+            if (l.soDono || l.abordadoEm || l.igInicio || (!naEspera && (l.txt || !/^(fila|ig_fila|ig_pulado)$/.test(l.etapa)))) return send({ ok: false, erro: 'esse lead já foi chamado ou é só do usuário' }, 409);
             const wa = String(d.wa || (l.mobile && l.wa) || '').replace(/\D/g, ''); // d.wa = WhatsApp que a empresa divulga na bio
             if (!/^55\d{10,11}$/.test(wa)) return send({ ok: false, erro: 'sem WhatsApp' }, 409);
             if (texto.length < 60) return send({ ok: false, erro: 'escreva a primeira mensagem personalizada' }, 400);
