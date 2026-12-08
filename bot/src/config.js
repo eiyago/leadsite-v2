@@ -4,6 +4,7 @@ const num = (v, d) => (v === undefined || v === '' || isNaN(Number(v)) ? d : Num
 const list = (v) => String(v || '').split(',').map((s) => s.trim()).filter(Boolean);
 
 export const CFG = {
+  audioApresentacao: process.env.AUDIO_APRESENTACAO || 'midia/audios/apresentacao.ogg', // áudio de 1 min do usuário, a partir da pasta bot/
   anthropicKey: process.env.ANTHROPIC_API_KEY || '',
   placesKey: process.env.GOOGLE_PLACES_KEY || '',
   meuNome: process.env.MEU_NOME || '',

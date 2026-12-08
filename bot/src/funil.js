@@ -1,5 +1,5 @@
 /* Funil por etapas (roteiro de conversão do usuário, 07/12 à noite):
-   1 abertura com contexto + pergunta → 2 seguimento: por que o site importa + "posso te mostrar a prévia?" → 3 prévia + o que o site tem + portfólio → 4 preço e forma de pagamento → confirma → Pix
+   1 gancho → 1b apresentação (áudio ou mensagem?) → 2 o problema + "posso te mostrar a prévia?" → 3 prévia + o que o site tem + portfólio → 4 preço e forma de pagamento → confirma → Pix
    Follow-up 1 (2 dias): quem ainda não ouviu o preço recebe o lembrete sem desconto; quem já ouviu, R$250 · Follow-up 2: mais 2 dias, "quanto caberia no seu bolso?".
    Regras dos textos: uma pergunta por mensagem, sem escassez inventada, sem afirmar perda de cliente nem prometer resultado. */
 import { CFG } from './config.js';
@@ -41,30 +41,25 @@ const elogio = (l) => pick([
 const cidade = (l) => String(l.cidade || '').split(/,| - /)[0].trim();
 const busca = (l) => `pesquisa por ${cat(l)}${cidade(l) ? ` em ${cidade(l)}` : ''}`;
 const o = (l) => da(l).slice(1); // do → o, da → a
-/* a abertura é montada por partes sorteadas (usuário, 07/12: sempre variar as mensagens) */
-const AB_OI = [() => 'Oi!', () => 'Olá!', () => `${saud()}!`, () => 'Oi, tudo bem?', () => `${saud()}, tudo bem?`];
-const AB_QUEM = [
-  () => `Sou o ${nome1()}, da ${emp()}, e criamos sites profissionais.`,
-  () => `Aqui é o ${nome1()}, da ${emp()}. Fazemos sites profissionais.`,
-  () => `Somos da ${emp()}, especializados em sites profissionais.`,
-  () => `Meu nome é ${nome1()}, trabalho com criação de sites na ${emp()}.`,
+/* gancho (usuário, 08/12): curto, sem vender nada. "pode estar", nunca "está": não dá para afirmar que perderam clientes */
+const G_OI = [() => 'Oi, tudo bem? Pode falar?', () => `${saud()}, tudo bem? Pode falar um minutinho?`, () => 'Oi! Tudo bem? Dá pra falar rapidinho?', () => `${saud()}! Pode falar agora?`];
+const G_DETALHE = [
+  (l) => `Estou entrando em contato porque percebi um detalhe ${n(l)} *${l.nome}* que pode estar fazendo vocês perderem clientes.`,
+  (l) => `Percebi um detalhe ${n(l)} *${l.nome}* que pode estar tirando clientes de vocês e quis te avisar.`,
+  (l) => `Conheci ${o(l)} *${l.nome}* hoje e reparei num detalhe que pode estar custando clientes pra vocês.`,
 ];
-const AB_ACHEI = [(l) => `Encontrei ${o(l)} *${l.nome}* no Google`, (l) => `Conheci ${o(l)} *${l.nome}* no Google`, (l) => `Cheguei até ${o(l)} *${l.nome}* pelo Google`];
-const AB_NOTA = [
-  (l) => ` e vi a nota ${notaTxt(l)} com ${l.reviews} avaliações, uma reputação excelente!`,
-  (l) => `: nota ${notaTxt(l)} com ${l.reviews} avaliações, parabéns pelo trabalho!`,
-  (l) => ` e gostei de ver ${l.reviews} avaliações com nota ${notaTxt(l)}. Parabéns!`,
-];
-const AB_PERGUNTA = [
-  (l) => `Me diz uma coisa: quando alguém ${busca(l)} no Google, vocês aparecem com um site próprio?`,
-  (l) => `Uma dúvida: quem ${busca(l)} já encontra um site de vocês?`,
-  (l) => `Hoje, quando alguém ${busca(l)}, vocês têm um site próprio pra mostrar?`,
-  () => 'Queria te perguntar: vocês já têm um site próprio ou hoje é só o Instagram?',
-  () => 'Me conta: quem quer conhecer vocês melhor hoje encontra um site ou só o Instagram?',
-];
-export const abertura = (l) => `${pick(AB_OI)()} ${pick(AB_QUEM)()} ${pick(AB_ACHEI)(l)}${temElogio(l) ? pick(AB_NOTA)(l) : '.'}
+const n = (l) => 'n' + o(l); // no / na
+export const abertura = (l) => `${pick(G_OI)()}
 
-${pick(AB_PERGUNTA)(l)}`;
+${pick(G_DETALHE)(l)}`;
+/* respondeu o gancho: quem somos + como prefere ouvir. Áudio só é oferecido onde dá para enviar (audio = há arquivo e é WhatsApp) */
+const APRESENTA = [
+  () => `Desculpa, nem me apresentei: sou o ${CFG.meuNome || 'Yago'}, da ${emp()}, empresa especializada em sites profissionais.`,
+  () => `Nem me apresentei, desculpa! Sou o ${CFG.meuNome || 'Yago'}, da ${emp()}. Nosso trabalho é criar sites profissionais.`,
+];
+export const apresenta = (l, audio) => `${pick(APRESENTA)()}
+
+${audio ? 'Antes de explicar, você prefere que eu te mande um áudio rápido de 1 minuto ou uma mensagem?' : 'Posso te explicar o detalhe numa mensagem rápida por aqui?'}`;
 
 /* 2 — seguimento: respondeu que não tem site (resp) ou 24h sem resposta. Quem só recebeu "oi" ainda não sabe quem somos: recebe a abertura */
 const CORTE_ROTEIRO = '2026-12-07T23:00:00Z';
@@ -82,11 +77,20 @@ const POSSOS = [
   (l) => `Montamos uma prévia do site ${da(l)} *${l.nome}*, sem compromisso. Posso te enviar?`,
 ];
 const POSSO = (l) => pick(POSSOS)(l);
-export const dor = (l, modo) => (modo === 'resp' ? `Pois é, e esse é o ponto: ${pick(PORQUE)}
+/* só diz que a prévia está pronta quando ela existe; senão, oferece montar (usuário, 08/12: site só de quem responde) */
+const prontaPrevia = (l) => !!(l.linkPrevia && l.fotos?.length && l.sx?.sv?.length);
+const OFERECE = [(l) => `Posso montar uma prévia do site ${da(l)} *${l.nome}* pra você ver, sem compromisso?`, (l) => `Quer que eu monte uma prévia do site ${da(l)} *${l.nome}*? Você vê antes de decidir qualquer coisa.`];
+const PROBLEMA = [
+  (l) => `O detalhe é este: não encontrei um site de vocês. Quem ${busca(l)} no Google pode acabar escolhendo um concorrente que tem, sem vocês nem ficarem sabendo.`,
+  (l) => `O detalhe é que vocês ainda não têm site. Quando alguém ${busca(l)} no Google, quem mostra fotos, serviços e avaliações num lugar só sai na frente.`,
+];
+export const dor = (l, modo) => (modo === 'resp' ? `${temElogio(l) ? `Encontrei ${o(l)} *${l.nome}* no Google: nota ${notaTxt(l)} com ${l.reviews} avaliações, uma reputação excelente.
 
-${POSSO(l)}` : modo === 'curta' || jaApresentou(l) ? `${saud()}! ${pick(GANCHO)}: ${pick(PORQUE)}
+` : ''}${pick(PROBLEMA)(l)}
 
-${POSSO(l)}` : abertura(l));
+${prontaPrevia(l) ? POSSO(l) : pick(OFERECE)(l)}` : modo === 'curta' || jaApresentou(l) ? `${saud()}! ${pick(GANCHO)}: ${pick(PORQUE)}
+
+${prontaPrevia(l) ? POSSO(l) : pick(OFERECE)(l)}` : abertura(l));
 export const pitch = (l) => dor(l);
 
 /* 3 — prévia + o que o site tem (só o que existe de verdade) + portfólio. O preço vem depois que ele reage */
@@ -140,7 +144,7 @@ export const igPrevia = (l, k) => valor(l, k).replace(/\*/g, '');
 
 /* Instagram por etapas, igual ao WhatsApp (uma etapa por vez, esperando a resposta). O Direct não formata *negrito*. */
 export function igEtapa(nome, l, k, v) {
-  const f = { oi, abertura, dor: (x) => dor(x, v), explica, ultima, adiar, proposta: (x) => proposta(x, v), confirma: (x) => confirma(x, v), pitch, agrega, valor: (x) => valor(x, k), preco, objecao: (x) => objecao(x, v), fu1: (x) => fu1(x, k), fu2 }[nome];
+  const f = { oi, abertura, apresenta: (x) => apresenta(x, false), dor: (x) => dor(x, v), explica, ultima, adiar, proposta: (x) => proposta(x, v), confirma: (x) => confirma(x, v), pitch, agrega, valor: (x) => valor(x, k), preco, objecao: (x) => objecao(x, v), fu1: (x) => fu1(x, k), fu2 }[nome];
   return f ? f(l).replace(/\*/g, '') : '';
 }
 

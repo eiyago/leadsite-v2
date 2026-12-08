@@ -11,7 +11,7 @@ import { salvarMidia } from './midia.js';
 import { criarAcesso, acessoDe } from './acesso.js';
 import { tabelaNova, fechamento } from './funil.js';
 import { prepararTxt, frioTxt, lerDirect, retornoTxt, aprendizado } from './txt.js';
-import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil, dizer, previaWhatsapp } from './robo.js';
+import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil, dizer, previaWhatsapp, mandarAudio, temAudio } from './robo.js';
 /* padrão de personalização (07/12): nenhuma conversa começa e nenhuma prévia sai sem logo, fotos, avaliações e serviços reais da empresa */
 const foraDoPadrao = (l) => [!l.sx?.lg && 'logo', (l.fotos?.length || 0) < 4 && 'fotos (4+)', !l.avaliacoes?.length && 'avaliações escritas', !l.sx?.sv?.length && 'serviços',
   /* personalização no nível da Geraal (usuário, 07/12) */
@@ -88,10 +88,10 @@ export function iniciarServidor() {
         .slice(0, 30).map((l) => ({ falta: foraDoPadrao(l), id: l.id, nome: l.nome, categoria: l.categoria, cidade: l.cidade, temp: l.temp, rating: l.rating, reviews: l.reviews,
           insta: handle(l), ...(foraDoPadrao(l).length ? { oi: '', aviso: 'Colete o material e confira o site antes de chamar' } : { oi: F.igEtapa('abertura', l), story: F.insta(l, true), direct: F.insta(l, false) }) })); // sem site no padrão, a fila não entrega a mensagem
       /* conversas em andamento: o que está "devido" se o lead NÃO respondeu (se respondeu, quem decide a próxima etapa é a resposta) */
-      const conversas = DB.leads().filter((l) => /^ig_(oi|abertura|pitch|dor|valor|explica|preco|objecao|fu1|fu2|ultima|confirma)$/.test(l.etapa)).map((l) => {
+      const conversas = DB.leads().filter((l) => /^ig_(oi|abertura|apresenta|pitch|dor|valor|explica|preco|objecao|fu1|fu2|ultima|confirma)$/.test(l.etapa)).map((l) => {
         const horas = (Date.now() - new Date(l.igEm)) / 36e5; const fu = l.fu || 0;
         let devido = null; if (l.soDono) return { id: l.id, nome: l.nome, insta: handle(l), etapa: l.etapa, fu, desde: l.igEm, devido, aviso: 'o usuário responde' };
-        const dias = (Date.parse(t.data) - Date.parse(dataBR(l.igEm))) / 864e5, oi1 = /^ig_(oi|abertura)$/.test(l.etapa); // tabela (usuário, 07/12): 2 dias de silêncio → fu1, mais 2 → fu2
+        const dias = (Date.parse(t.data) - Date.parse(dataBR(l.igEm))) / 864e5, oi1 = /^ig_(oi|abertura|apresenta)$/.test(l.etapa); // tabela (usuário, 07/12): 2 dias de silêncio → fu1, mais 2 → fu2
         if (l.etapa === 'ig_confirma') devido = dias >= 1 ? 'avisar' : null; // aceitou e sumiu: avisa o Yago, sem desconto
         else if (oi1 && horas >= 24) devido = tabelaNova(l) ? 'dor' : 'pitch';
         else if (!oi1 && fu === 0 && tabelaNova(l) && dias >= 2) devido = 'fu1'; // R$250
@@ -113,12 +113,12 @@ export function iniciarServidor() {
          ?so=1 só registra a etapa, sem gerar texto */
       if (acao === 'etapa') {
         const nome = url.pathname.split('/')[4];
-        if (!['oi', 'abertura', 'dor', 'explica', 'ultima', 'adiar', 'proposta', 'confirma', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
+        if (!['oi', 'abertura', 'apresenta', 'dor', 'explica', 'ultima', 'adiar', 'proposta', 'confirma', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
         const l = DB.lead(id), v = Number(url.searchParams.get('valor')) || 0;
         if (['proposta', 'confirma'].includes(nome) && !(v >= 50 && v <= 500)) return send({ ok: false, erro: 'informe ?valor= entre 50 e 500' }, 400);
         return (async () => {
           /* padrão da Nexo (06/12): prévia só sai com material real da empresa (logo, fotos, avaliações, serviços) */
-          if (['pitch', 'dor', 'valor', 'agrega', 'fu1', 'fu2'].includes(nome) && foraDoPadrao(l).length && !url.searchParams.get('forcar') && !url.searchParams.get('so')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') + '. Colete e envie em POST /lead/' + id + '/midia (se a empresa não tiver mesmo, use ?forcar=1)' }, 409);
+          if (['pitch', 'dor', 'valor', 'agrega', 'fu1', 'fu2'].includes(nome) && !(nome === 'dor' && url.searchParams.get('resp')) && foraDoPadrao(l).length && !url.searchParams.get('forcar') && !url.searchParams.get('so')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') + '. Colete e envie em POST /lead/' + id + '/midia (se a empresa não tiver mesmo, use ?forcar=1)' }, 409);
           let link = l.linkPrevia;
           if (nome === 'valor' || nome === 'fu1') { if (!link) { try { await enriquecer(l); } catch { /* sem fotos extras */ } } link = await linkPrevia(l); }
           const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link, nome === 'dor' ? (url.searchParams.get('resp') ? 'resp' : url.searchParams.get('curta') ? 'curta' : '') : nome === 'objecao' ? url.searchParams.get('tipo') : v); // dor?resp=1: respondeu que não tem site · dor?curta=1: já nos apresentamos · objecao?tipo=pensar|instagram|caro|confianca|morna
@@ -201,7 +201,7 @@ export function iniciarServidor() {
         esperandoSite: C.filter((l) => l.txt.respondeu && l.txt.fase !== 'mostrar' && !l.txt.fim && l.etapa !== 'optout').map(v2), falhou: C.filter((l) => l.txt.estado === 'falhou').map(v2) };
       return send({ chip02, ligado: conectado() && !DB.meta.pausado, hoje: DB.enviadosHoje(agoraBR().data), cota: cotaHoje(), naFila: W.filter((l) => l.etapa === 'fila').map((l) => l.nome), esperandoSite: DB.leads().filter((l) => l.aguardaSite && !l.humano).map(v), soAutomatica: W.filter((l) => l.autoResposta && !l.respondeu).map(v) });
     }
-    if (req.method === 'POST' && /^\/lead\/[^/]+\/(whatsapp|dizer|previa-whatsapp)$/.test(url.pathname)) {
+    if (req.method === 'POST' && /^\/lead\/[^/]+\/(whatsapp|dizer|previa-whatsapp|audio|script)$/.test(url.pathname)) {
       let body = ''; req.on('data', (c) => { body += c; if (body.length > 2e4) req.destroy(); });
       req.on('end', async () => {
         try {
@@ -216,7 +216,9 @@ export function iniciarServidor() {
               if (l.wppOk && l.etapa === 'fila') return send({ ok: false, erro: 'já está na fila do WhatsApp 01' }, 409);
               DB.upsert({ id, ...(d.nome ? { nome: String(d.nome) } : {}), wa, txt: frioTxt(l, 'frio', texto, wa), etapa: 'txt_frio', canal: 'whatsapp' });
             } else DB.upsert({ id, ...(d.nome ? { nome: String(d.nome) } : {}), wa, textoWpp: texto, wppOk: new Date().toISOString(), etapa: 'fila', canal: 'whatsapp' });
-          } else if (acao === 'dizer' && l.txt?.frio) DB.upsert({ id, txt: frioTxt(l, 'dizer', texto) });
+          } else if (acao === 'audio') await mandarAudio(id); // respondeu "áudio"
+          else if (acao === 'script') return send({ ok: true, apresenta: F.apresenta(l, temAudio() && !l.txt), problema: F.dor(l, 'resp') }); // só mostra os textos, não envia
+          else if (acao === 'dizer' && l.txt?.frio) DB.upsert({ id, txt: frioTxt(l, 'dizer', texto) });
           else if (acao === 'dizer') { if (!texto) return send({ ok: false, erro: 'sem texto' }, 400); await dizer(id, texto); }
           else { if (foraDoPadrao(l).length) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') }, 409);
             if (l.txt?.frio) { const link = l.linkPrevia || await linkPrevia(l); if (!texto.includes(link)) return send({ ok: false, erro: 'o texto precisa levar o link da prévia: ' + link }, 400); DB.upsert({ id, linkPrevia: link, txt: frioTxt(l, 'mostrar', texto) }); }

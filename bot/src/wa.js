@@ -73,7 +73,7 @@ export async function iniciar() {
         setTimeout(iniciar, 3000);
         return;
       }
-      console.log('🔄 Reconectando…'); setTimeout(iniciar, 5000);
+      console.log('🔄 Reconectando…', code, lastDisconnect?.error?.message || ''); setTimeout(iniciar, code === 405 ? 30000 : 5000);
     }
   });
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
@@ -106,6 +106,19 @@ export async function jidDoNumero(wa) {
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* envia como uma pessoa: "digitando…" proporcional ao tamanho do texto */
+/* áudio gravado pelo usuário. .ogg/.opus chega como mensagem de voz; outros formatos, como arquivo de áudio */
+export async function enviarAudio(jid, arquivo) {
+  if (!pronto) throw new Error('WhatsApp desconectado');
+  const voz = /\.(ogg|opus)$/i.test(arquivo), audio = fs.readFileSync(arquivo);
+  await sock.sendPresenceUpdate('recording', jid);
+  await espera(6000 + Math.random() * 6000);
+  await sock.sendPresenceUpdate('paused', jid);
+  enviandoPara.add(jid);
+  try {
+    const r = await sock.sendMessage(jid, { audio, ptt: voz, mimetype: voz ? 'audio/ogg; codecs=opus' : /\.mp3$/i.test(arquivo) ? 'audio/mpeg' : 'audio/mp4' });
+    if (r?.key?.id) { enviadasPeloRobo.add(r.key.id); guardar(r.key.id, r.message); }
+  } finally { setTimeout(() => enviandoPara.delete(jid), 6000); }
+}
 export async function enviar(jid, texto) {
   if (!pronto) throw new Error('WhatsApp desconectado');
   try { await sock.presenceSubscribe(jid); } catch { /* ok */ }

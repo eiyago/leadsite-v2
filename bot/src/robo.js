@@ -5,7 +5,8 @@ import { buscar, enriquecer, buscarNegocio, telefoneInfo, pontuar } from './plac
 import { linkPrevia } from './site-link.js';
 import { modoSemIA } from './ai.js';
 import * as F from './funil.js';
-import { conectado, enviar, jidDoNumero, onMensagem, onMinhaMensagem } from './wa.js';
+import fs from 'node:fs';
+import { conectado, enviar, enviarAudio, jidDoNumero, onMensagem, onMinhaMensagem } from './wa.js';
 
 const DIA = 864e5;
 const dias = (iso) => (iso ? (Date.now() - new Date(iso)) / DIA : 0);
@@ -145,6 +146,16 @@ export async function dizer(id, texto) {
   if (l.soDono || l.humano || l.txt || ['optout', 'convertido'].includes(l.etapa)) throw new Error('essa conversa não é do robô');
   if (!conectado() || !podeResponder(agoraBR())) throw new Error('WhatsApp desconectado ou fora do horário');
   await enviar(l.jid, texto); DB.log(id, 'eu', texto); log(`💬 ${l.nome}: resposta enviada`);
+}
+/* apresentação do script (08/12): o arquivo vem do usuário; sem arquivo, o áudio nem é oferecido */
+export const temAudio = () => fs.existsSync(CFG.audioApresentacao);
+export async function mandarAudio(id) {
+  const l = DB.lead(id);
+  if (!temAudio()) throw new Error('falta o arquivo ' + CFG.audioApresentacao);
+  if (!l?.jid || !l.respondeu) throw new Error('só para quem já respondeu no WhatsApp');
+  if (l.soDono || l.humano || l.txt || ['optout', 'convertido'].includes(l.etapa)) throw new Error('essa conversa não é do robô');
+  if (!conectado() || !podeResponder(agoraBR())) throw new Error('WhatsApp desconectado ou fora do horário');
+  await enviarAudio(l.jid, CFG.audioApresentacao); DB.log(id, 'eu', '[áudio de apresentação]'); log(`🎙️ ${l.nome}: áudio enviado`);
 }
 export async function previaWhatsapp(id) {
   const l = DB.lead(id);
