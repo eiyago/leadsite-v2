@@ -113,61 +113,18 @@ export async function trocarCidade(forcada) {
   return escolha;
 }
 
-async function proximoNovo() {
-  // variedade de nichos: mantém pelo menos 4 categorias diferentes na fila
-  let fila = DB.leads().filter((l) => l.etapa === 'fila');
-  const cats = () => new Set(fila.map((l) => l.categoria)).size;
-  let tentativas = 0;
-  while (fila.length < 5 || cats() < 4) {
-    // fila vazia: passa por todos os nichos de uma vez para saber se a cidade esgotou
-    if (tentativas >= (fila.length ? 4 : CFG.categorias.length + 1)) break;
-    tentativas++;
-    try { await minerar(); } catch (e) { log('[mineração] erro:', e.message); break; }
-    fila = DB.leads().filter((l) => l.etapa === 'fila');
-    if (!fila.length && (DB.meta.rodadasSecas || 0) >= CFG.categorias.length) {
-      if (!(await trocarCidade())) break;
-      tentativas = 0;
-    }
-  }
-  // escolhe o nicho menos abordado nas últimas 24h; dentro dele, o lead mais quente
-  const recentes = DB.leads().filter((l) => l.abordadoEm && dias(l.abordadoEm) < 1);
-  const usos = (c) => recentes.filter((l) => l.categoria === c).length;
-  const q = (l) => (l.temp === 'quente' ? 1 : 0); // quente primeiro, morno depois
-  return fila.filter((l) => l.canal !== 'instagram').sort((a, b) => (b.manual ? 1 : 0) - (a.manual ? 1 : 0) || q(b) - q(a) || usos(a.categoria) - usos(b.categoria) || b.score - a.score || b.reviews - a.reviews)[0];
-}
-
-/* follow-ups do funil: só para quem ficou sem responder a MINHA última mensagem
-   FU1 (tabela do lead): 2 dias depois (no 1º dia só quando o usuário mandar)
-   FU2 (último contato): 2 a 3 dias depois do FU1 · sem resposta 4 dias depois → perdido */
-const ultimaReal = (l) => [...(l.conversa || [])].reverse().find((m) => m.papel !== 'auto');
-function proximoFollowup() {
-  const t = agoraBR();
-  for (const l of DB.leads()) {
-    if (l.humano || !['pitch', 'valor', 'preco', 'abordado', 'followup1', 'followup2', 'followup3'].includes(l.etapa)) continue;
-    const u = ultimaReal(l); if (!u || u.papel !== 'eu') continue;
-    const horas = (Date.now() - new Date(u.em)) / 36e5;
-    const mesmoDia = new Date(u.em).toLocaleDateString('sv-SE', { timeZone: CFG.fuso }) === t.data;
-    const fu = l.fu || 0;
-    if (fu === 0 && horas >= 48) return { l, n: 1 }; // regra do usuário (29/11): follow-up automático só 2 dias depois; no 1º dia, só quando ele mandar
-    if (fu === 1 && horas >= 48) return { l, n: 2 };
-    if (fu >= 2 && horas >= 96) DB.upsert({ id: l.id, etapa: 'perdido' });
-  }
-  return null;
-}
-
-/* depois do "oi": espera a resposta (aí a apresentação sai em 1–2 min). Sem resposta em ~24h, manda a apresentação uma vez como retomada */
-function pitchPendente() {
-  return DB.leads().find((l) => l.etapa === 'oi' && !l.humano && Date.now() >= (l.pitchApos || 0));
+function proximoNovo() {
+  return DB.leads().filter((l) => l.etapa === 'fila' && (l.wppOk || l.manual) && !l.soDono && !l.abordadoEm)
+    .sort((a, b) => (b.manual ? 1 : 0) - (a.manual ? 1 : 0) || String(a.wppOk).localeCompare(String(b.wppOk)))[0];
 }
 
 /* ---------- ações ---------- */
 async function abordar(l) {
   const jid = await jidDoNumero(l.wa);
   if (!jid) { DB.upsert({ id: l.id, ...(temInsta(l) ? { etapa: 'ig_fila', canal: 'instagram' } : { etapa: 'sem_whatsapp' }) }); log(`   ${l.nome}: sem WhatsApp, pulando`); return false; }
-  try { await enriquecer(l); } catch (e) { log('   (sem fotos extras)', e.message); }
-  const msg = F.oi(l);
+  const msg = l.textoWpp || F.abertura(l); // o site só é montado quando a pessoa responde
   const jidReal = await enviar(jid, msg);
-  DB.upsert({ ...l, jid: jidReal, jids: [...new Set([jid, jidReal])], canal: 'whatsapp', etapa: 'oi', fu: 0, abordadoEm: new Date().toISOString(), pitchApos: Date.now() + (24 + Math.random() * 2) * 36e5 });
+  DB.upsert({ ...l, jid: jidReal, jids: [...new Set([jid, jidReal])], canal: 'whatsapp', etapa: 'oi', fu: 0, abordadoEm: new Date().toISOString() });
   DB.log(l.id, 'eu', msg);
   log(`👋 Oi enviado: ${l.nome} (${l.temp}, ${l.categoria})`);
   return true;
@@ -181,7 +138,20 @@ async function etapa(id, nova, texto) {
   DB.log(id, 'eu', texto);
   log(`➡️  ${l.nome}: etapa ${nova}`);
 }
-async function mandarPitch(id) { await etapa(id, 'pitch', F.pitch(DB.lead(id))); }
+/* resposta escrita na rodada, só para quem já respondeu */
+export async function dizer(id, texto) {
+  const l = DB.lead(id);
+  if (!l?.jid || !l.respondeu) throw new Error('só para quem já respondeu no WhatsApp');
+  if (l.soDono || l.humano || l.txt || ['optout', 'convertido'].includes(l.etapa)) throw new Error('essa conversa não é do robô');
+  if (!conectado() || !podeResponder(agoraBR())) throw new Error('WhatsApp desconectado ou fora do horário');
+  await enviar(l.jid, texto); DB.log(id, 'eu', texto); log(`💬 ${l.nome}: resposta enviada`);
+}
+export async function previaWhatsapp(id) {
+  const l = DB.lead(id);
+  if (!l?.aguardaSite || l.soDono || l.humano || l.txt) throw new Error('esse lead não está esperando a prévia');
+  if (!conectado() || !podeResponder(agoraBR())) throw new Error('WhatsApp desconectado ou fora do horário');
+  await mandarValor(id); DB.upsert({ id, aguardaSite: false });
+}
 async function mandarValor(id) {
   const l = DB.lead(id);
   try { await enriquecer(l); } catch { /* segue sem fotos extras */ }
@@ -194,19 +164,6 @@ async function passarParaDono(id, resumo) {
   DB.upsert({ id, etapa: 'negociando', passadoEm: new Date().toISOString(), resumo });
   log(`💰 ${l.nome} → com você`);
   await avisar(`🔥 *${l.nome}* (${l.categoria})\n${resumo}${l.linkPrevia ? `\n\nPrévia: ${l.linkPrevia}` : ''}\nConversa: ${linkChat(l)}\n\nO robô parou com esse lead. Agora é com você: efetive o site no app e mande o Pix.`);
-}
-
-async function fazerFollowup({ l: lead, n }) {
-  let l = lead;
-  if (n === 1 && !l.linkPrevia) {
-    try { await enriquecer(l); } catch { /* segue */ }
-    DB.upsert({ ...l, linkPrevia: await linkPrevia(l) }); l = DB.lead(l.id);
-  }
-  const msg = n === 1 ? F.fu1(l, l.linkPrevia) : F.fu2(l);
-  await enviar(l.jid, msg);
-  DB.upsert({ id: l.id, fu: n, fuEm: new Date().toISOString() });
-  DB.log(l.id, 'eu', msg);
-  log(`🔁 Follow-up ${n}: ${l.nome}`);
 }
 
 /* ---------- conversa ---------- */
@@ -238,19 +195,9 @@ async function processarResposta(id) {
     if (r.tipo === 'fechar') await fechado();
     return passarParaDono(id, `Respondeu: "${curto}"`);
   }
-  // desde 28/11: a prévia vai junto da apresentação (2ª mensagem) — quem responde o "oi" já vê o site pronto
-  // ritmo (usuário, 28/11): msg 1 aponta o erro → 2–4 min → msg 2 resolve + quebra objeção + prévia + CTA → 30–50 min sem resposta → msg 3 agrega valor
   if (l.etapa === 'oi') {
-    await mandarPitch(id);
-    await new Promise((ok) => setTimeout(ok, 120e3 + Math.random() * 120e3));
-    const antes = (DB.lead(id).conversa || []).length;
-    await mandarValor(id);
-    setTimeout(async () => {
-      const x = DB.lead(id); if (!x || x.humano || x.etapa !== 'valor' || !podeResponder(agoraBR())) return;
-      const conv = x.conversa || []; if (conv.slice(antes).some((m) => m.papel === 'cliente')) return; // já respondeu: a conversa segue pela resposta
-      const m = F.agrega(x); try { await enviar(x.jid, m); DB.log(id, 'eu', m); log(`💡 ${x.nome}: mensagem de valor enviada`); } catch (e) { log('[agrega] ' + e.message); }
-    }, 30 * 60e3 + Math.random() * 20 * 60e3);
-    return;
+    DB.upsert({ id, aguardaSite: true });
+    return avisar(`💬 *${l.nome}* respondeu no WhatsApp: "${curto}"\nVou montar o site e mandar a prévia. Conversa: ${linkChat(l)}`);
   }
   if (l.etapa === 'pitch') {
     await mandarValor(id);
@@ -281,30 +228,6 @@ function respostaAutomatica(l, texto) {
   return repetida || F.AUTO.test(texto) || (segundos < 20 && texto.length > 60);
 }
 
-/* caiu no menu/robô da empresa: uma linha humana pedindo para chegar no dono (uma vez só) */
-const ENCAMINHAR = [
-  (l) => `Oi! Pode encaminhar pro(a) responsável, por favor? É sobre o site da *${l.nome}* que já deixei pronto 🙂`,
-  (l) => `Obrigado! Consegue passar essa mensagem pro dono(a)? Deixei o site da *${l.nome}* prontinho pra ele(a) ver.`,
-  (l) => `Oi! Quem cuida da divulgação aí? Fiz o site da *${l.nome}* e queria mostrar pro(a) responsável 🙂`,
-];
-function pedirEncaminhar(id) {
-  DB.upsert({ id, pediuEncaminhar: true });
-  setTimeout(async () => {
-    const l = DB.lead(id);
-    if (!l || l.respondeu || l.humano || ['optout', 'negociando'].includes(l.etapa)) return;
-    const t = agoraBR();
-    if (!dentroDaJanela(t) || !conectado()) return;
-    if (DB.enviadosHoje(t.data) >= cotaHoje()) { DB.upsert({ id, pediuEncaminhar: false }); return; } // cota cheia: tenta outro dia
-    try {
-      const msg = ENCAMINHAR[Math.floor(Math.random() * ENCAMINHAR.length)](l);
-      await enviar(l.jid, msg);
-      DB.contarEnvio(t.data);
-      DB.log(id, 'eu', msg);
-      log(`📨 Pedi para encaminhar ao responsável: ${l.nome}`); segurarRitmo();
-    } catch (e) { log('[encaminhar] erro:', e.message); }
-  }, (100 + Math.random() * 140) * 1000);
-}
-
 async function aoReceber({ jid, alt, texto }) {
   const dig = (j) => String(j || '').split('@')[0].split(':')[0];
   // comandos seus, do seu WhatsApp pessoal
@@ -317,10 +240,8 @@ async function aoReceber({ jid, alt, texto }) {
   // resposta automática do WhatsApp Business (saudação/ausência): registra, mas não conta como interesse
   if (!l.respondeu && respostaAutomatica(l, texto)) {
     DB.log(l.id, 'auto', texto);
-    if (!l.autoResposta) log(`🤖 ${l.nome}: resposta automática do WhatsApp Business — pedindo para encaminhar ao responsável`);
+    if (!l.autoResposta) log(`🤖 ${l.nome}: resposta automática do WhatsApp Business`);
     DB.upsert({ id: l.id, autoResposta: texto.slice(0, 300) });
-    if (l.etapa === 'oi') { DB.upsert({ id: l.id, pitchApos: Date.now() + (60 + Math.random() * 90) * 1000 }); return; }
-    if (!l.pediuEncaminhar) pedirEncaminhar(l.id);
     return;
   }
   if (l.txt && l.txt.estado !== 'falhou') { DB.log(l.id, 'cliente', texto); return; } // quem responde é o TXT
@@ -423,7 +344,7 @@ export async function abordarAgora() {
   ocupado = true;
   try {
     for (let i = 0; i < 4; i++) {
-      const l = await proximoNovo(); if (!l) break;
+      const l = proximoNovo(); if (!l) break;
       if (await abordar(l)) {
         DB.contarEnvio(t.data);
         DB.setMeta('proximoEnvio', Date.now() + proximoIntervalo(t));
@@ -458,10 +379,10 @@ async function tick() {
     log('▶️  Pausa programada terminou: retomando com aquecimento do chip');
     if (conectado()) avisar(`▶️ Voltei! Retomando com ritmo leve (1 a cada ~${Math.round(60 / CFG.maxPorHora)}–${Math.round(60 / CFG.minPorHora)} min, cota ${cotaHoje()} hoje) para reaquecer o chip.`);
   }
-  // WhatsApp parado: leads da fila do WhatsApp que têm Instagram passam a ser do Instagram (nunca os dois)
-  if (DB.meta.pausado || !conectado()) {
+  // quem tem Instagram e não foi escolhido para o WhatsApp vai para o Instagram (nunca os dois)
+  {
     const ig = DB.leads().filter((l) => l.etapa === 'ig_fila').length;
-    DB.leads().filter((l) => l.etapa === 'fila' && !l.manual && temInsta(l)).sort((a, b) => b.score - a.score).slice(0, Math.max(0, 15 - ig))
+    DB.leads().filter((l) => l.etapa === 'fila' && !l.manual && !l.wppOk && temInsta(l)).sort((a, b) => b.score - a.score).slice(0, Math.max(0, 30 - ig))
       .forEach((l) => DB.upsert({ id: l.id, etapa: 'ig_fila', canal: 'instagram' }));
   }
   // fila do Instagram baixa: minera mais (funciona mesmo com o WhatsApp pausado ou desconectado)
@@ -477,16 +398,10 @@ async function tick() {
     // respostas que ficaram para a manhã
     if (podeResponder(t)) for (const l of DB.leads().filter((x) => x.pendente)) await processarResposta(l.id);
     if (!dentroDaJanela(t)) return;
-    const pp = pitchPendente();
-    if (pp) { await mandarPitch(pp.id); return; }
     if (Date.now() < (DB.meta.proximoEnvio || 0)) return;
     if (DB.enviadosHoje(t.data) >= cotaHoje()) return;
-    const fu = proximoFollowup();
     let enviou = false;
-    if (fu) { await fazerFollowup(fu); enviou = true; }
-    else {
-      for (let i = 0; i < 4 && !enviou; i++) { const l = await proximoNovo(); if (!l) break; enviou = await abordar(l); }
-    }
+    for (let i = 0; i < 4 && !enviou; i++) { const l = proximoNovo(); if (!l) break; enviou = await abordar(l); }
     if (enviou) {
       DB.contarEnvio(t.data);
       const ms = proximoIntervalo(t);
@@ -515,9 +430,6 @@ export function ligar() {
   onMinhaMensagem(aoMinhaMensagem);
   setInterval(tick, 30e3);
   setTimeout(tick, 8e3);
-  // quem caiu em resposta automática e ainda não recebeu o pedido de encaminhamento
-  DB.leads().filter((l) => l.autoResposta && !l.pediuEncaminhar && !l.respondeu && !l.humano)
-    .forEach((l, i) => setTimeout(() => pedirEncaminhar(l.id), i * (180 + Math.random() * 120) * 1000));
   if (modoSemIA()) log('ℹ️  MODO SEM IA: mensagens de modelo; quem responder vai direto para você.');
   log(`🤖 Robô ligado — ${cidadeAtual()} · cota de hoje: ${cotaHoje()} abordagens · janela ${CFG.horaInicio}h–${CFG.horaFim}h`);
 }

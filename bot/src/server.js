@@ -11,7 +11,7 @@ import { salvarMidia } from './midia.js';
 import { criarAcesso, acessoDe } from './acesso.js';
 import { tabelaNova, fechamento } from './funil.js';
 import { prepararTxt, lerDirect, retornoTxt, aprendizado } from './txt.js';
-import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil } from './robo.js';
+import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil, dizer, previaWhatsapp } from './robo.js';
 /* padrão de personalização (07/12): nenhuma conversa começa e nenhuma prévia sai sem logo, fotos, avaliações e serviços reais da empresa */
 const foraDoPadrao = (l) => [!l.sx?.lg && 'logo', (l.fotos?.length || 0) < 4 && 'fotos (4+)', !l.avaliacoes?.length && 'avaliações escritas', !l.sx?.sv?.length && 'serviços',
   /* personalização no nível da Geraal (usuário, 07/12) */
@@ -118,7 +118,7 @@ export function iniciarServidor() {
         if (['proposta', 'confirma'].includes(nome) && !(v >= 50 && v <= 500)) return send({ ok: false, erro: 'informe ?valor= entre 50 e 500' }, 400);
         return (async () => {
           /* padrão da Nexo (06/12): prévia só sai com material real da empresa (logo, fotos, avaliações, serviços) */
-          if (['oi', 'abertura', 'pitch', 'dor', 'valor', 'agrega', 'fu1', 'fu2'].includes(nome) && foraDoPadrao(l).length && !url.searchParams.get('forcar') && !url.searchParams.get('so')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') + '. Colete e envie em POST /lead/' + id + '/midia (se a empresa não tiver mesmo, use ?forcar=1)' }, 409);
+          if (['pitch', 'dor', 'valor', 'agrega', 'fu1', 'fu2'].includes(nome) && foraDoPadrao(l).length && !url.searchParams.get('forcar') && !url.searchParams.get('so')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') + '. Colete e envie em POST /lead/' + id + '/midia (se a empresa não tiver mesmo, use ?forcar=1)' }, 409);
           let link = l.linkPrevia;
           if (nome === 'valor' || nome === 'fu1') { if (!link) { try { await enriquecer(l); } catch { /* sem fotos extras */ } } link = await linkPrevia(l); }
           const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link, nome === 'dor' ? (url.searchParams.get('resp') ? 'resp' : url.searchParams.get('curta') ? 'curta' : '') : nome === 'objecao' ? url.searchParams.get('tipo') : v); // dor?resp=1: respondeu que não tem site · dor?curta=1: já nos apresentamos · objecao?tipo=pensar|instagram|caro|confianca|morna
@@ -186,6 +186,31 @@ export function iniciarServidor() {
           DB.log(id, 'eu', String(texto)); DB.upsert({ id, atendidoEm: new Date().toISOString() });
           send({ ok: true });
         } catch (e) { send({ ok: false, erro: e.message }, 500); }
+      });
+      return;
+    }
+    /* WhatsApp do robô: /whatsapp {nome, texto} aprova um lead de marca cuidada (sai no ritmo, 5 por dia); /dizer {texto} responde quem respondeu; /previa-whatsapp manda o site pronto */
+    if (url.pathname === '/whatsapp') {
+      const v = (l) => ({ id: l.id, nome: l.nome, etapa: l.etapa, ultimas: (l.conversa || []).slice(-4).map((m) => m.papel + ': ' + m.texto.slice(0, 300)) });
+      const W = DB.leads().filter((l) => l.wppOk);
+      return send({ ligado: conectado() && !DB.meta.pausado, hoje: DB.enviadosHoje(agoraBR().data), cota: cotaHoje(), naFila: W.filter((l) => l.etapa === 'fila').map((l) => l.nome), esperandoSite: DB.leads().filter((l) => l.aguardaSite && !l.humano).map(v), soAutomatica: W.filter((l) => l.autoResposta && !l.respondeu).map(v) });
+    }
+    if (req.method === 'POST' && /^\/lead\/[^/]+\/(whatsapp|dizer|previa-whatsapp)$/.test(url.pathname)) {
+      let body = ''; req.on('data', (c) => { body += c; if (body.length > 2e4) req.destroy(); });
+      req.on('end', async () => {
+        try {
+          const d = JSON.parse(body || '{}'), [, , cod, acao] = url.pathname.split('/'), id = decodeURIComponent(cod), l = DB.lead(id), texto = String(d.texto || '').trim();
+          if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
+          if (acao === 'whatsapp') {
+            if (l.soDono || l.abordadoEm || l.igInicio || l.txt || !/^(fila|ig_fila|ig_pulado)$/.test(l.etapa)) return send({ ok: false, erro: 'esse lead já foi chamado ou é só do usuário' }, 409);
+            const wa = String(d.wa || (l.mobile && l.wa) || '').replace(/D/g, ''); // d.wa = WhatsApp que a empresa divulga na bio
+            if (!/^55d{10,11}$/.test(wa)) return send({ ok: false, erro: 'sem WhatsApp' }, 409);
+            if (texto.length < 60) return send({ ok: false, erro: 'escreva a primeira mensagem personalizada' }, 400);
+            DB.upsert({ id, ...(d.nome ? { nome: String(d.nome) } : {}), wa, textoWpp: texto, wppOk: new Date().toISOString(), etapa: 'fila', canal: 'whatsapp' });
+          } else if (acao === 'dizer') { if (!texto) return send({ ok: false, erro: 'sem texto' }, 400); await dizer(id, texto); }
+          else { if (foraDoPadrao(l).length) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') }, 409); await previaWhatsapp(id); }
+          send({ ok: true });
+        } catch (e) { send({ ok: false, erro: e.message }, 409); }
       });
       return;
     }
