@@ -85,7 +85,8 @@ section{padding:96px 0}
 .faq summary:after{content:"+";font-size:26px;line-height:1;transition:transform .3s}.faq details[open] summary:after{transform:rotate(45deg)}
 .faq p{color:var(--mut);margin:12px 0 0;max-width:70ch}
 /* final */
-.final{text-align:center}.final h2{font-size:clamp(40px,6vw,76px);max-width:16ch;margin:0 auto 26px}.final p{color:#d8d5ff;margin:0 0 34px;font-size:18px}.final .lg{width:min(260px,60vw);margin:0 auto 34px}
+.final{text-align:center}.final h2{font-size:clamp(40px,6vw,76px);max-width:16ch;margin:0 auto 26px}.final p{color:#d8d5ff;margin:0 0 34px;font-size:18px}.final .masc{display:block;width:min(240px,52vw);aspect-ratio:960/996;margin:0 auto 18px;mix-blend-mode:lighten;pointer-events:none}
+.final .lg{width:min(260px,60vw);margin:0 auto 34px}
 footer{padding:34px 0;font-size:14px;color:var(--mut)}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .fwa{position:fixed;right:18px;bottom:18px;z-index:30;width:60px;height:60px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 12px 28px -10px rgba(0,0,0,.45)}
 .fwa svg{width:30px;height:30px}
@@ -193,6 +194,7 @@ footer{padding:34px 0;font-size:14px;color:var(--mut)}footer .wrap{display:flex;
 </div></section>
 
 <section class="dark final"><div class="wrap">
+  <video class="masc" data-r muted loop playsinline preload="none" aria-hidden="true" data-src="nexo-mascara.mp4"></video>
   <img class="lg" data-r src="nexo-logotipo-branco.png" alt="Nexo Digital">
   <h2 data-r>Veja hoje como ficaria o site da sua empresa.</h2>
   <p data-r>Mande o @ do seu Instagram no WhatsApp. A prévia é grátis.</p>
@@ -213,6 +215,10 @@ document.getElementById('ano').textContent = new Date().getFullYear();
 })();
 (function () {
   var reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (function () { var m = document.querySelector('.masc'); if (!m) return;
+    var liga = function () { if (!m.src) { m.src = m.dataset.src; m.preload = 'auto'; } if (!reduz) m.play().catch(function () {}); };
+    if (!('IntersectionObserver' in window)) return liga();
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) liga(); else if (m.src) m.pause(); }); }, { rootMargin: '200px' }).observe(m); })();
   [].slice.call(document.querySelectorAll(".spot")).forEach(function (c) { c.addEventListener("pointermove", function (e) { var r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); }); });
   /* vitrine: o site de exemplo fica travado (sem clique, sem rolagem própria) e a vitrine inteira desliza por animação */
   [].slice.call(document.querySelectorAll('.vit')).forEach(function (v, i) {
