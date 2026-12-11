@@ -2,7 +2,7 @@
 :root{
   color-scheme:dark;
   --bg:#060708; --bg1:#0a0c0f; --bg2:#101318; --card:rgba(17,20,25,.72); --card2:rgba(24,28,34,.78);
-  --line:rgba(196,206,222,.11); --line2:rgba(214,224,240,.2); --ink:#eef2f7; --ink2:#c9d0da; --mut:#8a93a2; --mut2:#626a78;
+  --line:rgba(196,206,222,.11); --line2:rgba(214,224,240,.2); --ink:#eef2f7; --ink2:#c9d0da; --mut:#9aa3b1; --mut2:#7f8796;
   --silver:#cfd6e0; --ice:#a9d4ff; --ice2:rgba(169,212,255,.14); --ice3:rgba(169,212,255,.32);
   --ac:#a9d4ff; --ac2:rgba(169,212,255,.12); --wa:#5fcf8f; --wa2:rgba(95,207,143,.12); --win:#5fcf8f; --win2:rgba(95,207,143,.14);
   --hot:#e9b98f; --hot2:rgba(233,185,143,.12); --warm:#d9c48a; --warm2:rgba(217,196,138,.12); --cold:#9aa6b8; --cold2:rgba(154,166,184,.12);

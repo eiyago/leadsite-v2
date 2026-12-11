@@ -55,7 +55,6 @@ function montar() {
   el.innerHTML = `
   <div class="vx-grid">
     <header class="vx-head">
-      <p class="vx-eyebrow"><i></i>Nexo Digital · inteligência comercial</p>
       <h1>Cobertura comercial<br>da operação.</h1>
       <p class="vx-lead" id="vxLead">Carregando os números do robô…</p>
     </header>
