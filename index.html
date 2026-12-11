@@ -217,6 +217,20 @@
           <button type="button" class="btn danger" id="btnWipe">Apagar CRM</button>
         </div>
       </form>
+      <div class="panel cfg" id="syncBox">
+        <h2>Mesmos dados em todos os aparelhos</h2>
+        <p class="muted small">CRM, metas, configurações e os números do robô ficam guardados na nuvem (Supabase) e aparecem iguais no computador e no celular. Chaves de API não sobem: ficam só no aparelho onde você digitou.</p>
+        <label class="f"><span>Senha do painel</span>
+          <input id="syncSenha" type="password" autocomplete="current-password" placeholder="a senha que você colocou no app-sync.sql">
+          <small>A senha fica salva só neste aparelho. Use a mesma em cada computador ou celular.</small>
+        </label>
+        <div class="row">
+          <button type="button" class="btn primary" id="syncOn">Conectar este aparelho</button>
+          <button type="button" class="btn" id="syncAgora">Sincronizar agora</button>
+          <button type="button" class="btn" id="syncOff">Desconectar</button>
+        </div>
+        <p class="small" id="syncSt" aria-live="polite"></p>
+      </div>
     </section>
   </main>
 
@@ -269,6 +283,8 @@
   <script src="js/cambio.js"></script>
   <script src="js/jarvis-core.js"></script>
   <script src="js/gerar-insta.js"></script>
+  <script src="js/config-publica.js"></script>
+  <script src="js/sync.js"></script>
   <script src="js/app.js"></script>
   <script type="module" src="js/visao.js"></script>
 </body>

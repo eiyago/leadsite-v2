@@ -29,7 +29,7 @@ if(!j.img){c.innerHTML='<h1>Gerando QR…</h1><p>Aguarde alguns segundos.</p>';}
 else c.innerHTML='<h1>Conecte o chip de vendas</h1><img src="'+j.img+'" alt="QR"><ol><li>No celular do <b>chip de vendas</b>, abra o WhatsApp</li><li>Toque em ⋮ ou Configurações → <b>Aparelhos conectados</b></li><li><b>Conectar um aparelho</b> e aponte para o QR</li></ol><small>O QR muda sozinho a cada ~20s.</small>';}catch(e){}
 setTimeout(t,3000)}t();</script></body></html>`;
 
-const ETAPA = { oi: 'abordado', pitch: 'abordado', valor: 'followup', preco: 'followup', ig_enviado: 'abordado', ig_oi: 'abordado', ig_pitch: 'abordado', ig_valor: 'followup', ig_preco: 'followup', ig_objecao: 'followup', ig_fu1: 'followup', ig_fu2: 'followup',abordado: 'abordado', followup1: 'abordado', followup2: 'followup', followup3: 'followup', conversando: 'followup', negociando: 'agendado', convertido: 'convertido', optout: 'perdido', perdido: 'perdido' };
+const ETAPA = { dor: 'abordado', oferta: 'followup', materiais: 'followup', oi: 'abordado', pitch: 'abordado', valor: 'followup', preco: 'followup', ig_enviado: 'abordado', ig_oi: 'abordado', ig_pitch: 'abordado', ig_valor: 'followup', ig_preco: 'followup', ig_objecao: 'followup', ig_fu1: 'followup', ig_fu2: 'followup',abordado: 'abordado', followup1: 'abordado', followup2: 'followup', followup3: 'followup', conversando: 'followup', negociando: 'agendado', convertido: 'convertido', optout: 'perdido', perdido: 'perdido' };
 
 function paraApp(l) {
   return {
@@ -37,7 +37,7 @@ function paraApp(l) {
     endereco: l.endereco, rating: l.rating, reviews: l.reviews, site: l.site, siteTipo: l.siteTipo, maps: l.maps, score: l.score, temp: l.temp,
     fotos: l.fotos, avaliacoes: l.avaliacoes, horarios: l.horarios, resumoGoogle: l.resumo, resumo: l.resumo, sx: l.sx, midiaEm: l.midiaEm,
     stage: ETAPA[l.etapa], etapaRobo: l.etapa, resumoRobo: l.resumo || '', humano: !!l.humano,
-    abordadoEm: l.abordadoEm, respondeuEm: l.respondeuEm, linkPrevia: l.linkPrevia,
+    abordadoEm: l.abordadoEm, respondeuEm: l.respondeuEm, linkPrevia: l.linkPrevia, planoRobo: l.plano || null, funil2: !!l.funil2,
     conversa: (l.conversa || []).slice(-12),
   };
 }
@@ -115,14 +115,14 @@ export function iniciarServidor() {
          ?so=1 só registra a etapa, sem gerar texto */
       if (acao === 'etapa') {
         const nome = url.pathname.split('/')[4];
-        if (!['oi', 'abertura', 'apresenta', 'dor', 'explica', 'ultima', 'adiar', 'proposta', 'confirma', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
+        if (!['cta', 'oferta', 'materiais', 'previa', 'acompanha', 'oi', 'abertura', 'apresenta', 'dor', 'explica', 'ultima', 'adiar', 'proposta', 'confirma', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
         const l = DB.lead(id), v = Number(url.searchParams.get('valor')) || 0;
         if (['proposta', 'confirma'].includes(nome) && !(v >= 50 && v <= 500)) return send({ ok: false, erro: 'informe ?valor= entre 50 e 500' }, 400);
         return (async () => {
           /* padrão da Nexo (06/12): prévia só sai com material real da empresa (logo, fotos, avaliações, serviços) */
-          if (['pitch', 'valor', 'agrega', 'fu1', 'fu2'].includes(nome) && foraDoPadrao(l).length && !url.searchParams.get('forcar') && !url.searchParams.get('so')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') + '. Colete e envie em POST /lead/' + id + '/midia (se a empresa não tiver mesmo, use ?forcar=1)' }, 409);
+          if (['pitch', 'valor', 'previa', 'agrega', 'fu1', 'fu2'].includes(nome) && foraDoPadrao(l).length && !url.searchParams.get('forcar') && !url.searchParams.get('so')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') + '. Colete e envie em POST /lead/' + id + '/midia (se a empresa não tiver mesmo, use ?forcar=1)' }, 409);
           let link = l.linkPrevia;
-          if (nome === 'valor' || nome === 'fu1') { if (!link) { try { await enriquecer(l); } catch { /* sem fotos extras */ } } link = await linkPrevia(l); }
+          if (nome === 'valor' || nome === 'fu1' || nome === 'previa') { if (!link) { try { await enriquecer(l); } catch { /* sem fotos extras */ } } link = await linkPrevia(l); }
           const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link, nome === 'dor' ? (url.searchParams.get('resp') ? 'resp' : url.searchParams.get('curta') ? 'curta' : '') : nome === 'objecao' ? url.searchParams.get('tipo') : v); // dor?resp=1: respondeu que não tem site · dor?curta=1: já nos apresentamos · objecao?tipo=pensar|instagram|caro|confianca|morna
           const fu = nome === 'fu1' ? 1 : nome === 'fu2' ? 2 : l.fu || 0;
           DB.upsert({ ...l, linkPrevia: link, etapa: ['agrega', 'adiar', 'proposta'].includes(nome) ? l.etapa : 'ig_' + nome, ...(nome === 'confirma' ? { valorCombinado: v, comPainel: F.temPainel(l) } : {}), ...(nome === 'preco' && !l.precoEm ? { precoEm: new Date().toISOString() } : {}), canal: 'instagram', igEm: new Date().toISOString(), igInicio: l.igInicio || new Date().toISOString(), fu, ...(['agrega', 'adiar', 'proposta'].includes(nome) ? {} : { igFase: nome }) });

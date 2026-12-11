@@ -9,7 +9,7 @@ const venda = (l) => l.etapa === 'convertido' || l.txt?.fim === 'venda';
 /* qualificada = passou na análise de marca: foi aprovada para contato ou já tem prévia montada (perfis pulados não contam) */
 const qualificada = (l) => l.etapa !== 'ig_pulado' && !!(l.linkPrevia || l.igInicio || l.abordadoEm || l.wppOk || l.txt);
 const canal = (l) => (l.txt ? 'whatsapp02' : l.igInicio || /^ig_/.test(l.etapa || '') && l.igEm ? 'instagram' : l.abordadoEm ? 'whatsapp01' : '');
-const ETAPA = { oi: 'Primeiro contato', ig_abertura: 'Primeiro contato', ig_oi: 'Primeiro contato', ig_apresenta: 'Apresentação', ig_pitch: 'Apresentação', ig_dor: 'Problema e prévia', ig_valor: 'Viu a prévia',
+const ETAPA = { dor: 'Problema', oferta: 'Ouviu o preço', materiais: 'Enviando materiais', oi: 'Primeiro contato', ig_abertura: 'Primeiro contato', ig_oi: 'Primeiro contato', ig_apresenta: 'Apresentação', ig_pitch: 'Apresentação', ig_dor: 'Problema e prévia', ig_valor: 'Viu a prévia',
   ig_explica: 'Tirando dúvidas', ig_preco: 'Recebeu o preço', ig_objecao: 'Objeção', ig_fu1: 'Follow-up 1', ig_fu2: 'Follow-up 2', ig_ultima: 'Última proposta', ig_confirma: 'Aceitou', negociando: 'Negociando',
   txt_frio: 'WhatsApp 02', convertido: 'Venda', perdido: 'Perdido', optout: 'Pediu para parar' };
 

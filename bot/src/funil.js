@@ -3,6 +3,7 @@
    Follow-up 1 (2 dias): quem ainda não ouviu o preço recebe o lembrete sem desconto; quem já ouviu, R$250 · Follow-up 2: mais 2 dias, "quanto caberia no seu bolso?".
    Regras dos textos: uma pergunta por mensagem, sem escassez inventada, sem afirmar perda de cliente nem prometer resultado. */
 import { CFG } from './config.js';
+import { planoDe, precoPlano } from './plano.js';
 
 /* sorteio sem repetir: evita as variações usadas por último em cada lista (mensagens sempre diferentes) */
 const usados = new WeakMap();
@@ -49,9 +50,137 @@ const G_DETALHE = [
   (l) => `Conheci ${o(l)} *${l.nome}* hoje e reparei num detalhe que pode estar custando clientes pra vocês.`,
 ];
 const n = (l) => 'n' + o(l); // no / na
-export const abertura = (l) => `${pick(G_OI)()}
+const aberturaAntiga = (l) => `${pick(G_OI)()}
 
 ${pick(G_DETALHE)(l)}`;
+
+/* ===== FUNIL 2 (usuário, 11/12): 6 mensagens, preço pelo plano do lead (Standard R$ 500 · Premium R$ 1.127) =====
+   1 primeiro contato → 2 problema + pergunta → 3 o que inclui + preço → 4 aceitou: materiais + preço → 5 prévia + pagamento → 6 acompanhamento.
+   Sem números inventados: o "até 30% das oportunidades" do rascunho ficou de fora (não temos fonte para esse dado). */
+export const precoTxt = (l) => money(precoPlano(l));
+const M1_ELOGIO = [
+  (l) => `Olá! Encontrei o perfil ${da(l)} *${l.nome}* e gostei muito do trabalho que vocês realizam.`,
+  () => 'Olá! Encontrei o perfil de vocês e gostei muito do trabalho que realizam.',
+  (l) => `${saud()}! Encontrei ${o(l)} *${l.nome}* e gostei muito do trabalho de vocês.`,
+];
+const M1_PERGUNTA = [
+  () => 'Uma pergunta rápida: hoje, quando alguém pesquisa pelos serviços que vocês oferecem no Google e nas redes sociais, a empresa aparece entre os primeiros resultados ou ainda é difícil de encontrar?',
+  (l) => `Uma pergunta rápida: quando alguém ${busca(l)} no Google ou nas redes sociais, vocês aparecem entre os primeiros resultados ou ainda é difícil de encontrar?`,
+];
+export const abertura = (l) => `${pick(M1_ELOGIO)(l)}
+
+${pick(M1_PERGUNTA)(l)}`;
+
+const M2 = [
+  () => `É justamente aí que geralmente está o problema.
+
+Hoje, a maioria das pessoas pesquisa no Google antes de tomar uma decisão. Empresas com informações claras, boas fotos e avaliações de clientes transmitem confiança logo de cara. Quando isso não acontece, muitos clientes acabam escolhendo a concorrência.
+
+Um site próprio ajuda a transformar essas pesquisas em contatos pelo WhatsApp.
+
+Gostariam de conhecer uma solução para atrair mais clientes e não perder oportunidades por falta de uma boa presença digital?`,
+  () => `Pois é, é aí que muita empresa boa acaba perdendo espaço.
+
+Antes de escolher, a maioria das pessoas pesquisa no Google. Quem mostra informações claras, boas fotos e avaliações de clientes passa confiança na hora. Sem isso, muita gente acaba indo para a concorrência.
+
+Um site próprio ajuda a transformar essas pesquisas em contatos pelo WhatsApp.
+
+Querem conhecer uma solução para atrair mais clientes e não deixar oportunidades passarem por falta de presença digital?`,
+];
+export const cta = () => pick(M2)();
+
+/* o que cada plano inclui — só o que o gerador de sites faz de verdade */
+const INCLUI = {
+  standard: ['Apresentação profissional dos serviços.', 'Galeria de fotos e avaliações de clientes.', 'Botão direto para o WhatsApp e para o Instagram.', 'Localização, horários e informações de contato.', 'Otimização básica para o Google e adaptação para celulares.'],
+  premium: ['Design exclusivo, com abertura cinematográfica e animações suaves.', 'Serviços interativos: o cliente toca no que quer e a mensagem já sai pronta no WhatsApp.', 'Galeria de fotos e avaliações reais do Google.', 'Localização, horários e informações de contato.', 'Otimização para o Google e experiência refinada no celular.'],
+};
+const lista = (l) => INCLUI[planoDe(l)].map((x) => '✅ ' + x).join('\n');
+const M3 = [
+  (l) => `Podemos criar um site profissional para ${o(l)} *${l.nome}*, feito para transmitir confiança e atrair novos clientes.
+
+Inclui:
+${lista(l)}
+
+Em muitos segmentos, conquistar um ou dois novos clientes já pode ser suficiente para recuperar o investimento.
+
+O investimento é de ${precoTxt(l)}, pagamento único, sem mensalidade.
+
+Gostariam que eu passasse o que precisamos para preparar uma prévia personalizada do site?`,
+  (l) => `Nós criamos o site ${da(l)} *${l.nome}* do zero, pensado para passar confiança e trazer clientes novos.
+
+O que vem nele:
+${lista(l)}
+
+Em muitos ramos, um ou dois clientes novos já podem pagar o investimento.
+
+O valor é ${precoTxt(l)}, uma vez só, sem mensalidade.
+
+Posso te passar o que precisamos para montar uma prévia personalizada?`,
+];
+export const oferta = (l) => pick(M3)(l);
+
+export const materiais = (l) => `Perfeito! Vamos começar com a prévia do site.
+
+Antes de começarmos, já deixo o investimento para que tenham tudo claro: o valor do projeto é de ${precoTxt(l)}.
+
+Os próximos passos são simples:
+
+📸 *Materiais:* logotipo (se tiverem), fotos dos trabalhos ou produtos, lista de serviços, endereço e horários de atendimento.
+
+⏰ *Prévia:* em aproximadamente 3 dias úteis envio a primeira versão para vocês avaliarem.
+
+✅ *Ajustes:* revisamos juntos e fazemos as alterações necessárias.
+
+Se gostarem da proposta e decidirem avançar, envio o pagamento para iniciar a publicação.
+
+Tudo bem para vocês?`;
+
+/* pagamento: link do plano (LINK_PAGAMENTO_STANDARD / LINK_PAGAMENTO_PREMIUM no .env) ou o Pix exatamente como está no .env */
+function pagamento(l) {
+  const link = process.env['LINK_PAGAMENTO_' + planoDe(l).toUpperCase()];
+  if (link) return `Se gostarem do resultado e quiserem avançar com a publicação, segue o link de pagamento seguro:\n\n🔗 ${link}`;
+  if (process.env.PIX_CHAVE) return `Se gostarem do resultado e quiserem avançar com a publicação, o pagamento é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nAntes de confirmar, confira se aparece esse nome no favorecido. Se preferir cartão, te mando um link.`;
+  return 'Se gostarem do resultado e quiserem avançar com a publicação, me avisem que envio a forma de pagamento.';
+}
+export const previa = (l, k) => `${pick(['Olá! Tudo bem?', `${saud()}! Tudo bem?`])}
+
+Estou enviando a prévia do site que desenvolvemos para ${o(l)} *${l.nome}*:${k ? `\n${k}` : ''}
+
+A ideia é transmitir confiança desde o primeiro contato e facilitar para que os clientes encontrem os serviços e chamem direto pelo WhatsApp.
+
+O valor do projeto é de ${precoTxt(l)}.
+
+${pagamento(l)}
+
+Assim que o pagamento for confirmado, finalizamos os últimos detalhes e publicamos o site.
+
+O que acharam da proposta?`;
+
+const M6 = [
+  () => `Olá! Conseguiram dar uma olhada na prévia do site?
+
+Gostaria de saber o que acharam ou se existe algo que gostariam de ajustar para ficar ainda mais alinhado com o que procuram.
+
+Estou à disposição caso queiram conversar!`,
+  (l) => `Oi, tudo bem? Conseguiram ver a prévia do site ${da(l)} *${l.nome}*?
+
+Me contem o que acharam, ou se querem ajustar alguma coisa para ficar com a cara de vocês.
+
+Fico à disposição!`,
+];
+export const acompanha = (l) => pick(M6)(l);
+/* quem entrou no funil 2: abordado a partir de 11/12 à noite (os anteriores seguem o roteiro antigo até o fim) */
+const CORTE_FUNIL2 = '2026-12-12T00:00:00Z';
+export const funil2 = (l) => { if (l.funil2) return true; const ini = l.igInicio || l.abordadoEm; return !ini || ini >= CORTE_FUNIL2; };
+const PRECO_F2 = [
+  (l) => `O investimento é de ${precoTxt(l)}, pagamento único, sem mensalidade. Você vê a prévia e aprova antes de ir pro ar.
+
+Quer que eu prepare a prévia do site ${da(l)} *${l.nome}*?`,
+  (l) => `Fica ${precoTxt(l)}, uma vez só, sem mensalidade. Antes de pagar você vê a prévia e pede os ajustes que quiser.
+
+Posso montar a prévia pra vocês?`,
+];
+/* ===== fim do funil 2 ===== */
 /* respondeu o gancho: quem somos + como prefere ouvir. Áudio só é oferecido onde dá para enviar (audio = há arquivo e é WhatsApp) */
 const APRESENTA = [
   () => `Desculpa, nem me apresentei: sou o ${CFG.meuNome || 'Yago'}, da ${emp()}, empresa especializada em sites profissionais.`,
@@ -84,13 +213,13 @@ const PROBLEMA = [
   (l) => `O detalhe é este: não encontrei um site de vocês. Quem ${busca(l)} no Google pode acabar escolhendo um concorrente que tem, sem vocês nem ficarem sabendo.`,
   (l) => `O detalhe é que vocês ainda não têm site. Quando alguém ${busca(l)} no Google, quem mostra fotos, serviços e avaliações num lugar só sai na frente.`,
 ];
-export const dor = (l, modo) => (modo === 'resp' ? `${temElogio(l) ? `Encontrei ${o(l)} *${l.nome}* no Google: nota ${notaTxt(l)} com ${l.reviews} avaliações, uma reputação excelente.
+export const dor = (l, modo) => (funil2(l) ? cta(l) : modo === 'resp' ? `${temElogio(l) ? `Encontrei ${o(l)} *${l.nome}* no Google: nota ${notaTxt(l)} com ${l.reviews} avaliações, uma reputação excelente.
 
 ` : ''}${pick(PROBLEMA)(l)}
 
 ${prontaPrevia(l) ? POSSO(l) : pick(OFERECE)(l)}` : modo === 'curta' || jaApresentou(l) ? `${saud()}! ${pick(GANCHO)}: ${pick(PORQUE)}
 
-${prontaPrevia(l) ? POSSO(l) : pick(OFERECE)(l)}` : abertura(l));
+${prontaPrevia(l) ? POSSO(l) : pick(OFERECE)(l)}` : aberturaAntiga(l));
 export const pitch = (l) => dor(l);
 
 /* 3 — prévia + o que o site tem (só o que existe de verdade) + portfólio. O preço vem depois que ele reage */
@@ -102,7 +231,7 @@ const itens = (l) => ['Design exclusivo, com animações',
   'Botão direto pro WhatsApp, localização' + (l.horarios?.length ? ' e horários' : ''),
   !painelAparte(l) && 'Painel do dono: você troca fotos, preços e horários e vê quantas pessoas visitaram e clicaram no WhatsApp'].filter(Boolean).map((x) => '– ' + x).join('\n');
 const VALOR = ['O que achou?', 'Ficou com a cara de vocês?', 'O que você achou dele?'];
-export const valor = (l, k) => `Aqui está${k ? `: ${k}` : ' a prévia'}
+export const valor = (l, k) => funil2(l) ? previa(l, k) : `Aqui está${k ? `: ${k}` : ' a prévia'}
 
 O site ${da(l)} *${l.nome}* tem:
 ${itens(l)}
@@ -144,7 +273,7 @@ export const igPrevia = (l, k) => valor(l, k).replace(/\*/g, '');
 
 /* Instagram por etapas, igual ao WhatsApp (uma etapa por vez, esperando a resposta). O Direct não formata *negrito*. */
 export function igEtapa(nome, l, k, v) {
-  const f = { oi, abertura, apresenta: (x) => apresenta(x, false), dor: (x) => dor(x, v), explica, ultima, adiar, proposta: (x) => proposta(x, v), confirma: (x) => confirma(x, v), pitch, agrega, valor: (x) => valor(x, k), preco, objecao: (x) => objecao(x, v), fu1: (x) => fu1(x, k), fu2 }[nome];
+  const f = { cta, oferta, materiais, acompanha, previa: (x) => previa(x, k), oi, abertura, apresenta: (x) => apresenta(x, false), dor: (x) => dor(x, v), explica, ultima, adiar, proposta: (x) => proposta(x, v), confirma: (x) => confirma(x, v), pitch, agrega, valor: (x) => valor(x, k), preco, objecao: (x) => objecao(x, v), fu1: (x) => fu1(x, k), fu2 }[nome];
   return f ? f(l).replace(/\*/g, '') : '';
 }
 
@@ -262,7 +391,7 @@ const PRECO = [
   (l) => `É R$ 250, sem mensalidade nenhuma. Ativo hoje e você paga depois de ver. Bora?`,
   (l) => `Sai por R$ 250, uma vez só. Você vê no ar primeiro e depois paga. Combinado?`,
 ];
-export const preco = (l) => pick(painelAparte(l) ? PRECO_PAINEL : tabelaNova(l) ? PRECO_N : PRECO)(l);
+export const preco = (l) => funil2(l) ? pick(PRECO_F2)(l) : pick(painelAparte(l) ? PRECO_PAINEL : tabelaNova(l) ? PRECO_N : PRECO)(l);
 
 export const objecao = (l, tipo) => pick(OBJECAO[tipo] || OBJECAO.pensar)(l);
 
@@ -279,6 +408,7 @@ const FU1_VIU = [
 const FU1_NAO_VIU = [(l, k) => `Oi! Deixei pronta a prévia do site ${da(l)} *${l.nome}*, é só abrir:${k ? `\n${k}` : ''}\n\nFicou com a cara de vocês?`];
 const fase = (l) => String(l.igFase || l.etapa || '').replace(/^ig_/, '');
 export const fu1 = (l, k) => {
+  if (funil2(l)) return acompanha(l);
   if (l.igInicio && /^(oi|abertura|pitch|dor)$/.test(fase(l))) return pick(FU1_NAO_VIU)(l, k);
   if (l.igInicio && /^(valor|explica)$/.test(fase(l))) return pick(FU1_VIU)(l, k);
   return pick(painelAparte(l) ? FU1_PAINEL : tabelaNova(l) ? FU1_N : FU1)(l, k);
@@ -289,7 +419,7 @@ const FU2 = [
   (l) => `Último recado pra não incomodar 🙂 Se quiser o site por R$ 150, é só responder "quero".`,
   (l) => `Vou parar por aqui 🙂 A condição de R$ 150 continua, é só me chamar se quiser.`,
 ];
-export const fu2 = (l) => pick(tabelaNova(l) ? FU2_N : FU2)(l);
+export const fu2 = (l) => funil2(l) ? acompanha(l) : pick(tabelaNova(l) ? FU2_N : FU2)(l);
 
 /* entende a resposta sem IA */
 export const AUTO = /mensagem autom[aá]tica|resposta autom[aá]tica|grande demanda|hor[aá]rio de atendimento|fora do (nosso )?hor[aá]rio|no momento (n[aã]o|estamos)|em breve (retornaremos|responderemos|entraremos)|retornaremos (o mais|em breve|assim)|agradecemos (o|seu) contato|obrigad[oa] (por|pelo) (entrar em )?contato|seja bem.?vind[oa]|clique no link|fa[cç]a seu agendamento|agende (pelo|por|no) link|nosso card[aá]pio|digite (o n[uú]mero|uma op[cç][aã]o|1)|escolha uma op[cç][aã]o|aguarde (que|um momento|nosso)/i;

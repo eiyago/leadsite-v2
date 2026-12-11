@@ -11,6 +11,32 @@
   };
   /* preços definidos pelo usuário em 11/12: English e Español US$ 420 / € 360 / outra moeda = o equivalente a R$ 600. Brasil R$ 500 (preço das Configurações) */
   const PRECO = { en: { USD: 420, EUR: 360, outraBRL: 600 }, es: { USD: 420, EUR: 360, outraBRL: 600 } };
+  /* produtos (usuário, 11/12): Brasil STANDARD R$ 500 ou PREMIUM R$ 1.127; English/Español só PREMIUM.
+     Mesma regra de bot/src/plano.js: mude as duas juntas. "plano" no lead = escolha manual. */
+  const PLANOS = {
+    standard: { id: 'standard', nome: 'Standard', brl: 500, desc: 'Site simples e elegante: serviços, galeria, WhatsApp e Instagram, contatos e SEO básico.' },
+    premium: { id: 'premium', nome: 'Premium', brl: 1127, desc: 'Design exclusivo: abertura cinematográfica, animações, serviços interativos e experiência refinada no celular.' },
+  };
+  const CAT_PREMIUM = /cl[ií]nica|est[eé]tica(?! automotiva)|odonto|dentist|harmoniza|dermato|cirurg|advoca|advogad|arquitet|interiores|imobili|construtora|incorporadora|hotel|pousada|resort|\bspa\b|joalheri|buffet|eventos|casamento|fot[oó]graf|concession[aá]ria|seminovos|m[oó]veis planejados|decora[cç]/i;
+  function planoDe(l) {
+    if (!l) return 'standard';
+    if (mercadoDe(l) !== 'br') return 'premium'; // internacional: só Premium
+    const esc = l.produto || l.planoRobo; // escolha manual no painel, ou o plano que o robô fixou na abordagem
+    if (esc === 'premium' || esc === 'standard') return esc;
+    const nota = Number(l.rating) || 0, aval = Number(l.reviews) || 0;
+    if (CAT_PREMIUM.test(l.categoria || '')) return 'premium';
+    if (nota >= 4.7 && aval >= 250) return 'premium';
+    if ((l.sx?.lg || l.sx?.bm) && aval >= 80) return 'premium';
+    return 'standard';
+  }
+  const planosDoMercado = (m) => (m === 'br' ? ['standard', 'premium'] : ['premium']);
+  /* modelo visual do site: quem foi abordado antes de 12/12 ouviu "design com animações" e continua no Premium */
+  const CORTE_FUNIL2 = '2026-12-12T00:00:00Z';
+  function modeloSite(l) {
+    if (planoDe(l) !== 'standard') return 'premium';
+    const ini = l.igInicio || l.abordadoEm || l.lastContact;
+    return l.produto === 'standard' || l.funil2 || !ini || ini >= CORTE_FUNIL2 ? 'standard' : 'premium';
+  }
 
   let cache = {}; try { cache = JSON.parse(localStorage.getItem(CHAVE) || '{}'); } catch { cache = {}; }
   const taxas = () => cache.taxas || {};
@@ -25,7 +51,7 @@
   /* preço padrão do lead na moeda dele (quando o robô ainda não mandou "valor") */
   function precoPadrao(l, precoBR) {
     const m = mercadoDe(l), code = moedaDe(l);
-    if (m === 'br') return Number(precoBR || 0);
+    if (m === 'br') { const ini = l.igInicio || l.abordadoEm; return !l.produto && ini && ini < CORTE_FUNIL2 ? Number(precoBR || 500) : PLANOS[planoDe(l)].brl; } // abordado antes de 12/12: ouviu R$ 500
     const p = PRECO[m]; if (p[code]) return p[code];
     const t = taxas()[code]; return t ? Math.round(p.outraBRL / t) : null;
   }
@@ -42,7 +68,7 @@
     } catch { /* fica a última cotação guardada */ }
     return cache;
   }
-  window.Cambio = { MERCADOS, PRECO, brl, fmt, atualizar, precoPadrao, mercadoDe, moedaDe, taxas, get em() { return cache.em || null; } };
+  window.Cambio = { MERCADOS, PRECO, PLANOS, planoDe, planosDoMercado, modeloSite, brl, fmt, atualizar, precoPadrao, mercadoDe, moedaDe, taxas, get em() { return cache.em || null; } };
   /* usado nas somas do app (KPIs, metas): valor do lead convertido para reais; sem cotação conta 0 até a cotação chegar */
   window.emBRL = (v, l) => { const x = brl(v, moedaDe(l)); return x == null ? 0 : x; };
   atualizar();

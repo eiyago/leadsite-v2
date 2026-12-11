@@ -279,6 +279,7 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
     if (l.resumo) d.es = l.resumo;
     if (l.siteTipo === 'tem' && l.site) { try { d.fv = new URL(l.site).hostname; } catch { /* url inválida */ } }
     if (l.sx) Object.entries(l.sx).forEach(([k, v]) => { if (v !== '' && v != null && !(Array.isArray(v) && !v.length)) d[k] = v; });
+    if (globalThis.Cambio?.modeloSite?.(l) === 'standard') d.pl = 's'; // modelo do plano (Standard = site simples)
     return d;
   }
   const siteKey = (cfg, l) => hashStr(JSON.stringify(siteData(cfg, l)));

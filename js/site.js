@@ -393,11 +393,21 @@ var LSite = (function () {
   ].join('');
 
   /* ---------- HTML ---------- */
+  /* STANDARD: minimalista e leve — tudo já visível, sem animações de entrada; serviços em lista */
+  var CSS_STD = '.std *,.std *:before,.std *:after{animation:none!important;transition-duration:.15s!important}.std [data-r]{opacity:1!important;transform:none!important;clip-path:none!important}.std .w,.std .trk i{transform:none!important}.std .h-bg{animation:none!important}' +
+    '.slist{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.slist li{display:grid;gap:4px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}.slist b{font-size:1.05rem}.slist small{color:var(--mut);line-height:1.5}.slist em{font-style:normal;font-weight:700;color:var(--ac)}' +
+    '#servicos .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}#servicos .btn svg{width:20px;height:20px}';
+  /* PREMIUM: abertura cinematográfica (zoom lento da foto + profundidade ao rolar), sobre o motor completo */
+  var CSS_PREM = '@keyframes kbz{from{scale:1.14}to{scale:1}}.prem .h-bg img{animation:kbz 14s cubic-bezier(.2,.7,.2,1) both;will-change:scale,translate}.prem .h-bg{overflow:hidden}' +
+    '@media (prefers-reduced-motion:reduce){.prem .h-bg img{animation:none;translate:none!important}}';
   function page(d, opts) {
     opts = Object.assign({}, opts || {});
     if (d.x) opts.exported = true; // site efetivado: sem faixa de prévia, liberado para o Google
     d = Object.assign({}, d, { sn: d.sn || d.n, n: d.dn || cleanName(d.n) }); /* sn: o visual sai do nome original, o nome curto não troca a fonte nem o estilo */
     var P = plan(d), N = P.N;
+    /* modelo do plano: d.pl = 's' → STANDARD (simples, sem animação, estrutura objetiva); sem pl → PREMIUM (o motor completo) */
+    var STD = d.pl === 's';
+    if (STD && P.hero === 'nome') P.hero = 'base';
     var tel = String(d.t || '').replace(/\D/g, ''); if (tel.indexOf('55') === 0 && tel.length >= 12) tel = tel.slice(2);
     var temWa = tel.length >= 10;
     var waTxt = function (t) { return temWa ? 'https://wa.me/55' + tel + '?text=' + encodeURIComponent(t) : '#contato'; };
@@ -502,11 +512,13 @@ var LSite = (function () {
     var intro = '<div class="intro" aria-hidden="true"><div class="ib"><div class="il">' + (bm.s ? sim() : d.lg ? '<img src="' + esc(d.lg) + '" alt="">' : brandMark(P, d)) + '</div><div class="in2">' + (wmk() || esc(d.n)) + '</div></div></div>';
     var barra = '<div class="fwa"><a class="z" href="' + wa + '"' + (temWa ? ext : '') + '>' + ICON.wa + '<span aria-live="polite">' + esc(N.cta) + '</span></a>' + (tel ? '<a class="q" href="tel:+55' + tel + '" aria-label="Ligar">' + ICON.phone + '</a>' : '') + (d.a ? '<a class="q" href="' + esc(mapsUrl) + '"' + ext + ' aria-label="Traçar rota">' + ICON.pin + '</a>' : '') + '</div>';
 
+    if (STD) services = P.svc.length ? '<section id="servicos"' + (P.svcReal ? '' : ' class="ex"') + '><div class="wrap">' + sh(N.svcT, P.seg === 'comida' ? 'O que servimos' : 'O que fazemos', '') + '<ul class="slist">' + P.svc.map(function (s) { return '<li><b>' + esc(s[0]) + '</b>' + (s[1] && P.svcReal ? '<small>' + esc(s[1]) + '</small>' : '') + (s[2] ? '<em>' + esc(s[2]) + '</em>' : '') + '</li>'; }).join('') + '</ul><div class="cta">' + btnWA() + (ig ? '<a class="btn btn-gh" href="https://instagram.com/' + esc(ig) + '"' + ext + '>' + ICON.ig + '<span>Instagram</span></a>' : '') + '</div></div></section>' : '';
+    if (STD) intro = '';
     var SECS = { hero: hero, services: services, marcas: marcas, pratos: pratos, conversa: conversa, team: team, gallery: gallery, about: about, reviews: reviews, perks: perks, fim: fim, contact: contact };
     var links = [['marcas', 'Marcas', marcas], ['servicos', N.svcT, services], ['galeria', 'Fotos', gallery], ['equipe', 'Equipe', team], ['avaliacoes', 'Avaliações', reviews], ['contato', 'Horários e local', contact]].filter(function (x) { return x[2]; }).map(function (x) { return '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('');
     var body = intro + '<a class="skip" href="#servicos">Pular para o conteúdo</a><div class="prog"></div>' + pv + '<nav class="nav" aria-label="Principal"><div class="wrap"><a class="logo" href="#">' + (wmk(d.n) || mono + '<span>' + esc(d.n) + '</span>') + '</a><div class="links">' + links + '</div>' + btnWA('WhatsApp', 'sm') +
       '<button class="burger" aria-label="Abrir o menu" aria-expanded="false"><i></i><i></i></button></div></nav><div class="mnav">' + links + '<div class="cta">' + btnWA() + '</div></div>' +
-      '<main>' + ORDEM[P.seg].map(function (k) { return SECS[k] || ''; }).join('') + '</main>' + footer + barra + selo + '<button class="lb" aria-label="Fechar foto"><img alt=""></button>';
+      '<main>' + ORDEM[P.seg].filter(function (k) { return !STD || ['hero', 'services', 'gallery', 'about', 'reviews', 'contact'].indexOf(k) >= 0; }).map(function (k) { return SECS[k] || ''; }).join('') + '</main>' + footer + barra + selo + '<button class="lb" aria-label="Fechar foto"><img alt=""></button>';
 
     var title = d.n + (d.c ? ' | ' + d.c : '') + (P.ci ? ' em ' + P.ci : ''), desc = P.sub + (rating && d.u ? ' Nota ' + rating + ' em ' + d.u + ' avaliações no Google.' : '');
     var DIA = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], hm = function (m) { m = m >= 1440 ? (m === 1440 ? 1439 : m - 1440) : m; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); };
@@ -519,7 +531,7 @@ var LSite = (function () {
       '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:image" content="' + esc(HP) + '"><meta name="theme-color" content="' + P.pal.bg + '">' + favicon(P, d) +
       '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?' + P.font.q + '&display=swap"><style>' + css(P) + '</style>' +
       '<noscript><style>[data-r]{opacity:1!important;transform:none!important;clip-path:none!important}.w,.trk i{transform:none!important}.fwa{transform:none!important}</style></noscript>' +
-      '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script></head><body' + (temPv ? ' class="tem-pv"' : '') + '>' + body +
+      (STD ? '<style>' + CSS_STD + '</style>' : '<style>' + CSS_PREM + '</style>') + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script></head><body class="' + (STD ? 'std' : 'prem') + (temPv ? ' tem-pv' : '') + '">' + body +
       '<script>(' + boot.toString() + ')()</script></body></html>';
   }
 
@@ -527,6 +539,7 @@ var LSite = (function () {
   function boot() {
     var q = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }, $ = function (s) { return document.querySelector(s); };
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, B = document.body;
+    if (B.classList.contains('prem') && !reduce) { var tk = 0; addEventListener('scroll', function () { if (tk) return; tk = requestAnimationFrame(function () { tk = 0; var hb = document.querySelector('.h-bg img'); if (!hb) return; var y = Math.min(scrollY, innerHeight); hb.style.translate = '0 ' + (y * .22).toFixed(1) + 'px'; }); }, { passive: true }); }
     /* foto fora do ar: some, sem deixar buraco */
     q('img').forEach(function (im) { var f = function () { var x = im.closest('.gal figure,.about figure'); if (x) x.remove(); else if (im.closest('.pk')) im.remove(); else if (im.closest('.mc')) { x = im.parentNode; x.classList.remove('lg'); x.textContent = im.alt; } else if (im.closest('.mono')) im.closest('.mono').classList.remove('has-img'); else im.style.visibility = 'hidden'; }; if (im.complete && im.src && !im.naturalWidth && im.loading !== 'lazy') f(); else im.addEventListener('error', f); });
     /* abertura só na primeira visita */

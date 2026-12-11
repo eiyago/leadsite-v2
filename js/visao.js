@@ -116,8 +116,11 @@ function marcar() {
 
 /* ------------------------------------------------------------ dados */
 async function carregar() {
-  const res = await Promise.all(Object.keys(MERC).map(async (m) => { try { const r = await fetch(roboBase(m) + '/mapa', { cache: 'no-store' }); if (!r.ok) throw 0; return [m, await r.json()]; } catch { return [m, null]; } }));
-  const ok = res.filter(([, d]) => d); V.robos = Object.fromEntries(res.map(([m, d]) => [m, !!d]));
+  const res = await Promise.all(Object.keys(MERC).map(async (m) => { try { const r = await fetch(roboBase(m) + '/mapa', { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json(); try { localStorage.setItem('lv2_mapa_' + m, JSON.stringify(j)); } catch { /* sem espaço */ } return [m, j]; } catch { return [m, null]; } }));
+  V.robos = Object.fromEntries(res.map(([m, d]) => [m, !!d]));
+  /* robô fora do ar neste aparelho (ex.: celular): usa os últimos números que o computador do robô enviou pela nuvem */
+  for (const par of res) if (!par[1]) { try { const c = JSON.parse(localStorage.getItem('lv2_mapa_' + par[0]) || 'null'); if (c?.totais) par[1] = c; } catch { /* cache inválido */ } }
+  const ok = res.filter(([, d]) => d);
   if (!ok.length) { V.erro = 'Robô desligado ou fora do ar'; V.dados = null; pintar(); Mapa.marcadores(); return; }
   const base = ok.find(([m]) => m === 'br')?.[1] || ok[0][1];
   const d = { geradoEm: base.geradoEm, hoje: base.hoje, sistema: base.sistema, totais: { encontradas: 0, qualificadas: 0, mensagens: 0, respostas: 0, vendas: 0 }, cidades: [], canais: {}, serie: [], atividade: [], oportunidades: [], porMercado: {} };

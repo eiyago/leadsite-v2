@@ -2,6 +2,8 @@
 import zlib from 'node:zlib';
 import { CFG } from './config.js';
 import { phoneInfo } from './places.js';
+import { planoDe } from './plano.js';
+import { funil2 } from './funil.js';
 
 const whatsBotao = () => CFG.whatsVendas || phoneInfo(CFG.meuWhats).wa;
 
@@ -18,6 +20,8 @@ export function siteData(l, extra = {}) {
   if (l.resumo) d.es = l.resumo;
   // kit do banco de mídia: logo (lg), serviços com preço (sv), slogan real (hl), subtítulo (sub), Instagram (ig)
   if (l.sx) Object.entries(l.sx).forEach(([k, v]) => { if (v !== '' && v != null && !(Array.isArray(v) && !v.length)) d[k] = v; });
+  // modelo Standard (site simples): só para quem entrou no funil novo; quem já ouviu "design com animações" continua no Premium
+  if (planoDe(l) === 'standard' && funil2(l)) d.pl = 's';
   return { ...d, ...extra };
 }
 

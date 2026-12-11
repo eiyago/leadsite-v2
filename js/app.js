@@ -203,6 +203,7 @@ async function syncRobo(silencioso) {
         if (!b.stage) continue;
         const cur = S.crm[b.id];
         const extra = { resumoRobo: b.resumoRobo, conversa: b.conversa, etapaRobo: b.etapaRobo, linkRobo: b.linkPrevia, humano: b.humano, mercado: m };
+        if (b.planoRobo) extra.planoRobo = b.planoRobo; if (b.funil2) extra.funil2 = true;
         if (b.moeda) extra.moeda = String(b.moeda).toUpperCase();
         if (!cur) {
           const { stage, linkPrevia, ...rest } = b;
@@ -568,6 +569,7 @@ const TABS = {
 
   venda: (l) => `
     <div class="panel kv">
+      <span>Produto</span><div class="seg" data-seg="produto">${Cambio.planosDoMercado(Cambio.mercadoDe(l)).map((p) => `<button data-v="${p}" class="${Cambio.planoDe(l) === p ? 'on' : ''}" title="${esc(Cambio.PLANOS[p].desc)}">${Cambio.PLANOS[p].nome}${Cambio.mercadoDe(l) === 'br' ? ' · ' + Cambio.fmt(Cambio.PLANOS[p].brl, 'BRL').replace(',00', '') : ''}</button>`).join('')}</div>
       <span>Valor do site (R$)</span><div><input type="number" data-field="valor" value="${esc(l.valor ?? S.cfg.preco)}"></div>
       <span>Mensalidade (R$)</span><div><input type="number" data-field="mensal" value="${esc(l.mensal ?? S.cfg.mensalidade)}"></div>
       <span>Plano</span><div class="seg" data-seg="plano">${['Site Essencial', 'Site + Google', 'Site + Tráfego'].map((p) => `<button data-v="${p}" class="${l.plano === p ? 'on' : ''}">${p}</button>`).join('')}</div>
@@ -653,6 +655,11 @@ function bindDrawer() {
       const kind = seg.parentElement.dataset.seg;
       if (kind === 'stage' || kind === 'status') setStage(l.id, seg.dataset.v);
       if (kind === 'plano') { l.plano = seg.dataset.v; saveCRM(); }
+      if (kind === 'produto') { // Standard/Premium: muda o modelo do site e, no Brasil, o valor (se ainda não fechou)
+        l.produto = seg.dataset.v;
+        if (Cambio.mercadoDe(l) === 'br' && l.stage !== 'convertido') l.valor = Cambio.PLANOS[l.produto].brl;
+        saveCRM(); toast(`${l.nome}: ${Cambio.PLANOS[l.produto].nome}`); renderDrawer();
+      }
       if (kind === 'pagamento') {
         const v = seg.dataset.v;
         l.pagamento = v;
@@ -858,4 +865,23 @@ function bindResults() {
   bindResults(); bindKanban(); bindDrawer(); bindQueue(); bindConfig(); bindMetas(); bindGerar(); bindInsta();
   renderKpis();
   window.addEventListener('hashchange', route); route();
+  /* nuvem: outro aparelho mudou algo → recarrega o que está na memória e redesenha a tela */
+  const syncSt = () => { const el = $('#syncSt'); if (!el || !window.Sync) return; const s = Sync.status();
+    el.textContent = !s.configurado ? 'Supabase não configurado.' : !s.ligado ? 'Este aparelho ainda não está conectado.' : s.erro ? '⚠️ ' + s.erro : s.ultimo ? '✅ Conectado · última sincronização às ' + new Date(s.ultimo).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'Conectando…'; };
+  window.addEventListener('lv:sync', (e) => {
+    syncSt();
+    if (!e.detail?.mudou) return;
+    S.crm = LV.loadCRM(); S.cfg = LV.loadConfig();
+    if (!/config/.test(location.hash)) route();
+    if (!$('#drawer').hidden && S.crm[S.drawer.id]) renderDrawer();
+  });
+  $('#syncOn')?.addEventListener('click', async () => {
+    const senha = $('#syncSenha').value; if (!senha) return toast('Digite a senha do painel');
+    $('#syncSt').textContent = 'Conectando…';
+    try { await Sync.conectar(senha); $('#syncSenha').value = ''; S.crm = LV.loadCRM(); S.cfg = LV.loadConfig(); toast('Aparelho conectado: os dados agora são os mesmos em todo lugar'); } catch (err) { toast(err.message); }
+    syncSt();
+  });
+  $('#syncAgora')?.addEventListener('click', async () => { await Sync.rodada(); syncSt(); });
+  $('#syncOff')?.addEventListener('click', () => { Sync.desconectar(); syncSt(); toast('Este aparelho saiu da sincronização (os dados locais continuam aqui)'); });
+  syncSt(); setInterval(syncSt, 30000);
 })();
