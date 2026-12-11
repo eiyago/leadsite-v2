@@ -9,8 +9,8 @@
     en: { id: 'en', nome: 'Nexo English', curto: 'EN', moeda: 'USD', porta: 3211, cfg: 'roboUrlEn' },
     es: { id: 'es', nome: 'Nexo Español', curto: 'ES', moeda: '', porta: 3212, cfg: 'roboUrlEs' }, // a moeda vem de cada lead (MXN, COP, ARS, EUR…)
   };
-  /* preços definidos pelo usuário em 11/12: English US$ 420 / € 360 / outra moeda = R$ 600; Español € 360 na Espanha, R$ 500 na moeda local na América Latina */
-  const PRECO = { en: { USD: 420, EUR: 360, outraBRL: 600 }, es: { EUR: 360, outraBRL: 500 } };
+  /* preços definidos pelo usuário em 11/12: English e Español US$ 420 / € 360 / outra moeda = o equivalente a R$ 600. Brasil R$ 500 (preço das Configurações) */
+  const PRECO = { en: { USD: 420, EUR: 360, outraBRL: 600 }, es: { USD: 420, EUR: 360, outraBRL: 600 } };
 
   let cache = {}; try { cache = JSON.parse(localStorage.getItem(CHAVE) || '{}'); } catch { cache = {}; }
   const taxas = () => cache.taxas || {};
