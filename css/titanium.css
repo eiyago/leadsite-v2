@@ -137,3 +137,7 @@ code{background:rgba(210,220,235,.08);color:var(--ink2)}
   .tabs{flex-direction:row;overflow-x:auto;gap:2px;scrollbar-width:none}.tabs a{padding:10px 11px}
   main{padding:16px 14px 60px}
 }
+
+/* cabeçalho das abas Nexo English / Español */
+.merc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:14px 18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.merc-head h2{margin:0 0 2px}.merc-head p{margin:0}

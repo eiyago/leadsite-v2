@@ -18,6 +18,8 @@
       <a href="#/metas" data-view="metas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span class="lbl">Vendas &amp; Meta</span></a>
       <a href="#/buscar" data-view="buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="lbl">Buscar leads</span></a>
       <a href="#/pipeline" data-view="pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg><span class="lbl">Pipeline</span> <span class="pill" id="navFollow" hidden></span></a>
+      <a href="#/en" data-view="en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M4 12h5M4 17h7M4 7v10"/><path d="M14 17V9l6 8V9"/></svg><span class="lbl">Nexo English</span></a>
+      <a href="#/es" data-view="es"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M4 12h5M4 17h7M4 7v10"/><path d="M20 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.6"/></svg><span class="lbl">Nexo Español</span></a>
       <a href="#/gerar" data-view="gerar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 2 2 3-4"/></svg><span class="lbl">Gerar site</span></a>
       <a href="#/insta" data-view="insta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/></svg><span class="lbl">Instagram</span></a>
       <a href="#/config" data-view="config"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="lbl">Configurações</span></a>
@@ -151,6 +153,7 @@
 
     <!-- PIPELINE -->
     <section class="view" id="view-pipeline" hidden>
+      <div class="merc-head" id="mercHead" hidden></div>
       <div class="todo" id="todo"></div>
       <div class="toolbar">
         <input id="crmSearch" class="input" placeholder="Filtrar por nome, cidade, telefone...">
@@ -193,6 +196,10 @@
           <input name="roboUrl" placeholder="http://localhost:3210">
           <small>O robô roda no seu computador (pasta <code>bot</code>). A Pipeline sincroniza com ele sozinha a cada minuto.</small>
         </label>
+        <div class="row">
+          <label class="f"><span>Robô Nexo English</span><input name="roboUrlEn" placeholder="http://localhost:3211"><small>Pasta <code>bot-en</code>. Leads ficam na aba Nexo English.</small></label>
+          <label class="f"><span>Robô Nexo Español</span><input name="roboUrlEs" placeholder="http://localhost:3212"><small>Pasta <code>bot-es</code>. Leads ficam na aba Nexo Español.</small></label>
+        </div>
         <label class="f"><span>URL pública do site (opcional)</span>
           <input name="demoBase" placeholder="https://seuusuario.github.io/leadsite-v2/">
           <small>Usada para montar o link da prévia. Em branco = endereço atual.</small>
@@ -259,6 +266,7 @@
   <script src="js/niches.js"></script>
   <script src="js/site.js"></script>
   <script src="js/core.js"></script>
+  <script src="js/cambio.js"></script>
   <script src="js/jarvis-core.js"></script>
   <script src="js/gerar-insta.js"></script>
   <script src="js/app.js"></script>

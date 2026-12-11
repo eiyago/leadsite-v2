@@ -180,3 +180,22 @@
 .vx-table th+th,.vx-table td+td{padding-left:14px;white-space:nowrap}
 .vx-table td:first-child{width:auto}
 .vx-detail{background:rgba(12,14,18,.95)}
+
+/* resultados por mercado */
+.vx-merc{grid-column:1/-1}
+.vx-merc header .vx-sub{margin-left:auto}
+.vx-mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.15fr);gap:12px}
+.vx-mc{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;background:rgba(210,220,235,.035);border:1px solid var(--line)}
+.vx-mc header{display:flex;align-items:center;justify-content:space-between;margin:0}
+.vx-mc header b{font-size:14px;font-weight:600}
+.vx-mc.off{opacity:.78}
+.vx-mc dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+.vx-mc dt{font-size:11px;color:var(--mut)}.vx-mc dd{margin:0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.vx-mc p{display:flex;justify-content:space-between;gap:10px;margin:0;font-size:13px;border-top:1px solid var(--line);padding-top:7px}
+.vx-mc p span{color:var(--mut)}.vx-mc p b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.vx-mc.total{background:linear-gradient(180deg,rgba(210,222,238,.08),rgba(210,222,238,.02));border-color:var(--line2)}
+.vx-mc.total p.big b{font-family:var(--font-d);font-size:22px}
+.vx-mc.total p.big:last-of-type b{color:var(--win)}
+.vx-mc small{color:var(--mut);font-size:11px}
+@media (max-width:1280px){.vx-mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.vx-mgrid{grid-template-columns:1fr}}

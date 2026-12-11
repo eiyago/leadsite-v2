@@ -1,4 +1,6 @@
 'use strict';
+/* valor do lead em reais (leads em dólar/euro/peso vêm de js/cambio.js; sem ele, valor como está) */
+const LVbrl = (v, l) => (globalThis.emBRL ? globalThis.emBRL(v, l) : Number(v || 0));
 /* J.A.R.V.I.S. — núcleo compartilhado (Lead Site V2 e app JARVIS)
    Dados reais: clima (Open-Meteo), cotações (AwesomeAPI + PTAX do Banco Central), notícias (g1 via rss2json).
    Voz: Web Speech API (vozes do sistema/navegador). Microfone: reconhecimento de fala do navegador.
@@ -138,8 +140,8 @@ const JV = (() => {
       fechadas: crm.filter((l) => l.stage === 'convertido').length,
       pagamentoPendente: crm.filter((l) => l.stage === 'convertido' && l.pagamento !== 'confirmado').length,
       vendasHoje: pagos.filter((l) => mesmoDia(l.pagoEm, hoje)).length,
-      recebidoHoje: pagos.filter((l) => mesmoDia(l.pagoEm, hoje)).reduce((a, l) => a + Number(l.valorPago ?? l.valor ?? 0), 0),
-      recebidoTotal: pagos.reduce((a, l) => a + Number(l.valorPago ?? l.valor ?? 0), 0),
+      recebidoHoje: pagos.filter((l) => mesmoDia(l.pagoEm, hoje)).reduce((a, l) => a + LVbrl(l.valorPago ?? l.valor ?? 0, l), 0),
+      recebidoTotal: pagos.reduce((a, l) => a + LVbrl(l.valorPago ?? l.valor ?? 0, l), 0),
       quentes: crm.filter((l) => l.temp === 'quente' && l.stage === 'base').length,
       robo: await robo(),
     };
@@ -169,9 +171,9 @@ const JV = (() => {
   function realizado(metrica, [ini, fim]) {
     const dentro = (iso) => iso && new Date(iso) >= ini && new Date(iso) < fim;
     const crm = Object.values(lerLS('lv2_crm', {}));
-    if (metrica === 'recebido') return crm.filter((l) => l.pagamento === 'confirmado' && dentro(l.pagoEm)).reduce((a, l) => a + Number(l.valorPago ?? l.valor ?? 0), 0);
+    if (metrica === 'recebido') return crm.filter((l) => l.pagamento === 'confirmado' && dentro(l.pagoEm)).reduce((a, l) => a + LVbrl(l.valorPago ?? l.valor ?? 0, l), 0);
     const fechadas = crm.filter((l) => l.stage === 'convertido' && dentro((l.hist || []).filter((h) => h.stage === 'convertido').at(-1)?.at));
-    if (metrica === 'fechado') return fechadas.reduce((a, l) => a + Number(l.valor || 0), 0);
+    if (metrica === 'fechado') return fechadas.reduce((a, l) => a + LVbrl(l.valor || 0, l), 0);
     return fechadas.length; // sites
   }
   function progressoMeta(m = metas().atual) {

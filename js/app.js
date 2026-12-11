@@ -33,10 +33,10 @@ function renderKpis() {
   const all = Object.values(S.crm);
   const ganhos = all.filter((l) => l.stage === 'convertido');
   const abord = all.filter((l) => l.stage !== 'base').length;
-  const receita = ganhos.reduce((a, l) => a + Number(l.valor || S.cfg.preco || 0), 0);
+  const receita = ganhos.reduce((a, l) => a + emBRL(l.valor || S.cfg.preco || 0, l), 0);
   const mrr = ganhos.reduce((a, l) => a + Number(l.mensal ?? S.cfg.mensalidade ?? 0), 0);
   const conv = abord ? Math.round((ganhos.length / abord) * 100) : 0;
-  const recebido = all.filter((l) => l.pagamento === 'confirmado').reduce((a, l) => a + Number(l.valorPago ?? l.valor ?? 0), 0);
+  const recebido = all.filter((l) => l.pagamento === 'confirmado').reduce((a, l) => a + emBRL(l.valorPago ?? l.valor ?? 0, l), 0);
   $('#kpis').innerHTML = [
     ['No CRM', all.length], ['Abordados', abord], ['Conversão', conv + '%'], ['Fechado', money(receita)], ['Recebido', money(recebido)], ['Recorrente/mês', money(mrr)],
   ].map(([k, v]) => `<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join('');
@@ -47,12 +47,14 @@ function renderKpis() {
 /* ---------------- rotas ---------------- */
 function route() {
   const v = (location.hash.match(/#\/(\w+)/) || [])[1] || 'visao';
-  $$('.view').forEach((s) => (s.hidden = s.id !== 'view-' + v));
+  S.mercado = v === 'en' || v === 'es' ? v : 'br';
+  const tela = S.mercado !== 'br' ? 'pipeline' : v;
+  $$('.view').forEach((s) => (s.hidden = s.id !== 'view-' + tela));
   $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === v));
   document.dispatchEvent(new CustomEvent('lv:view', { detail: v })); // a visão geral (js/visao.js) escuta
   if (v === 'metas') renderMetas();
   if (v === 'insta') renderInsta();
-  if (v === 'pipeline') renderPipeline();
+  if (tela === 'pipeline') { renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
   if (v === 'config') renderConfig();
   if (v === 'buscar') $('#demoBanner').hidden = !!S.cfg.apiKey || !S.results.length;
 }
@@ -187,55 +189,71 @@ async function openWA(l, text) {
 }
 
 /* ---------------- robô vendedor (roda no seu PC) ---------------- */
-const roboBase = () => (S.cfg.roboUrl || 'http://localhost:3210').replace(/\/$/, '');
+const roboBase = (m = 'br') => { const M = Cambio.MERCADOS[m]; return (S.cfg[M.cfg] || 'http://localhost:' + M.porta).replace(/\/$/, ''); };
+/* puxa os leads dos robôs: Brasil (bot), English (bot-en) e Español (bot-es). Cada lead fica marcado com o mercado do robô de onde veio */
 async function syncRobo(silencioso) {
-  try {
-    const [st, leads] = await Promise.all([fetch(roboBase() + '/status').then((r) => r.json()), fetch(roboBase() + '/leads').then((r) => r.json())]);
-    const ordem = LV.STAGES.map((s) => s.id);
-    let novos = 0, atual = 0;
-    for (const b of leads) {
-      if (!b.stage) continue;
-      const cur = S.crm[b.id];
-      const extra = { resumoRobo: b.resumoRobo, conversa: b.conversa, etapaRobo: b.etapaRobo, linkRobo: b.linkPrevia, humano: b.humano };
-      if (!cur) {
-        const { stage, linkPrevia, ...rest } = b;
-        S.crm[b.id] = { ...rest, ...extra, why: [], stage, notas: [], hist: [{ stage, at: LV.now() }], createdAt: b.abordadoEm || LV.now(), lastContact: b.abordadoEm, valor: S.cfg.preco, mensal: S.cfg.mensalidade, robo: true };
-        novos++;
-      } else {
-        // banco de mídia do robô (logo, fotos reais, avaliações escritas, preços) tem prioridade sobre o que estava vazio no app
-        const tem = (a) => Array.isArray(a) && a.length;
-        Object.assign(cur, extra, {
-          fotos: tem(b.fotos) ? b.fotos : cur.fotos, avaliacoes: tem(b.avaliacoes) ? b.avaliacoes : cur.avaliacoes, horarios: cur.horarios || b.horarios,
-          resumo: cur.resumo || b.resumo, sx: { ...(b.sx || {}), ...(cur.sx || {}) }, robo: true,
-        });
-        if (!['convertido', 'perdido'].includes(cur.stage) && ordem.indexOf(b.stage) > ordem.indexOf(cur.stage)) { setStage(cur.id, b.stage); atual++; }
-        if (b.stage === 'perdido' && cur.stage !== 'perdido' && cur.stage !== 'convertido') { setStage(cur.id, 'perdido'); atual++; }
+  const ordem = LV.STAGES.map((s) => s.id);
+  let novos = 0, atual = 0; const st = {};
+  await Promise.all(Object.keys(Cambio.MERCADOS).map(async (m) => {
+    try {
+      const [s1, leads] = await Promise.all([fetch(roboBase(m) + '/status').then((r) => r.json()), fetch(roboBase(m) + '/leads').then((r) => r.json())]);
+      st[m] = s1;
+      const moedas = [...new Set(leads.map((b) => b.moeda).filter(Boolean))]; if (moedas.length) await Cambio.atualizar(moedas);
+      for (const b of leads) {
+        if (!b.stage) continue;
+        const cur = S.crm[b.id];
+        const extra = { resumoRobo: b.resumoRobo, conversa: b.conversa, etapaRobo: b.etapaRobo, linkRobo: b.linkPrevia, humano: b.humano, mercado: m };
+        if (b.moeda) extra.moeda = String(b.moeda).toUpperCase();
+        if (!cur) {
+          const { stage, linkPrevia, ...rest } = b;
+          const l = { ...rest, ...extra, why: [], stage, notas: [], hist: [{ stage, at: LV.now() }], createdAt: b.abordadoEm || LV.now(), lastContact: b.abordadoEm, mensal: m === 'br' ? S.cfg.mensalidade : 0, robo: true };
+          l.valor = b.valor != null ? Number(b.valor) : (Cambio.precoPadrao(l, S.cfg.preco) ?? undefined);
+          S.crm[b.id] = l; novos++;
+        } else {
+          const tem = (a) => Array.isArray(a) && a.length;
+          Object.assign(cur, extra, {
+            fotos: tem(b.fotos) ? b.fotos : cur.fotos, avaliacoes: tem(b.avaliacoes) ? b.avaliacoes : cur.avaliacoes, horarios: cur.horarios || b.horarios,
+            resumo: cur.resumo || b.resumo, sx: { ...(b.sx || {}), ...(cur.sx || {}) }, robo: true,
+          });
+          if (m !== 'br' && b.valor != null && cur.stage !== 'convertido') cur.valor = Number(b.valor);
+          if (!['convertido', 'perdido'].includes(cur.stage) && ordem.indexOf(b.stage) > ordem.indexOf(cur.stage)) { setStage(cur.id, b.stage); atual++; }
+          if (b.stage === 'perdido' && cur.stage !== 'perdido' && cur.stage !== 'convertido') { setStage(cur.id, 'perdido'); atual++; }
+        }
       }
-    }
-    saveCRM();
-    $('#roboStatus').textContent = `🤖 ${st.conectado ? 'online' : 'WhatsApp desconectado'}${st.pausado ? ' · pausado' : ''} · hoje ${st.hoje}/${st.cota} · ${st.responderam} responderam · ${st.prontos} p/ fechar`;
-    if (!$('#view-pipeline').hidden) renderPipeline();
-    if (!silencioso || novos || atual) toast(`Robô: ${novos} novos, ${atual} atualizados`);
-  } catch {
-    $('#roboStatus').textContent = '🤖 offline';
-    if (!silencioso) toast('Robô não encontrado. Ele está ligado neste computador?');
-  }
+    } catch { st[m] = null; }
+  }));
+  saveCRM();
+  const m = S.mercado || 'br', s0 = st[m];
+  $('#roboStatus').textContent = s0 ? `🤖 ${s0.conectado ? 'online' : 'WhatsApp desconectado'}${s0.pausado ? ' · pausado' : ''} · hoje ${s0.hoje}/${s0.cota} · ${s0.responderam} responderam · ${s0.prontos} p/ fechar` : `🤖 robô ${Cambio.MERCADOS[m].nome} offline`;
+  if (!$('#view-pipeline').hidden) renderPipeline();
+  if (!silencioso || novos || atual) toast(st.br || st.en || st.es ? `Robôs: ${novos} novos, ${atual} atualizados` : 'Robô não encontrado. Ele está ligado neste computador?');
+}
+/* cabeçalho das abas Nexo English / Español: quantos leads e quanto fechou na moeda de cada um */
+function renderMercHead(lista) {
+  const el = $('#mercHead'); const m = S.mercado || 'br'; el.hidden = m === 'br'; if (m === 'br') return;
+  const M = Cambio.MERCADOS[m]; const ganhos = lista.filter((l) => l.stage === 'convertido');
+  const porMoeda = {}; for (const l of ganhos) { const c = Cambio.moedaDe(l); porMoeda[c] = (porMoeda[c] || 0) + Number(l.valor || 0); }
+  const fech = Object.entries(porMoeda).map(([c, v]) => Cambio.fmt(v, c)).join(' + ') || '—';
+  const preco = m === 'en' ? 'US$ 420 · € 360 · outra moeda = R$ 600' : '€ 360 na Espanha · R$ 500 na moeda local na América Latina';
+  el.innerHTML = `<div><h2>${esc(M.nome)}</h2><p class="muted small">${lista.length} leads · ${ganhos.length} vendas · fechado ${esc(fech)}</p></div><p class="muted small">Preço: ${preco}</p>`;
 }
 
 /* ---------------- pipeline ---------------- */
 function renderPipeline() {
   const q = ($('#crmSearch').value || '').toLowerCase();
-  const all = Object.values(S.crm).filter((l) => !q || `${l.nome} ${l.cidade} ${l.telefone} ${l.categoria}`.toLowerCase().includes(q));
-  const due = Object.values(S.crm).filter(isDue);
-  const base = Object.values(S.crm).filter((l) => l.stage === 'base' && l.wa);
-  const hoje = Object.values(S.crm).filter((l) => l.agenda && new Date(l.agenda).toDateString() === new Date().toDateString());
+  const doMercado = Object.values(S.crm).filter((l) => Cambio.mercadoDe(l) === (S.mercado || 'br'));
+  renderMercHead(doMercado);
+  const all = doMercado.filter((l) => !q || `${l.nome} ${l.cidade} ${l.telefone} ${l.categoria}`.toLowerCase().includes(q));
+  const due = doMercado.filter(isDue);
+  const base = doMercado.filter((l) => l.stage === 'base' && l.wa);
+  const hoje = doMercado.filter((l) => l.agenda && new Date(l.agenda).toDateString() === new Date().toDateString());
   $('#todo').innerHTML = `
     <div class="panel"><span class="n">${base.length}</span><p>leads na Base prontos para a 1ª abordagem</p><button class="btn wa" data-q="base" ${base.length ? '' : 'disabled'}>Abordar</button></div>
     <div class="panel"><span class="n" style="color:var(--hot)">${due.length}</span><p>precisam de follow-up hoje</p><button class="btn wa" data-q="due" ${due.length ? '' : 'disabled'}>Fazer follow-up</button></div>
     <div class="panel"><span class="n">${hoje.length}</span><p>reuniões marcadas para hoje</p></div>`;
   $('#kanban').innerHTML = LV.STAGES.map((st) => {
     const items = all.filter((l) => l.stage === st.id).sort((a, b) => b.score - a.score);
-    const tot = items.reduce((a, l) => a + Number(l.valor || 0), 0);
+    const tot = items.reduce((a, l) => a + emBRL(l.valor || 0, l), 0);
     return `<div class="col" data-stage="${st.id}">
       <h3>${st.label} <small>${items.length}${st.id === 'convertido' && tot ? ' · ' + money(tot) : ''}</small></h3>
       ${items.map((l) => `<div class="kc ${l.temp}" draggable="true" data-id="${esc(l.id)}">
@@ -273,8 +291,9 @@ function bindKanban() {
   $('#todo').addEventListener('click', (e) => {
     const b = e.target.closest('[data-q]'); if (!b) return;
     const all = Object.values(S.crm);
-    if (b.dataset.q === 'base') startQueue(all.filter((l) => l.stage === 'base' && l.wa).sort((a, b) => b.score - a.score));
-    else startQueue(all.filter(isDue), 'followup1');
+    const doM = all.filter((l) => Cambio.mercadoDe(l) === (S.mercado || 'br'));
+    if (b.dataset.q === 'base') startQueue(doM.filter((l) => l.stage === 'base' && l.wa).sort((a, b) => b.score - a.score));
+    else startQueue(doM.filter(isDue), 'followup1');
   });
 }
 
@@ -364,7 +383,7 @@ async function efetivar(l) {
     await LV.officialLink(S.cfg, l);
     l.efetivado = LV.now();
     if (l.stage !== 'convertido') setStage(l.id, 'convertido');
-    if (l.robo) fetch(roboBase() + '/convertido/' + encodeURIComponent(l.id), { method: 'POST' }).catch(() => { /* robô desligado */ });
+    if (l.robo) fetch(roboBase(Cambio.mercadoDe(l)) + '/convertido/' + encodeURIComponent(l.id), { method: 'POST' }).catch(() => { /* robô desligado */ });
     saveCRM(); LV.webhook(S.cfg, 'site.efetivado', l);
     toast('Site efetivado! Agora é oficialmente do cliente.');
   } catch (e) {
@@ -718,8 +737,8 @@ function renderMetas() {
   const ganhos = all.filter((l) => l.stage === 'convertido');
   const abord = all.filter((l) => l.stage !== 'base').length;
   const negoc = all.filter((l) => l.stage === 'agendado' || l.stage === 'followup').length;
-  const recebido = all.filter((l) => l.pagamento === 'confirmado').reduce((a, l) => a + Number(l.valorPago ?? l.valor ?? 0), 0);
-  const fechado = ganhos.reduce((a, l) => a + Number(l.valor || S.cfg.preco || 0), 0);
+  const recebido = all.filter((l) => l.pagamento === 'confirmado').reduce((a, l) => a + emBRL(l.valorPago ?? l.valor ?? 0, l), 0);
+  const fechado = ganhos.reduce((a, l) => a + emBRL(l.valor || S.cfg.preco || 0, l), 0);
   const diasRest = Math.max(1, Math.ceil((m.fim - Date.now()) / 864e5));
   const falta = Math.max(0, m.valor - m.atual);
   const ritmo = falta ? `${fmt(Math.ceil(falta / diasRest))}/dia nos próximos ${diasRest} dia${diasRest > 1 ? 's' : ''}` : 'Meta batida 🏆';
@@ -757,7 +776,7 @@ function bindMetas() {
 /* ---------------- configurações ---------------- */
 function renderConfig() {
   const f = $('#cfgForm');
-  ['apiKey', 'meuNome', 'empresa', 'meuWhats', 'preco', 'mensalidade', 'followupDias', 'webhook', 'demoBase', 'roboUrl'].forEach((k) => (f.elements[k].value = S.cfg[k] ?? ''));
+  ['apiKey', 'meuNome', 'empresa', 'meuWhats', 'preco', 'mensalidade', 'followupDias', 'webhook', 'demoBase', 'roboUrl', 'roboUrlEn', 'roboUrlEs'].forEach((k) => (f.elements[k].value = S.cfg[k] ?? ''));
   f.elements.encurtar.checked = S.cfg.encurtar !== false;
   $('#tplEditor').innerHTML = Object.entries(LV.TEMPLATES).map(([k, t]) =>
     `<div class="tplrow"><b>${t.label}</b><textarea rows="5" data-tpl="${k}">${esc(S.cfg.templates?.[k] || t.text)}</textarea></div>`).join('');
@@ -767,7 +786,7 @@ function bindConfig() {
   f.onsubmit = (e) => {
     e.preventDefault();
     const c = { ...S.cfg };
-    ['apiKey', 'meuNome', 'empresa', 'meuWhats', 'webhook', 'demoBase', 'roboUrl'].forEach((k) => (c[k] = f.elements[k].value.trim()));
+    ['apiKey', 'meuNome', 'empresa', 'meuWhats', 'webhook', 'demoBase', 'roboUrl', 'roboUrlEn', 'roboUrlEs'].forEach((k) => (c[k] = f.elements[k].value.trim()));
     ['preco', 'mensalidade', 'followupDias'].forEach((k) => (c[k] = Number(f.elements[k].value) || 0));
     c.encurtar = f.elements.encurtar.checked;
     c.templates = {};
