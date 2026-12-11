@@ -11,6 +11,7 @@ import { salvarMidia } from './midia.js';
 import { criarAcesso, acessoDe } from './acesso.js';
 import { tabelaNova, fechamento } from './funil.js';
 import { prepararTxt, frioTxt, lerDirect, retornoTxt, aprendizado } from './txt.js';
+import { painelMapa } from './mapa.js';
 import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil, dizer, previaWhatsapp, mandarAudio, temAudio } from './robo.js';
 /* padrão de personalização (07/12): nenhuma conversa começa e nenhuma prévia sai sem logo, fotos, avaliações e serviços reais da empresa */
 const foraDoPadrao = (l) => [!l.sx?.lg && 'logo', (l.fotos?.length || 0) < 4 && 'fotos (4+)', !l.avaliacoes?.length && 'avaliações escritas', !l.sx?.sv?.length && 'serviços',
@@ -56,6 +57,7 @@ export function iniciarServidor() {
       if (!q) return send({ conectado: conectado(), img: '' });
       return QRCode.toDataURL(q, { margin: 1, width: 600 }).then((img) => send({ conectado: false, img })).catch(() => send({ conectado: false, img: '' }));
     }
+    if (url.pathname === '/mapa') return send(painelMapa()); // visão geral do painel: totais por cidade, dia e canal
     if (url.pathname === '/leads') return send(DB.leads().filter((l) => ETAPA[l.etapa]).map(paraApp));
     if (url.pathname === '/status') {
       const t = agoraBR(); const all = DB.leads();

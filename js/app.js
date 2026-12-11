@@ -46,9 +46,10 @@ function renderKpis() {
 
 /* ---------------- rotas ---------------- */
 function route() {
-  const v = (location.hash.match(/#\/(\w+)/) || [])[1] || 'metas';
+  const v = (location.hash.match(/#\/(\w+)/) || [])[1] || 'visao';
   $$('.view').forEach((s) => (s.hidden = s.id !== 'view-' + v));
   $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === v));
+  document.dispatchEvent(new CustomEvent('lv:view', { detail: v })); // a visão geral (js/visao.js) escuta
   if (v === 'metas') renderMetas();
   if (v === 'insta') renderInsta();
   if (v === 'pipeline') renderPipeline();
