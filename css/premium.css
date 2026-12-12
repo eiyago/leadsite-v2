@@ -78,3 +78,14 @@
 #dispBox .disp-req label{display:flex!important;flex-direction:row!important;gap:8px;align-items:flex-start;text-align:left;margin:0}
 #dispBox .disp-req input{width:auto!important;flex:none;margin:3px 0 0;min-height:0;height:auto}
 #dispBox .disp-req input[type=checkbox]{inline-size:16px!important;width:16px!important;min-width:16px!important;max-width:16px!important;flex:0 0 16px!important;padding:0!important;appearance:auto}
+
+/* biblioteca de prévias Premium (js/bib-painel.js) */
+.bib{margin-bottom:22px}.bib h3{margin:0 0 4px}.bib h4{margin:22px 0 8px;font-size:15px}
+.bib-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.bib-lk{display:inline-flex;align-items:center;gap:4px;margin-right:12px}.bib-lk a{font-weight:700}
+.bib-cp{background:none;border:1px solid var(--line,#ffffff22);border-radius:6px;color:inherit;opacity:.7;font-size:11px;padding:2px 6px;cursor:pointer}.bib-cp:hover{opacity:1}
+.bib-st{border:1px solid var(--line,#ffffff22);border-radius:99px;background:none;color:inherit;padding:4px 10px;font-size:12px;cursor:pointer}.bib-st.ok{background:#1f7a4a;border-color:#1f7a4a;color:#fff}
+.bib-novo label,.bib-sel label{display:inline-flex;gap:8px;align-items:center;font-size:13px}.bib-novo input{min-width:280px}
+.bib-sel{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px}.bib-link{margin-top:8px;font-size:13px;word-break:break-all}
+.bib-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.bib-av{margin:8px 0 0;font-size:13px;color:#f5b84a}
+.bib-est{max-width:240px}

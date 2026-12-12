@@ -13,41 +13,38 @@
 <body>
 <script src="js/niches.js?v=1216"></script>
 <script src="js/niches-en.js?v=1216"></script>
-<script src="js/site.js?v=1218"></script>
-<script src="js/site-pro.js?v=1218"></script>
+<script src="js/site.js?v=1219"></script>
+<script src="js/site-pro.js?v=1219"></script>
+<script src="js/biblioteca.js?v=1219"></script>
 <script>
-/* Vitrine dos modelos Pro. Negócios de EXEMPLO (nome e fotos de banco), sem nota, avaliações ou números inventados.
-   O botão de cada modelo chama a Nexo pedindo um site igual. */
+/* PREMIUM PREVIEW LIBRARY: vitrine das prévias genéricas (js/biblioteca.js). Uma prévia por modelo e idioma:
+   modelos.html?m=<modelo>&l=pt|en|es. Negócios de EXEMPLO (nome e fotos de banco), sem nota, avaliações ou números.
+   O botão de cada modelo chama a Nexo pedindo um site igual. A versão personalizada só é feita depois do pagamento. */
 (function () {
-  var NEXO = '554588147585';
-  var U = function (id) { return 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=1600&q=80'; };
-  var M = {
-    dental: { v: 12139, vit: 'Sorriso Pro', n: 'Clínica Sorriso', c: 'Clínica odontológica', k: 'odonto', ph: ['1629909613654-28e377c37b09', '1609840114035-3c981b782dfe', '1606811971618-4486d14f3f99', '1588776814546-1ffcf47267a5'] },
-    burger: { v: 24785, vit: 'Brasa Pro', n: 'Brasa Burger', c: 'Hamburgueria', k: 'hamburgueria', ph: ['1586190848861-99aa4a171e90', '1568901346375-23c9450c58cd', '1571091718767-18b5b1457add', '1550547660-d9450f859349'] },
-    auto: { v: 35540, vit: 'Motor Pro', n: 'Motor Garage', c: 'Oficina mecânica', k: 'oficina', ph: ['1494976388531-d1058494cdd8', '1580273916550-e323be2ae537', '1625047509248-ec889cbff17f', '1605559424843-9e4c228bf1c2'] },
-    detail: { v: 47833, vit: 'Gloss Pro', n: 'Gloss Detail', c: 'Estética automotiva', k: 'oficina', ph: ['1520340356584-f9917d1eea6f', '1607860108855-64acf2078ed9', '1492144534655-ae79c964c9d7', '1503376780353-7e6692767b70'] },
-    barber: { v: 43242, vit: 'Navalha Pro', n: 'Navalha', c: 'Barbearia', k: 'barbearia', ph: ['1585747860715-2ba37e788b70', '1503951914875-452162b0f3f1', '1621605815971-fbc98d665033', '1599351431202-1e0f0137899a'] },
-    fitness: { v: 52317, vit: 'Pulse Pro', n: 'Pulse Gym', c: 'Academia', k: 'academia', ph: ['1534438327276-14e5300c3a48', '1517836357463-d25dfeac3438', '1571019613454-1cb2f99b2d8b', '1540497077202-7c8a3999166f'] },
-  };
-  /* vídeos gratuitos do Mixkit (licença livre para uso comercial) */
-  var VID = function (id) { return 'https://assets.mixkit.co/videos/' + id + '/' + id + '-720.mp4'; };
+  var NEXO = '554588147585', BIB = NX_BIB, M = BIB.B;
+  var q = new URLSearchParams(location.search), key = q.get('m'), lg = BIB.LGS.indexOf(q.get('l')) >= 0 ? q.get('l') : 'pt';
+  var TXT = {
+    pt: { volta: '← Modelos', demo: 'Demonstração', modelo: 'Modelo', logo: 'Testar com a sua logo', troca: 'Trocar logo', nome: 'Nome do negócio', limpa: 'Limpar', quero: 'Quero esse', msg: 'Oi! Vi o modelo {m} da Nexo Digital e quero um site assim para o meu negócio.',
+      h1: 'Sites Pro, com movimento de cinema.', p: 'Um modelo para cada segmento. Depois da contratação, a gente monta com a sua marca, as suas fotos e os seus serviços.', ver: 'Ver modelo', rod: 'Nomes e fotos destes modelos são de exemplo. As prévias são demonstrações.', fala: 'Falar com a Nexo', falaMsg: 'Oi! Vi os modelos Pro da Nexo Digital e quero saber mais.' },
+    en: { volta: '← Templates', demo: 'Demo', modelo: 'Template', logo: 'Try your logo', troca: 'Change logo', nome: 'Business name', limpa: 'Clear', quero: 'I want this', msg: 'Hi! I saw the {m} template by Nexo Digital and I want a website like this.',
+      h1: 'Pro websites with cinematic motion.', p: 'One template per industry. Once you sign up, we build it with your brand, your photos and your services.', ver: 'View template', rod: 'Names and photos in these templates are examples. Previews are demos.', fala: 'Talk to Nexo', falaMsg: 'Hi! I saw the Nexo Digital Pro templates and want to know more.' },
+    es: { volta: '← Modelos', demo: 'Demostración', modelo: 'Modelo', logo: 'Probar con tu logo', troca: 'Cambiar logo', nome: 'Nombre del negocio', limpa: 'Borrar', quero: 'Lo quiero', msg: '¡Hola! Vi el modelo {m} de Nexo Digital y quiero una web así para mi negocio.',
+      h1: 'Webs Pro, con movimiento de cine.', p: 'Un modelo para cada sector. Tras la contratación, lo armamos con tu marca, tus fotos y tus servicios.', ver: 'Ver modelo', rod: 'Los nombres y fotos de estos modelos son de ejemplo. Las vistas previas son demostraciones.', fala: 'Hablar con Nexo', falaMsg: '¡Hola! Vi los modelos Pro de Nexo Digital y quiero saber más.' },
+  }[lg];
+  var esc = function (x) { return String(x || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var lgQ = lg === 'pt' ? '' : '&l=' + lg;
   /* "teste com a sua logo": a logo e o nome ficam só neste navegador (sessionStorage), nada é enviado */
   var meu = {}; try { meu = JSON.parse(sessionStorage.getItem('nxMarca') || '{}'); } catch (e) {}
-  function dados(key, cheio) {
-    var m = M[key], d = { n: m.n, c: m.c, ci: 'São Paulo, SP', k: m.k, pro: key, vit: m.vit, tw: NEXO, ph: m.ph.map(U), hb: U(m.ph[0]) };
-    if (cheio) { d.hv = VID(m.v); if (meu.lg) d.lg = meu.lg; if (meu.n) d.n = meu.n; }
-    return d;
-  }
-  var key = new URLSearchParams(location.search).get('m');
   if (key && M[key]) {
-    /* página inteira do modelo, com uma barra para voltar e pedir o site */
-    var html = LSite.page(dados(key, true), { exported: true }).replace('<meta name="robots"', '<meta name="x"');
+    var d = BIB.dados(key, lg, true, NEXO); if (meu.lg) d.lg = meu.lg; if (meu.n) d.n = meu.n;
+    /* página inteira do modelo, marcada como demonstração, com uma barra para voltar e pedir o site */
+    var html = LSite.page(d, { exported: true }).replace('<meta name="robots"', '<meta name="x"');
     var barra = '<div class="nx-barra" style="position:fixed;z-index:99;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:6px 6px 6px 16px;border-radius:99px;background:#000d;color:#fff;font:600 13px system-ui;backdrop-filter:blur(12px);border:1px solid #ffffff2a;white-space:nowrap;max-width:calc(100vw - 20px);overflow-x:auto">' +
-      '<a href="modelos.html" style="color:#fff;text-decoration:none">← Modelos</a><span class="nx-m" style="opacity:.6">Modelo ' + M[key].vit + '</span>' +
-      '<label style="cursor:pointer;border:1px solid #ffffff40;border-radius:99px;padding:7px 12px">' + (meu.lg ? 'Trocar logo' : 'Testar com a sua logo') + '<input type="file" accept="image/*" id="nxLogo" hidden></label>' +
-      '<input id="nxNome" placeholder="Nome do negócio" value="' + String(meu.n || '').replace(/[&<>"]/g, '') + '" style="width:150px;background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;color:#fff;padding:7px 12px;font:inherit">' +
-      (meu.lg || meu.n ? '<button id="nxLimpa" type="button" style="background:none;border:0;color:#fff;opacity:.7;font:inherit;cursor:pointer">Limpar</button>' : '') +
-      '<a href="https://wa.me/' + NEXO + '?text=' + encodeURIComponent('Oi! Vi o modelo ' + M[key].vit + ' da Nexo Digital e quero um site assim para o meu negócio.') + '" target="_blank" rel="noopener" style="background:#fff;color:#000;border-radius:99px;padding:8px 14px;text-decoration:none">Quero esse</a></div>';
+      '<a href="modelos.html' + (lg === 'pt' ? '' : '?l=' + lg) + '" style="color:#fff;text-decoration:none">' + TXT.volta + '</a><span class="nx-m" style="opacity:.6">' + TXT.demo + ' · ' + TXT.modelo + ' ' + M[key].vit + '</span>' +
+      '<label style="cursor:pointer;border:1px solid #ffffff40;border-radius:99px;padding:7px 12px">' + (meu.lg ? TXT.troca : TXT.logo) + '<input type="file" accept="image/*" id="nxLogo" hidden></label>' +
+      '<input id="nxNome" placeholder="' + TXT.nome + '" value="' + esc(meu.n) + '" style="width:150px;background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;color:#fff;padding:7px 12px;font:inherit">' +
+      (meu.lg || meu.n ? '<button id="nxLimpa" type="button" style="background:none;border:0;color:#fff;opacity:.7;font:inherit;cursor:pointer">' + TXT.limpa + '</button>' : '') +
+      '<a href="https://wa.me/' + NEXO + '?text=' + encodeURIComponent(TXT.msg.replace('{m}', M[key].vit)) + '" target="_blank" rel="noopener" style="background:#fff;color:#000;border-radius:99px;padding:8px 14px;text-decoration:none">' + TXT.quero + '</a></div>';
     var js = '<scr' + 'ipt>(function(){var S=function(o){var a={};try{a=JSON.parse(sessionStorage.getItem("nxMarca")||"{}")}catch(e){}for(var k in o)a[k]=o[k];sessionStorage.setItem("nxMarca",JSON.stringify(a));location.reload()};' +
       'var f=document.getElementById("nxLogo");f.onchange=function(){var x=f.files[0];if(!x)return;var im=new Image();im.onload=function(){var k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S({lg:c.toDataURL("image/png")})};im.src=URL.createObjectURL(x)};' +
       'var n=document.getElementById("nxNome");n.onchange=function(){S({n:n.value.trim().slice(0,40)})};' +
@@ -56,17 +53,18 @@
     document.open(); document.write(html); document.close();
     return;
   }
-  document.write('<style>:root{--bg:#07080a;--ink:#f2f2f0;--mut:#9a9ca3;--line:#ffffff1a;--ac:#e8ff5a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}.wrap{width:min(1240px,100% - 40px);margin:0 auto}header{padding:64px 0 34px}header img{height:30px;width:auto;display:block;margin-bottom:34px}h1{font:800 clamp(38px,6vw,76px)/1 system-ui;letter-spacing:-.035em;margin:0;max-width:900px;text-wrap:balance}header p{color:var(--mut);font-size:18px;max-width:620px;margin:18px 0 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px;padding-bottom:80px}.card{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#0d0e11;transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s}.card:hover{transform:translateY(-4px);border-color:#ffffff40}.th{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000}.th iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform:scale(var(--k,.3));transform-origin:0 0;pointer-events:none}.b{padding:18px 20px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}.b h2{font:700 20px/1.1 system-ui;margin:0}.b span{color:var(--mut);font-size:14px}.bt{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:99px;background:var(--ink);color:#000;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--mut);font-size:14px}footer a{color:var(--ink)}</style><header class="wrap"><img src="nexo/nexo-previa.png" alt="Nexo Digital"><h1>Sites Pro, com movimento de cinema.</h1><p>Um modelo para cada segmento. A gente monta com a sua marca, as suas fotos e os seus serviços: o site sai com a cara do seu negócio.</p></header><main class="wrap grid" id="g"></main><footer class="wrap">Nomes e fotos destes modelos são de exemplo. <a href="https://wa.me/' + NEXO + '?text=' + encodeURIComponent('Oi! Vi os modelos Pro da Nexo Digital e quero saber mais.') + '" target="_blank" rel="noopener">Falar com a Nexo</a></footer>');
+  var abas = BIB.LGS.map(function (x) { return '<a href="modelos.html' + (x === 'pt' ? '' : '?l=' + x) + '"' + (x === lg ? ' aria-current="true"' : '') + '>' + { pt: 'Português', en: 'English', es: 'Español' }[x] + '</a>'; }).join('');
+  document.write('<style>:root{--bg:#07080a;--ink:#f2f2f0;--mut:#9a9ca3;--line:#ffffff1a;--ac:#e8ff5a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}.wrap{width:min(1240px,100% - 40px);margin:0 auto}header{padding:64px 0 34px}header img{height:30px;width:auto;display:block;margin-bottom:34px}h1{font:800 clamp(38px,6vw,76px)/1 system-ui;letter-spacing:-.035em;margin:0;max-width:900px;text-wrap:balance}header p{color:var(--mut);font-size:18px;max-width:620px;margin:18px 0 0}.abas{display:flex;gap:6px;margin-top:26px;flex-wrap:wrap}.abas a{color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:14px;font-weight:600}.abas a[aria-current]{color:#000;background:var(--ink);border-color:var(--ink)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px;padding-bottom:80px}@media(max-width:420px){.grid{grid-template-columns:1fr}}.card{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#0d0e11;transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s}.card:hover{transform:translateY(-4px);border-color:#ffffff40}.th{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000}.th iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform:scale(var(--k,.3));transform-origin:0 0;pointer-events:none}.b{padding:18px 20px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}.b h2{font:700 20px/1.1 system-ui;margin:0}.b span{color:var(--mut);font-size:14px}.bt{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:99px;background:var(--ink);color:#000;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--mut);font-size:14px}footer a{color:var(--ink)}</style><header class="wrap"><img src="nexo/nexo-previa.png" alt="Nexo Digital"><h1>' + TXT.h1 + '</h1><p>' + TXT.p + '</p><nav class="abas">' + abas + '</nav></header><main class="wrap grid" id="g"></main><footer class="wrap">' + TXT.rod + ' <a href="https://wa.me/' + NEXO + '?text=' + encodeURIComponent(TXT.falaMsg) + '" target="_blank" rel="noopener">' + TXT.fala + '</a></footer>');
   addEventListener('DOMContentLoaded', function () {
     var g = document.getElementById('g');
     Object.keys(M).forEach(function (k) {
       var a = document.createElement('article'); a.className = 'card';
-      a.innerHTML = '<div class="th"></div><div class="b"><div><h2>' + M[k].vit + '</h2><span>' + M[k].c + '</span></div><a class="bt" href="modelos.html?m=' + k + '">Ver modelo</a></div>';
+      a.innerHTML = '<div class="th"></div><div class="b"><div><h2>' + M[k].vit + '</h2><span>' + esc((M[k][lg] || M[k].pt).c) + '</span></div><a class="bt" href="modelos.html?m=' + k + lgQ + '">' + TXT.ver + '</a></div>';
       g.appendChild(a);
       var th = a.querySelector('.th'), f = document.createElement('iframe');
       f.setAttribute('loading', 'lazy'); f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.title = M[k].vit;
       th.style.setProperty('--k', th.clientWidth / 1280);
-      f.srcdoc = LSite.page(dados(k), { exported: true }); th.appendChild(f);
+      f.srcdoc = LSite.page(BIB.dados(k, lg, false, NEXO), { exported: true }); th.appendChild(f);
     });
     addEventListener('resize', function () { document.querySelectorAll('.th').forEach(function (t) { t.style.setProperty('--k', t.clientWidth / 1280); }); });
   });

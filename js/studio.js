@@ -159,7 +159,7 @@
     if (msg) toast('Rascunho salvo. Nada foi publicado.');
   }
   /* disponibilidade (js/disponibilidade.js): modalidade ativa no mercado, ou projeto que já existia nela */
-  const podeMod = (l, mod) => !window.Disp || Disp.ativo(mercadoDe(l), mod) || Disp.jaTem(l, mod);
+  const podeMod = (l, mod) => (mod !== 'premium' || !window.BibPainel || BibPainel.podePersonalizar(l)) && (!window.Disp || Disp.ativo(mercadoDe(l), mod) || Disp.jaTem(l, mod));
   function gerar() {
     const w = W(); if (!w) return;
     if (!podeMod(S.crm[w.id], w.produto)) return toast(Disp.pode(S.crm[w.id], w.produto).msg);

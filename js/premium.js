@@ -293,6 +293,7 @@
       if (a === 'editar') { location.hash = '#/gerar'; return setTimeout(() => window.Studio?.abrir(l.id, 'studio'), 0); }
       /* regenerar: abre o Studio e pede uma nova rodada aos agentes; o resultado entra só no rascunho (dados, fotos e materiais ficam) */
       if (a === 'regenerar' || a === 'personalizar') {
+        if (window.BibPainel && !BibPainel.podePersonalizar(l)) return toast('Personalização libera depois do pagamento confirmado (Biblioteca › Projetos Premium)');
         location.hash = '#/gerar';
         return setTimeout(() => {
           window.Studio?.abrir(l.id, 'studio', { premium: true });
