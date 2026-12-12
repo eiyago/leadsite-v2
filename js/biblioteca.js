@@ -6,14 +6,32 @@
 var NX_BIB = (function () {
   var B = {
     /* ★ SIGNATURE: reprodução fiel das referências do dono (js/signature.js). Selo dourado na vitrine e no app. */
-    cargo: { id: 'S01', sig: true, vit: 'Cargo Signature', seg: 'Logística e transporte', re: /log[ií]stic|transport|frete|carga|armaz[eé]m|distribuidor|freight|trucking|warehouse/i, k: 'generico', ph: [],
+    cargo: { id: 'S01', sig: true, cat: 'log', vit: 'Cargo Signature', seg: 'Logística e transporte', re: /log[ií]stic|transport|frete|carga|armaz[eé]m|distribuidor|freight|trucking|warehouse/i, k: 'generico', ph: [],
       pt: { n: 'Cargo Group', c: 'Logística e transporte' }, en: { n: 'Cargo Group', c: 'Logistics & freight' }, es: { n: 'Cargo Group', c: 'Logística y transporte' } },
-    lumen: { id: 'S02', sig: true, vit: 'Lumen Signature', seg: 'Energia solar', re: /solar|fotovolt|painel solar|renewable/i, k: 'obras', ph: [],
+    lumen: { id: 'S02', sig: true, cat: 'energia', vit: 'Lumen Signature', seg: 'Energia solar', re: /solar|fotovolt|painel solar|renewable/i, k: 'obras', ph: [],
       pt: { n: 'Lumen Solar', c: 'Energia solar' }, en: { n: 'LumenRoof', c: 'Solar energy' }, es: { n: 'Lumen Solar', c: 'Energía solar' } },
-    denta: { id: 'S03', sig: true, vit: 'Denta Signature', seg: 'Odontologia estética', re: /odonto|dentist|dental|implante|ortodon/i, k: 'odonto', ph: [],
+    denta: { id: 'S03', sig: true, cat: 'saude', vit: 'Denta Signature', seg: 'Odontologia estética', re: /odonto|dentist|dental|implante|ortodon/i, k: 'odonto', ph: [],
       pt: { n: 'Denta', c: 'Clínica odontológica' }, en: { n: 'Denta', c: 'Dental clinic' }, es: { n: 'Denta', c: 'Clínica dental' } },
-    zenith: { id: 'S04', sig: true, vit: 'Zenith Signature', seg: 'Imobiliária', re: /imobili|im[oó]veis|corretor|incorporadora|realty|real estate|inmobiliari/i, k: 'imobiliaria', ph: [],
+    zenith: { id: 'S04', sig: true, cat: 'arq', vit: 'Zenith Signature', seg: 'Imobiliária', re: /imobili|im[oó]veis|corretor|incorporadora|realty|real estate|inmobiliari/i, k: 'imobiliaria', ph: [],
       pt: { n: 'Zenith Imóveis', c: 'Imobiliária' }, en: { n: 'Zenith Realty', c: 'Real estate' }, es: { n: 'Zenith Inmobiliaria', c: 'Inmobiliaria' } },
+    trilho: { id: 'S05', sig: true, cat: 'log', vit: 'Trilho Signature', seg: 'Logística ferroviária e rodoviária', re: /ferrovi|log[ií]stic|transport|frete|carga|freight|rail/i, k: 'generico', ph: [],
+      pt: { n: 'Trilho Log', c: 'Logística' }, en: { n: 'Trilho Freight', c: 'Logistics' }, es: { n: 'Trilho Log', c: 'Logística' } },
+    frete: { id: 'S06', sig: true, cat: 'log', vit: 'Frete Signature', seg: 'Agente de cargas e comércio exterior', re: /frete|despachante|aduan|comex|importa|exporta|freight|customs|aduana/i, k: 'generico', ph: [],
+      pt: { n: 'KV Cargas', c: 'Agente de cargas' }, en: { n: 'KV Freight', c: 'Freight forwarding' }, es: { n: 'KV Cargas', c: 'Agente de carga' } },
+    vitalis: { id: 'S07', sig: true, cat: 'saude', vit: 'Vitalis Signature', seg: 'Laboratório e medicina preventiva', re: /laborat|an[aá]lises cl|check.?up|medicina|cl[ií]nica m[eé]d|lab/i, k: 'saude', ph: [],
+      pt: { n: 'Vitalis', c: 'Medicina preventiva' }, en: { n: 'Vitalis', c: 'Preventive medicine' }, es: { n: 'Vitalis', c: 'Medicina preventiva' } },
+    smilelab: { id: 'S08', sig: true, cat: 'saude', vit: 'SmileLab Signature', seg: 'Clínica odontológica', re: /odonto|dentist|dental|implante|sorriso/i, k: 'odonto', ph: [],
+      pt: { n: 'SmileLab', c: 'Clínica odontológica' }, en: { n: 'SmileLab', c: 'Dental clinic' }, es: { n: 'SmileLab', c: 'Clínica dental' } },
+    baan: { id: 'S09', sig: true, cat: 'food', vit: 'Baan Signature', seg: 'Restaurante asiático / cozinha de rua', re: /tailand|asi[aá]tic|japon|sushi|lamen|ramen|yakisoba|wok|thai|noodle/i, k: 'restaurante', ph: [],
+      pt: { n: 'Baan', c: 'Cozinha de rua' }, en: { n: 'Baan', c: 'Street kitchen' }, es: { n: 'Baan', c: 'Cocina callejera' } },
+    stack: { id: 'S10', sig: true, cat: 'food', vit: 'Stack Signature', seg: 'Hamburgueria artesanal', re: /hamb[uú]rg|burger|lanchonete|smash/i, k: 'hamburgueria', ph: [],
+      pt: { n: 'Stack', c: 'Hamburgueria' }, en: { n: 'Stack', c: 'Burger bar' }, es: { n: 'Stack', c: 'Hamburguesería' } },
+    bespoke: { id: 'S11', sig: true, cat: 'arq', vit: 'Bespoke Signature', seg: 'Arquitetura e interiores', re: /arquitet|interiores|design de interior|architect|interior/i, k: 'obras', ph: [],
+      pt: { n: 'Bespoke Studio', c: 'Arquitetura e interiores' }, en: { n: 'Bespoke Studio', c: 'Architecture & interiors' }, es: { n: 'Bespoke Studio', c: 'Arquitectura e interiores' } },
+    orsa: { id: 'S12', sig: true, cat: 'ind', vit: 'Orsa Signature', seg: 'Marmoraria e pedreira', re: /marmor|granit|pedreira|pedras|quarry|stone|m[aá]rmol/i, k: 'obras', ph: [],
+      pt: { n: 'Orsa', c: 'Marmoraria' }, en: { n: 'Orsa', c: 'Stoneworks' }, es: { n: 'Orsa', c: 'Marmolería' } },
+    halden: { id: 'S13', sig: true, cat: 'energia', vit: 'Halden Signature', seg: 'Energia e infraestrutura', re: /energia|e[oó]lic|usina|infraestrutura|renov[aá]vel|wind|energy/i, k: 'obras', ph: [],
+      pt: { n: 'Halden Energia', c: 'Energia renovável' }, en: { n: 'Halden Energy', c: 'Renewable energy' }, es: { n: 'Halden Energía', c: 'Energía renovable' } },
     logis: { id: '001', vit: 'Rota Pro', seg: 'Logística e transporte', re: /log[ií]stic|transport|frete|carga|armaz[eé]m|distribuidor|mudan[cç]|courier|freight|trucking|warehouse|log[ií]stica/i, k: 'generico', v: 33856,
       ph: ['1601584115197-04ecc0da31d7', '1586528116311-ad8dd3c8310d', '1494412574643-ff11b0a5c1c3', '1519003722824-194d4455a60c'],
       pt: { n: 'Rota Norte Logística', c: 'Logística e transporte', hl: 'Sua carga no prazo, do primeiro ao último quilômetro', sub: 'Transporte rodoviário, armazenagem e distribuição com rastreio em cada etapa.', svT: 'Soluções', ab: 'Operação própria, frota monitorada e um time que responde rápido. Cada entrega é planejada do pedido até a assinatura do recebedor.', sv: [['Transporte rodoviário', 'Carga fechada e fracionada para todo o país.'], ['Armazenagem', 'Estoque organizado, seguro e com inventário.'], ['Distribuição', 'Rotas planejadas para entregar no prazo.'], ['Rastreio', 'Você acompanha cada etapa da carga.']] },
@@ -104,8 +122,11 @@ var NX_BIB = (function () {
     for (var i = 0; i < ks.length; i++) if (B[ks[i]].re.test(txt)) return ks[i];
     return null;
   }
+  /* categorias da vitrine (Signature agrupado por segmento; o resto fica em "Sites Pro") */
+  var CATS = { log: ['Logística e transporte', 'Logistics & freight', 'Logística y transporte'], saude: ['Saúde', 'Health', 'Salud'], food: ['Gastronomia', 'Food & drink', 'Gastronomía'], arq: ['Arquitetura e imóveis', 'Architecture & real estate', 'Arquitectura e inmuebles'], energia: ['Energia', 'Energy', 'Energía'], ind: ['Indústria e construção', 'Industry & construction', 'Industria y construcción'], moda: ['Moda e joias', 'Fashion & jewelry', 'Moda y joyería'], beleza: ['Beleza e bem-estar', 'Beauty & wellness', 'Belleza y bienestar'], tec: ['Tecnologia e agências', 'Tech & studios', 'Tecnología y agencias'], varejo: ['Varejo', 'Retail', 'Comercio'], pro: ['Sites Pro', 'Pro websites', 'Sitios Pro'] };
+  function cat(k, lg) { var c = CATS[(B[k] && B[k].cat) || 'pro'] || CATS.pro; return c[{ pt: 0, en: 1, es: 2 }[lg] || 0]; }
   /* HTML da prévia: Signature tem motor próprio; os outros usam o LSite.page */
   function html(key, d, opts) { return B[key] && B[key].sig && typeof NX_SIG !== 'undefined' ? NX_SIG.page(key, d) : LSite.page(d, opts || { exported: true }); }
-  return { B: B, LGS: LGS, dados: dados, link: link, sugerir: sugerir, VID: VID, U: U, html: html };
+  return { B: B, LGS: LGS, dados: dados, link: link, sugerir: sugerir, VID: VID, U: U, html: html, cat: cat, CATS: CATS };
 })();
 if (typeof window !== 'undefined') window.NX_BIB = NX_BIB;

@@ -13,7 +13,7 @@ var NX_SIG = (function () {
   var WAI = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.4-.9-2.9-1.2-4.7-4.1-4.8-4.3-.1-.2-1.2-1.6-1.2-3s.7-2.2 1-2.5c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.4 2.6 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.6-.1 1.2Z"/></svg>';
 
   /* ---------- motor de movimento comum (entrada palavra por palavra, revelar no scroll, parallax, nav, ímã) ---------- */
-  var MOTION_CSS = '*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}body{margin:0;overflow-x:hidden;-webkit-font-smoothing:antialiased}img,video{display:block;max-width:100%}a{color:inherit;text-decoration:none}' +
+  var MOTION_CSS = '*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}html{overflow-x:clip}body{margin:0;overflow-x:clip;-webkit-font-smoothing:antialiased}img,video{display:block;max-width:100%}a{color:inherit;text-decoration:none}' +
     '.sw{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em;margin-bottom:-.06em}.sw>span{display:inline-block;transform:translateY(105%);filter:blur(6px);opacity:0;transition:transform 1.1s cubic-bezier(.16,1,.3,1),filter 1.1s,opacity .8s;transition-delay:calc(var(--d,0) * 1ms)}.go .sw>span{transform:none;filter:none;opacity:1}' +
     '.rv{opacity:0;transform:translateY(34px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1.2s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--d,0) * 1ms)}.rv.in{opacity:1;transform:none}' +
     '.fade{opacity:0;transition:opacity 1.4s ease;transition-delay:calc(var(--d,0) * 1ms)}.go .fade,.fade.in{opacity:1}' +
@@ -256,6 +256,8 @@ var NX_SIG = (function () {
 
   var R = { cargo: cargo, lumen: lumen, denta: denta, zenith: zenith };
   function page(key, d) { var g = d.li === 'en' || d.li === 'es' ? d.li : 'pt'; return R[key] ? R[key](d, g) : ''; }
-  return { page: page, KEYS: Object.keys(R) };
+  /* outros arquivos (signature2.js…) registram modelos novos com add() e usam as mesmas peças */
+  function add(k, fn) { R[k] = fn; }
+  return { page: page, get KEYS() { return Object.keys(R); }, add: add, H: { esc: esc, U: U, VID: VID, hex: hex, words: words, doc: doc, wa: wa, marca: marca, LANG: LANG, DEMO: DEMO, ARROW: ARROW, CHEV: CHEV, WAI: WAI, MAPA: MAPA } };
 })();
 if (typeof window !== 'undefined') window.NX_SIG = NX_SIG;
