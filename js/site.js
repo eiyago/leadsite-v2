@@ -57,7 +57,7 @@ var LSite = (function () {
     var id = 'sp' + (++sealN), txt = (d.n + ' · ' + (P.ci || d.c || '') + ' · ').toUpperCase();
     var fs = Math.max(10, Math.min(17, 430 / (txt.length * .62)));
     var center = d.lg
-      ? '<clipPath id="c' + id + '"><circle cx="100" cy="100" r="52"/></clipPath><circle cx="100" cy="100" r="54" fill="#fff"/><image href="' + esc(d.lg) + '" x="48" y="48" width="104" height="104" preserveAspectRatio="xMidYMid slice" clip-path="url(#c' + id + ')"/>'
+      ? '<clipPath id="c' + id + '"><circle cx="100" cy="100" r="52"/></clipPath><circle cx="100" cy="100" r="54" fill="#fff"/><image href="' + esc(d.lg) + '" ' + (d.lgf === 'meet' ? 'x="62" y="62" width="76" height="76" preserveAspectRatio="xMidYMid meet"' : 'x="48" y="48" width="104" height="104" preserveAspectRatio="xMidYMid slice"') + ' clip-path="url(#c' + id + ')"/>'
       : '<circle cx="100" cy="100" r="54" fill="var(--ac)"/><g transform="translate(76 76) scale(2)" fill="none" stroke="var(--on)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + (MARK[P.nk] || MARK.generico) + '</g>';
     return '<svg class="seal ' + (cls || '') + '" viewBox="0 0 200 200" role="img" aria-label="' + esc(d.n) + '"><defs><path id="' + id + '" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>' +
       '<g class="seal-rot"><text font-size="' + fs.toFixed(1) + '" fill="currentColor" style="font-family:var(--fb);font-weight:600;letter-spacing:.12em"><textPath href="#' + id + '" textLength="486" lengthAdjust="spacing">' + esc(txt) + '</textPath></text></g>' +
@@ -401,7 +401,7 @@ var LSite = (function () {
     '.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:14px 26px;border-radius:var(--rb);font-weight:600;font-size:16px;line-height:1.2;border:1px solid transparent;transition:transform .2s var(--ease),background-color .2s,border-color .2s}.btn svg{width:20px;height:20px}.btn:active{transform:scale(.96)}.btn-ac{background:var(--ac);color:var(--on)}.btn-gh{border-color:var(--line);background:var(--acs)}.btn.sm{min-height:46px;padding:10px 18px;font-size:15px}.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}',
     /* topo */
     '.hero{min-height:min(100svh,940px);display:flex;align-items:flex-end;position:relative;overflow:hidden;isolation:isolate;padding:calc(110px + var(--pv)) 0 clamp(34px,6vh,72px)}',
-    '.h-bg{position:absolute;inset:0;z-index:-2;animation:abre 1.3s var(--io) both}.h-bg img{width:100%;height:112%;object-fit:cover;animation:kb 20s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14) translateY(-2%)}}@keyframes abre{from{clip-path:inset(18% 12% 22% 12% round 24px)}to{clip-path:inset(0)}}',
+    '.h-bg{position:absolute;inset:0;z-index:-2;animation:abre 1.3s var(--io) both}.h-bg img{width:100%;height:112%;object-fit:cover;animation:kb 20s ease-in-out infinite alternate}.h-bg video{width:100%;height:100%;object-fit:cover;display:block}@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14) translateY(-2%)}}@keyframes abre{from{clip-path:inset(18% 12% 22% 12% round 24px)}to{clip-path:inset(0)}}',
     '.h-sh{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--bg) 4%,var(--shade) 46%,var(--bg0) 92%),linear-gradient(180deg,var(--shade),var(--bg0) 22%)}',
     '.hero .eyb{color:var(--fg);border-left:4px solid var(--ac);padding-left:12px;line-height:1.25}.v-centro .eyb{border-left:0;border-bottom:3px solid var(--ac);padding:0 0 6px}.hero h1{font-size:calc(clamp(40px,7vw,104px)*var(--dsc)*var(--hs,1));max-width:15ch}.hero .lead{font-size:clamp(17px,1.5vw,20px);color:var(--fg);max-width:520px;margin-top:18px}.aut{display:block;margin-top:14px;color:var(--mut);font-size:16px}',
     '.wl{display:inline-block;overflow:hidden;vertical-align:top;padding:.14em .05em .1em;margin:-.14em -.05em -.1em}.w{display:inline-block;transform:translateY(112%);transition:transform .85s var(--ease) calc(.12s + var(--i)*.05s)}.ready .w{transform:none}',
@@ -470,7 +470,7 @@ var LSite = (function () {
   var CSS_PREM = '@keyframes kbz{from{scale:1.14}to{scale:1}}.prem .h-bg img{animation:kbz 14s cubic-bezier(.2,.7,.2,1) both;will-change:scale,translate}.prem .h-bg{overflow:hidden}' +
     '@media (prefers-reduced-motion:reduce){.prem .h-bg img{animation:none;translate:none!important}}';
   var CSS_MS = [
-    '.ms{display:block;min-height:auto;padding:calc(118px + var(--pv)) 0 clamp(40px,7vh,84px)}.ms img{width:100%;height:100%;object-fit:cover;display:block}.ms [data-px]{height:100%;will-change:transform}.ms .h1x{display:none}',
+    '.ms{display:block;min-height:auto;padding:calc(118px + var(--pv)) 0 clamp(40px,7vh,84px)}.ms img,.ms video{width:100%;height:100%;object-fit:cover;display:block}.ms [data-px]{height:100%;will-change:transform}.ms .h1x{display:none}',
     '.ms h1{letter-spacing:var(--dls);line-height:1.02}.ms-poster h1,.ms-arco h1{line-height:.95}.ms .lead{color:var(--mut)}',
     /* pôster editorial: título enorme à esquerda, foto em moldura alta à direita */
     '.ms-poster{background:radial-gradient(80% 70% at 85% 30%,var(--acs),transparent 70%),var(--bg);min-height:min(100svh,980px);display:flex;align-items:center}.ms-g{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(28px,5vw,80px);align-items:center;width:100%}.ms-poster h1{font-size:calc(clamp(46px,7.2vw,118px)*var(--dsc)*var(--hs,1));text-transform:uppercase;max-width:11ch}',
@@ -539,7 +539,8 @@ var LSite = (function () {
     var larg = function (w) { return String(HP).replace(/([?&]w=)\d+/, '$1' + w); };
     var srcset = /images\.unsplash\.com/.test(HP) ? ' srcset="' + [640, 1080, 1800].map(function (w) { return esc(larg(w)) + ' ' + w + 'w'; }).join(', ') + '" sizes="100vw"' : '';
     var h1 = P.autor ? '“' + P.head + '”' : P.head, hs = h1.length > 46 ? .66 : h1.length > 28 ? .8 : 1;
-    var hero = '<header class="hero v-' + P.hero + '"><div class="h-bg"><img src="' + esc(HP) + '"' + srcset + ' alt="' + (real ? esc(d.n + (P.ci ? t(', em ') + P.ci : '')) : '') + '" fetchpriority="high"></div><div class="h-sh"></div>' +
+    var hVid = /^https:\/\/[^"'<>\s]+$/.test(d.hv || '') ? '<video class="hv" src="' + esc(d.hv) + '" poster="' + esc(HP) + '" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>' : '';
+    var hero = '<header class="hero v-' + P.hero + '"><div class="h-bg">' + (hVid || '<img src="' + esc(HP) + '"' + srcset + ' alt="' + (real ? esc(d.n + (P.ci ? t(', em ') + P.ci : '')) : '') + '" fetchpriority="high">') + '</div><div class="h-sh"></div>' +
       '<div class="wrap"><span class="eyb" data-r>' + esc(P.kick) + '</span>' + (P.hero === 'nome' ? '<div class="giant" style="--gw:' + gw + ';--cw:' + (P.font.cw || .62) + '" aria-hidden="true">' + words(d.n) + '</div>' : '') +
       '<h1 class="disp" style="--hs:' + (P.hero === 'nome' ? 1 : hs) + '">' + words(h1) + '</h1>' + (P.autor ? '<span class="aut" data-r>' + esc(P.autor) + t(', em avaliação no Google') + '</span>' : '') +
       '<p class="lead" data-r>' + esc(P.sub) + '</p><div class="cta" data-r>' + btnWA() + (P.svc.length ? '<a class="btn btn-gh" href="#servicos">' + t('Ver') + ' ' + esc(N.svcT.toLowerCase().replace(/^nossos |^nuestros |^our /, '')) + '</a>' : '') + '</div>' +
@@ -548,7 +549,7 @@ var LSite = (function () {
 
     /* aberturas premium (modeladas no MotionSites): mesmo conteúdo real, composição diferente */
     if (/^ms-/.test(P.hero)) {
-      var hImg = '<img src="' + esc(HP) + '"' + srcset + ' alt="' + (real ? esc(d.n + (P.ci ? t(', em ') + P.ci : '')) : '') + '" fetchpriority="high">';
+      var hImg = hVid || '<img src="' + esc(HP) + '"' + srcset + ' alt="' + (real ? esc(d.n + (P.ci ? t(', em ') + P.ci : '')) : '') + '" fetchpriority="high">';
       var hH1 = '<h1 class="disp" style="--hs:' + hs + '">' + words(h1) + '</h1>' + (P.autor ? '<span class="aut" data-r>' + esc(P.autor) + t(', em avaliação no Google') + '</span>' : '');
       var hLead = '<p class="lead" data-r>' + esc(P.sub) + '</p>';
       var hCta = '<div class="cta" data-r>' + btnWA() + (P.svc.length ? '<a class="btn btn-gh" href="#servicos">' + t('Ver') + ' ' + esc(N.svcT.toLowerCase().replace(/^nossos |^nuestros |^our /, '')) + '</a>' : '') + '</div>';

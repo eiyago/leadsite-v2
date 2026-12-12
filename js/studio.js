@@ -103,7 +103,7 @@
   }
 
   /* ---------- rascunho (memória) ---------- */
-  function abrir(id, irPara = 'studio') {
+  function abrir(id, irPara = 'studio', opt = {}) {
     const l = S.crm[id]; if (!l) return toast('Cliente não está no CRM');
     const mk = mercadoDe(l);
     if (mk !== WS.mk) { WS.mk = mk; localStorage.setItem('lv2_ws_mk', mk); window.Projetos?.definir(mk); }
@@ -115,6 +115,7 @@
       produto: r?.produto || l.produto || (mk === 'br' ? Cambio.planoDe(l) : 'premium'),
       campos: clone(r?.campos || { telefone: l.telefone || '', endereco: l.endereco || '', cidade: l.cidade || '' }), sujo: false,
     };
+    if (opt.premium && WS.w[mk].produto === 'standard') WS.w[mk].produto = 'premium'; // botão "Site Premium" do lead
     if (WS.pendTpl) { aplicarTpl(WS.pendTpl, true); WS.pendTpl = null; }
     WS.verVer = null;
     ir(irPara);
@@ -173,9 +174,16 @@
       Object.assign(l, v.campos || {}); l.sx = clone(v.sx);
       if (mercadoDe(l) === 'br' && v.produto) { l.produto = v.produto; if (l.stage !== 'convertido') l.valor = Cambio.PLANOS[v.produto].brl; }
       delete l.short; delete l.shortKey; // link novo para o conteúdo novo
-      const link = await prepareLead(l);
+      let link = await prepareLead(l);
+      /* Lead Site Premium: link original (completo) + link curto fixo com o nome da empresa, hospedado pelo robô do PC */
+      const original = await LV.packedLink(S.cfg, l), antigo = l.studio.publicado || {};
+      const novo = { v: v.v, link, original, em: agora(), slug: antigo.slug, curto: antigo.curto };
+      if (window.Premium) {
+        try { const r = await Premium.fixarLink(l, original, antigo.slug); Object.assign(novo, { slug: r.slug, curto: r.curto, link: r.curto }); link = r.curto; }
+        catch (e) { toast('Publicado com link do is.gd. Link curto fixo: ' + e.message); }
+      }
       v.aprovada = agora();
-      l.studio.publicado = { v: v.v, link, em: agora() }; l.studio.estado = 'publicado';
+      l.studio.publicado = novo; l.studio.estado = 'publicado';
       registrar(l, `Versão ${v.v} aprovada e publicada`); saveCRM();
       toast('Publicado e vinculado ao cliente no CRM');
     } catch (e) {
@@ -310,6 +318,7 @@
         <label>Tipografia<select name="f">${LS_FONTS.map((F, i) => `<option value="${i}" ${Number(x.f) === i ? 'selected' : ''}>${esc(F.d)} + ${esc(F.b)}</option>`).join('')}</select></label></div>
         <label>Cor de destaque</label><div class="ws-sw">${cores.map((c) => `<button type="button" data-cor="${c}" class="${String(x.ac).toLowerCase() === c.toLowerCase() ? 'on' : ''}" style="background:${c}" aria-label="Cor ${c}${c === l.sx?.ac ? ' (da marca)' : ''}"></button>`).join('')}<input type="color" name="ac" value="${/^#[0-9a-f]{6}$/i.test(x.ac || '') ? x.ac : '#c9a45a'}" aria-label="Outra cor" style="width:44px;padding:2px"></div>
         <label>Logo (endereço da imagem)<input name="lg" value="${esc(x.lg || '')}" placeholder="https://…"></label></details>
+      ${w.produto === 'standard' || !window.Premium ? '' : Premium.assetsHTML(l)}
       <details class="ws-sec" open><summary>Conteúdo principal</summary>
         <label>Nome exibido<input name="dn" value="${esc(x.dn || '')}" placeholder="${esc(l.nome)}"></label>
         <label>Título principal (frase real da empresa)<input name="hl" maxlength="80" value="${esc(x.hl || '')}" placeholder="Vazio = frase de cliente, nota do Google ou título do segmento"></label>
@@ -339,6 +348,7 @@
     <div class="ws-prev"><div class="ws-ph"><span id="wsPLab"></span><div class="ws-dev"><button type="button" data-dev="d" class="${WS.dev === 'd' ? 'on' : ''}">Desktop</button><button type="button" data-dev="t" class="${WS.dev === 't' ? 'on' : ''}">Tablet</button><button type="button" data-dev="m" class="${WS.dev === 'm' ? 'on' : ''}">Celular</button></div></div>
       <div class="ws-stage ${WS.dev === 'd' ? '' : WS.dev}" id="wsStage"><iframe id="wsFrame" title="Pré-visualização do site"></iframe></div>
       <div class="ws-ph" id="wsVerBar" hidden></div></div></div>`;
+    window.Premium?.montar(l);
     desenhar();
   }
   /* lê o formulário para o rascunho (sem salvar) */

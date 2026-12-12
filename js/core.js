@@ -405,6 +405,6 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
   return {
     STAGES, TEMPLATES, OBJECOES, loadConfig, saveConfig, loadCRM, saveCRM, loadLast, saveLast,
     esc, money, now, phoneInfo, score, normalize, searchPlaces, demoPlaces,
-    message, render, vars, waLink, demoLink, linkFor, prepare, officialLink, siteKey, enrich, siteData, autoTemplate, webhook, csv, download,
+    message, render, vars, waLink, demoLink, packedLink, linkFor, prepare, officialLink, siteKey, enrich, siteData, autoTemplate, webhook, csv, download,
   };
 })();

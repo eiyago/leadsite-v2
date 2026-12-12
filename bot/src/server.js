@@ -12,6 +12,7 @@ import { criarAcesso, acessoDe } from './acesso.js';
 import { tabelaNova, fechamento } from './funil.js';
 import { prepararTxt, frioTxt, lerDirect, retornoTxt, aprendizado } from './txt.js';
 import { painelMapa } from './mapa.js';
+import { linkCurto, midia } from './publicar.js';
 import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil, dizer, previaWhatsapp, mandarAudio, temAudio } from './robo.js';
 /* padrão de personalização (07/12): nenhuma conversa começa e nenhuma prévia sai sem logo, fotos, avaliações e serviços reais da empresa */
 const foraDoPadrao = (l) => [!l.sx?.lg && 'logo', (l.fotos?.length || 0) < 4 && 'fotos (4+)', !l.avaliacoes?.length && 'avaliações escritas', !l.sx?.sv?.length && 'serviços',
@@ -72,6 +73,26 @@ export function iniciarServidor() {
       req.on('end', () => {
         let dados = {}; try { dados = JSON.parse(body || '{}'); } catch { /* corpo inválido */ }
         leadManual(dados).then((r) => send({ ok: true, ...r })).catch((e) => send({ ok: false, erro: e.message }, 400));
+      });
+      return;
+    }
+    /* Lead Site Premium: link curto fixo e arquivos do cliente hospedados no GitHub Pages (js/premium.js) */
+    if (req.method === 'POST' && url.pathname === '/curto') {
+      let body = '';
+      req.on('data', (c) => (body += c));
+      req.on('end', () => {
+        let d = {}; try { d = JSON.parse(body || '{}'); } catch { /* corpo inválido */ }
+        linkCurto(d).then((r) => send({ ok: true, ...r })).catch((e) => send({ ok: false, erro: e.message }, 400));
+      });
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/midia') {
+      const partes = []; let tam = 0;
+      req.on('data', (c) => { tam += c.length; if (tam <= 46 * 1024 * 1024) partes.push(c); });
+      req.on('end', () => {
+        if (tam > 46 * 1024 * 1024) return send({ ok: false, erro: 'arquivo maior que 45 MB' }, 413);
+        midia({ lead: url.searchParams.get('lead'), nome: url.searchParams.get('nome') || 'arquivo', buf: Buffer.concat(partes) })
+          .then((r) => send({ ok: true, ...r })).catch((e) => send({ ok: false, erro: e.message }, 400));
       });
       return;
     }

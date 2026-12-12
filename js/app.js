@@ -56,6 +56,7 @@ function route() {
   if (v === 'metas') renderMetas();
   if (v === 'insta') renderInsta();
   if (v === 'gerar') window.Studio?.render(); // Website Studio (js/studio.js)
+  if (v === 'premium') window.Premium?.render(); // Lead Site Premium (js/premium.js)
   if (tela === 'pipeline') { if (S.roboTxt) $('#roboStatus').textContent = S.roboTxt[S.mercado] || ''; renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
   if (v === 'config') renderConfig();
   if (v === 'buscar') $('#demoBanner').hidden = !!S.cfg.apiKey || !S.results.length;
@@ -129,6 +130,7 @@ function cardHTML(l) {
       <button class="btn wa" data-act="wa" ${l.wa ? '' : 'disabled'}>WhatsApp</button>
       <button class="btn" data-act="crm">${inCrm ? 'Abrir ficha' : '+ CRM'}</button>
       <button class="btn" data-act="site">Site</button>
+      <button class="btn lsp-btn" data-act="premium">★ Premium</button>
     </div>
   </article>`;
 }
@@ -264,7 +266,7 @@ function renderPipeline() {
       <h3>${st.label} <small>${items.length}${st.id === 'convertido' && tot ? ' · ' + money(tot) : ''}</small></h3>
       ${items.map((l) => `<div class="kc ${l.temp}" draggable="true" data-id="${esc(l.id)}">
         <button class="kx" title="${st.id === 'perdido' ? 'Remover do CRM' : 'Não fechou → Perdido'}">×</button>
-        <b>${esc(l.nome)}</b>${l.oficial ? ' <span class="tag t-crm" style="font-size:10px">site no ar</span>' : ''}
+        <button class="kp" title="Criar site premium deste lead">★</button><b>${esc(l.nome)}</b>${l.oficial ? ' <span class="tag t-crm" style="font-size:10px">site no ar</span>' : ''}
         <small>${l.score} · ${esc(l.categoria)} · ${esc(l.cidade)}</small>
         <small>${esc(l.telefone || '—')}</small>
         ${isDue(l) ? '<span class="due">⏰ follow-up pendente</span>' : ''}
@@ -278,6 +280,7 @@ function bindKanban() {
   const k = $('#kanban');
   k.addEventListener('click', (e) => {
     const c = e.target.closest('.kc'); if (!c) return;
+    if (e.target.closest('.kp')) return window.Premium?.criar(c.dataset.id);
     if (e.target.closest('.kx')) {
       const l = S.crm[c.dataset.id]; if (!l) return;
       if (l.stage === 'perdido') { delete S.crm[l.id]; saveCRM(); toast(`${l.nome} removido do CRM`); }
@@ -621,6 +624,7 @@ const copy = (t) => navigator.clipboard.writeText(t).then(() => toast('Copiado!'
 
 function bindDrawer() {
   $('#dClose').onclick = closeDrawer; $('#drawerBg').onclick = closeDrawer;
+  $('#dPremium').onclick = () => { const id = S.drawer.id; closeDrawer(); window.Premium?.criar(id); };
   const go = (step) => { const { list, id } = S.drawer; const next = list[list.indexOf(id) + step]; if (!next) return; S.drawer.tpl = null; openDrawer(next, list); };
   $('#dPrev').onclick = () => go(-1);
   $('#dNext').onclick = () => go(1);
@@ -838,6 +842,7 @@ function bindResults() {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'wa') { openWA(S.crm[l.id] || l, msgFor(S.crm[l.id] || l, LV.autoTemplate(l))); renderResults(); }
     if (act === 'crm' || act === 'open') openDrawer(l.id, filtered().map((r) => r.id));
+    if (act === 'premium') return window.Premium?.criar(l.id);
     if (act === 'site') { S.drawer.tab = 'site'; openDrawer(l.id, filtered().map((r) => r.id)); }
   });
   const selected = () => S.results.filter((l) => S.sel.has(l.id));

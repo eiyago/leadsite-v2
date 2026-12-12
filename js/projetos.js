@@ -4,9 +4,9 @@
    Nada de dado muda: é só organização da navegação. Usa do app.js: S, $, $$, esc. */
 (function () {
   const PROJ = {
-    br: { nome: 'Nexo Brasil', curto: 'Brasil', home: 'visao', desc: 'Sites em português · Standard R$ 500 ou Premium R$ 1.127', abas: ['visao', 'metas', 'buscar', 'pipeline', 'gerar', 'insta', 'config'] },
-    en: { nome: 'Nexo English', curto: 'English', home: 'en', desc: 'Sites em inglês americano · só Premium', abas: ['visao', 'metas', 'buscar', 'en', 'gerar', 'config'] },
-    es: { nome: 'Nexo Español', curto: 'Español', home: 'es', desc: 'Sites em espanhol · só Premium', abas: ['visao', 'metas', 'buscar', 'es', 'gerar', 'config'] },
+    br: { nome: 'Nexo Brasil', curto: 'Brasil', home: 'visao', desc: 'Sites em português · Standard R$ 500 ou Premium R$ 1.127', abas: ['visao', 'metas', 'buscar', 'pipeline', 'gerar', 'premium', 'insta', 'config'] },
+    en: { nome: 'Nexo English', curto: 'English', home: 'en', desc: 'Sites em inglês americano · só Premium', abas: ['visao', 'metas', 'buscar', 'en', 'gerar', 'premium', 'config'] },
+    es: { nome: 'Nexo Español', curto: 'Español', home: 'es', desc: 'Sites em espanhol · só Premium', abas: ['visao', 'metas', 'buscar', 'es', 'gerar', 'premium', 'config'] },
   };
   /* abas que pertencem a um só projeto; Visão geral, Vendas & Meta e Buscar leads existem nos três */
   const DONO = { pipeline: 'br', insta: 'br', en: 'en', es: 'es' };

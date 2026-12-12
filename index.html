@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LeadSite V2 — Máquina de Conversão</title>
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="css/app.css?v=1212d">
-  <link rel="stylesheet" href="css/titanium.css?v=1212d">
-  <link rel="stylesheet" href="css/visao.css?v=1212d">
-  <link rel="stylesheet" href="css/studio.css?v=1212d">
+  <link rel="stylesheet" href="css/app.css?v=1212e">
+  <link rel="stylesheet" href="css/titanium.css?v=1212e">
+  <link rel="stylesheet" href="css/visao.css?v=1212e">
+  <link rel="stylesheet" href="css/studio.css?v=1212e">
+  <link rel="stylesheet" href="css/premium.css?v=1212e">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -24,6 +25,7 @@
       <a href="#/en" data-view="en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M4 12h5M4 17h7M4 7v10"/><path d="M14 17V9l6 8V9"/></svg><span class="lbl">Nexo English</span></a>
       <a href="#/es" data-view="es"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M4 12h5M4 17h7M4 7v10"/><path d="M20 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.6"/></svg><span class="lbl">Nexo Español</span></a>
       <a href="#/gerar" data-view="gerar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 2 2 3-4"/></svg><span class="lbl">Website Studio</span></a>
+      <a href="#/premium" data-view="premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6-4.4-4.2 6-.8z"/></svg><span class="lbl">Lead Site Premium</span></a>
       <a href="#/insta" data-view="insta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/></svg><span class="lbl">Instagram</span></a>
       <a href="#/config" data-view="config"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="lbl">Configurações</span></a>
     </nav>
@@ -128,6 +130,18 @@
     </section>
 
     <!-- INSTAGRAM -->
+    <section class="view" id="view-premium" hidden>
+      <div class="ws-eyb">Lead Site Premium</div>
+      <h2 class="ws-h2">Sites premium de todos os leads</h2>
+      <p class="muted" style="margin:0 0 18px">Cada site fica ligado ao lead original. Link curto fixo, envio pelo WhatsApp e teste antes da entrega. O painel do proprietário continua o mesmo.</p>
+      <div id="lspBox"></div>
+      <dialog class="lsp-modal" id="lspModal" aria-labelledby="lspMTit">
+        <h3 id="lspMTit">Enviar pelo WhatsApp</h3>
+        <label>Número com DDI e DDD<input id="lspTel" inputmode="tel" placeholder="5545999999999"></label>
+        <label>Mensagem (pode editar antes de enviar)<textarea id="lspMsg" rows="8"></textarea></label>
+        <div class="ws-acts"><button class="btn wa" id="lspAbrir">Abrir no WhatsApp</button><button class="btn" id="lspFechar">Cancelar</button></div>
+      </dialog>
+    </section>
     <section class="view" id="view-insta" hidden>
       <div class="panel">
         <div class="metas-top"><div><h2 style="margin:0">Instagram</h2><p class="muted small" style="margin:4px 0 0" id="igResumo">Carregando…</p></div><button class="btn" id="igAtualizar">↻ Atualizar</button></div>
@@ -272,6 +286,7 @@
       <div class="dh">
         <span class="score" id="dScore"></span><span class="tag" id="dTemp"></span>
         <h2 id="dName"></h2>
+        <button class="btn lsp-dbtn" id="dPremium" type="button">★ Site Premium</button>
       </div>
       <div class="dnav"><span id="dPos"></span>
         <button class="icon" id="dPrev" title="Anterior">‹</button>
@@ -308,18 +323,19 @@
 
   <div class="toast" id="toast" hidden></div>
 
-  <script src="js/niches.js?v=1212d"></script>
-  <script src="js/niches-en.js?v=1212d"></script>
-  <script src="js/site.js?v=1212d"></script>
-  <script src="js/core.js?v=1212d"></script>
-  <script src="js/cambio.js?v=1212d"></script>
-  <script src="js/jarvis-core.js?v=1212d"></script>
-  <script src="js/gerar-insta.js?v=1212d"></script>
-  <script src="js/studio.js?v=1212d"></script>
-  <script src="js/config-publica.js?v=1212d"></script>
-  <script src="js/sync.js?v=1212d"></script>
-  <script src="js/projetos.js?v=1212d"></script>
-  <script src="js/app.js?v=1212d"></script>
-  <script type="module" src="js/visao.js?v=1212d"></script>
+  <script src="js/niches.js?v=1212e"></script>
+  <script src="js/niches-en.js?v=1212e"></script>
+  <script src="js/site.js?v=1212e"></script>
+  <script src="js/core.js?v=1212e"></script>
+  <script src="js/cambio.js?v=1212e"></script>
+  <script src="js/jarvis-core.js?v=1212e"></script>
+  <script src="js/gerar-insta.js?v=1212e"></script>
+  <script src="js/studio.js?v=1212e"></script>
+  <script src="js/premium.js?v=1212e"></script>
+  <script src="js/config-publica.js?v=1212e"></script>
+  <script src="js/sync.js?v=1212e"></script>
+  <script src="js/projetos.js?v=1212e"></script>
+  <script src="js/app.js?v=1212e"></script>
+  <script type="module" src="js/visao.js?v=1212e"></script>
 </body>
 </html>
