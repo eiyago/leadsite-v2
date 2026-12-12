@@ -123,6 +123,7 @@
   function aplicarTpl(id, silencioso) {
     const w = W(), T = tplDe(id); if (!w || !T) return;
     const l = S.crm[w.id], D = DIR[T.d];
+    if (w.produto === 'standard') { w.produto = 'premium'; toast('Template é do Premium: o rascunho passou para Premium'); }
     w.tpl = id; w.sx.dir = D.dir; w.sx.hl2 = T.h || D.hl2; w.sx.f = T.f;
     w.sx.ac = l.sx?.ac || T.ac; delete w.sx.p; w.sujo = true;
     if (!silencioso) toast(`Template ${T.nome} aplicado em ${l.nome} (ainda é só rascunho)`);
@@ -148,13 +149,13 @@
   }
   function gerar() {
     const w = W(); if (!w) return;
-    if (!w.tpl) { toast('Escolha um template antes de gerar'); return ir('templates'); }
+    if (!w.tpl && w.produto !== 'standard') { toast('Escolha um template antes de gerar'); return ir('templates'); }
     const l = S.crm[w.id];
     salvarRascunho(false);
     const v = { v: (l.studio.versoes?.[0]?.v || 0) + 1, em: agora(), tpl: w.tpl, sx: clone(w.sx), campos: clone(w.campos), produto: w.produto, regiao: w.regiao };
     l.studio.versoes = [v, ...(l.studio.versoes || [])].slice(0, 15);
     l.studio.estado = 'aprovacao';
-    registrar(l, `Versão ${v.v} gerada (${tplDe(w.tpl).nome})`); saveCRM();
+    registrar(l, `Versão ${v.v} gerada (${w.produto === 'standard' ? 'Standard' : tplDe(w.tpl)?.nome || 'Premium'})`); saveCRM();
     WS.verVer = v.v; toast(`Versão ${v.v} gerada. Revise e aprove para publicar.`);
     renderStudio();
   }
@@ -208,12 +209,21 @@
     const todos = leads(), com = todos.filter((l) => l.studio?.versoes?.length || l.studio?.estado);
     const c = (e) => todos.filter((l) => estadoDe(l) === e).length;
     const criados = todos.filter((l) => l.studio?.versoes?.length).length;
-    const porMk = Object.keys(MK).map((m) => [MK[m].fl + ' ' + MK[m].nome, com.filter((l) => mercadoDe(l) === m).length]);
+    const porMk = Object.keys(MK).map((m) => [MK[m].nome, com.filter((l) => mercadoDe(l) === m).length]);
     const seg = {}; com.forEach((l) => { const k = NICHO_NOME[nichoDe(l)]; seg[k] = (seg[k] || 0) + 1; });
     const segs = Object.entries(seg).sort((a, b) => b[1] - a[1]).slice(0, 8);
     const bars = (arr) => { const mx = Math.max(1, ...arr.map((x) => x[1])); return arr.length ? `<div class="ws-bars">${arr.map(([k, n]) => `<div><span>${esc(k)}</span><i><u style="width:${(n / mx) * 100}%"></u></i><em>${n}</em></div>`).join('')}</div>` : '<p class="muted">Nenhum site ainda.</p>'; };
     const log = com.flatMap((l) => (l.studio.log || []).map((x) => ({ ...x, n: l.nome }))).sort((a, b) => (b.em > a.em ? 1 : -1)).slice(0, 10);
-    $('#wsOverview').innerHTML = `<div class="ws-kpis">${[['Sites criados', criados], ['Em desenvolvimento', c('dev')], ['Aguardando aprovação', c('aprovacao')], ['Publicados', c('publicado')]].map(([k, v]) => `<div class="ws-kpi"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
+    const PROJ = { br: ['Nexo Brasil', 'Sites em português · Standard R$ 500 ou Premium R$ 1.127'], en: ['Nexo English', 'Sites em inglês americano · só Premium'], es: ['Nexo Español', 'Sites em espanhol · só Premium'] };
+    const projetos = Object.values(MK).map((M, i) => {
+      const ls = todos.filter((l) => mercadoDe(l) === M.id), sites = ls.filter((l) => l.studio?.versoes?.length).length, pubs = ls.filter((l) => estadoDe(l) === 'publicado').length, apr = ls.filter((l) => estadoDe(l) === 'aprovacao').length;
+      const st = pubs ? ['Com sites no ar', 'ok'] : sites ? ['Em produção', 'dev'] : ['Sem sites ainda', 'nao'];
+      return `<button type="button" class="ws-proj ${M.id === WS.mk ? 'on' : ''}" data-mkgo="${M.id}" style="--i:${i}"><span class="ws-proj-top"><span class="ws-proj-fl">${M.fl}</span><span class="ws-st ${st[1] === 'ok' ? 'publicado' : st[1]}">${st[0]}</span></span>
+        <b>${PROJ[M.id][0]}</b><small>${PROJ[M.id][1]}</small>
+        <dl><div><dt>Clientes</dt><dd>${ls.length}</dd></div><div><dt>Sites</dt><dd>${sites}</dd></div><div><dt>Publicados</dt><dd>${pubs}</dd></div></dl>
+        <span class="ws-proj-ft"><span>${apr ? apr + ' aguardando aprovação' : M.id === WS.mk ? 'Projeto aberto' : '&nbsp;'}</span><span>Acessar →</span></span></button>`;
+    }).join('');
+    $('#wsOverview').innerHTML = `<div class="ws-eyb">Meus projetos</div><h2 class="ws-h2">3 projetos, ${criados} ${criados === 1 ? 'site criado' : 'sites criados'}</h2><div class="ws-projs">${projetos}</div><div class="ws-eyb" style="margin-top:28px">Todos os projetos</div><div class="ws-kpis">${[['Sites criados', criados], ['Em desenvolvimento', c('dev')], ['Aguardando aprovação', c('aprovacao')], ['Publicados', c('publicado')]].map(([k, v]) => `<div class="ws-kpi"><b>${v}</b><span>${k}</span></div>`).join('')}</div>
       <div class="ws-cols"><div class="ws-box"><h3>Sites por mercado</h3>${bars(porMk)}</div><div class="ws-box"><h3>Sites por segmento</h3>${bars(segs)}</div>
       <div class="ws-box"><h3>Atividade recente</h3>${log.length ? `<ul class="ws-log">${log.map((x) => `<li><span><b>${esc(x.n)}</b> · ${esc(x.t)}</span><time>${quando(x.em)}</time></li>`).join('')}</ul>` : '<p class="muted">Sem atividade. Comece em Clientes.</p>'}</div></div>
       <div class="ws-acts" style="margin-top:14px"><button class="btn primary" data-go="clientes">Escolher cliente</button><button class="btn" data-go="templates">Ver templates</button><button class="btn" data-go="sites">Meus sites</button></div>`;
@@ -291,10 +301,10 @@
     const vers = st.versoes || [], pub = st.publicado;
     box.innerHTML = `<div class="ws-studio"><form class="ws-ed" id="wsEd" autocomplete="off">
       <div class="ws-sec"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:17px">${esc(l.nome)}</b><div class="muted small">${esc(l.categoria || '')} · ${MK[mk].fl} ${esc(MK[mk].nome)} · ${esc(precoTxt(l, w))}</div></div><span class="ws-st ${estadoDe(l)}">${ESTADO[estadoDe(l)]}</span></div>
-        <div class="ws-acts" style="margin-top:12px"><button type="button" class="btn" data-go="templates">${T ? 'Template: ' + esc(T.nome) + ' · trocar' : 'Escolher template'}</button><button type="button" class="btn" data-ficha="${esc(l.id)}">Ficha no CRM</button></div>
-        ${mk === 'br' ? `<label style="margin-top:12px">Produto<select name="produto">${Cambio.planosDoMercado('br').map((p) => `<option value="${p}" ${w.produto === p ? 'selected' : ''}>${Cambio.PLANOS[p].nome} · ${Cambio.fmt(Cambio.PLANOS[p].brl, 'BRL')}</option>`).join('')}</select></label>` : ''}
+        <div class="ws-acts" style="margin-top:12px">${w.produto === 'standard' ? '' : `<button type="button" class="btn" data-go="templates">${T ? 'Template: ' + esc(T.nome) + ' · trocar' : 'Escolher template'}</button>`}<button type="button" class="btn" data-ficha="${esc(l.id)}">Ficha no CRM</button></div>
+        ${mk === 'br' ? `<div class="ws-prod" role="radiogroup" aria-label="Produto">${[['standard', 'Standard', 'Gerador básico: simples e rápido, estrutura objetiva, sem template'], ['premium', 'Premium', 'Estúdio completo: templates exclusivos, aberturas MotionSites e personalização']].map(([p, n, dsc]) => `<button type="button" role="radio" aria-checked="${w.produto === p}" data-prod="${p}"><b>${n} <em>${Cambio.fmt(Cambio.PLANOS[p].brl, 'BRL')}</em></b><span>${dsc}</span></button>`).join('')}</div>` : `<div class="ws-aviso" style="margin-top:12px">${esc(MK[mk].nome)}: só Premium, site inteiro em ${mk === 'en' ? 'inglês americano' : 'espanhol'}.</div>`}
         ${mk === 'es' ? `<label style="margin-top:12px">Mercado em espanhol<select name="regiao"><option value="es" ${w.regiao === 'es' ? 'selected' : ''}>Espanha · €</option><option value="latam" ${w.regiao === 'latam' ? 'selected' : ''}>América Latina · moeda local (${esc(Cambio.moedaDe(l))})</option></select></label>` : ''}</div>
-      <details class="ws-sec" open><summary>Identidade visual</summary>
+      <details class="ws-sec ${w.produto === 'standard' ? 'ws-std' : ''}" open><summary>Identidade visual</summary>
         <label>Direção artística<select name="dirArt">${x.dir ? '' : '<option value="" selected>Automática (do segmento)</option>'}${Object.entries(DIR).map(([k, D]) => `<option value="${k}" ${x.dir === D.dir ? 'selected' : ''}>${esc(D.nome)} — ${esc(D.desc)}</option>`).join('')}</select></label>
         <div class="ws-grid2"><label>Abertura<select name="hl2">${Object.entries(ABERTURA).map(([v, t]) => `<option value="${v}" ${x.hl2 === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         <label>Tipografia<select name="f">${LS_FONTS.map((F, i) => `<option value="${i}" ${Number(x.f) === i ? 'selected' : ''}>${esc(F.d)} + ${esc(F.b)}</option>`).join('')}</select></label></div>
@@ -323,7 +333,7 @@
         <p class="muted small" style="margin:0">Rodapé: nome, segmento, cidade e ano. ${mk !== 'br' && !x.tw ? '<span style="color:var(--warm)">Sem o número com código do país o botão de WhatsApp não aparece.</span>' : ''}</p></details>
       <div class="ws-sec" id="wsCheck"></div>
       <div class="ws-acts"><button type="button" class="btn primary ws-go" id="wsGerar">${w.produto === 'standard' ? 'GERAR SITE STANDARD' : 'GERAR SITE PREMIUM'}</button><button type="button" class="btn" id="wsSalvar">Salvar rascunho</button><button type="button" class="btn" id="wsDesc">Descartar alterações</button></div>
-      <div class="ws-sec"><b>Versões</b>${vers.length ? `<ul class="ws-vers" style="margin-top:10px">${vers.map((v) => `<li><span>v${v.v} · ${esc(tplDe(v.tpl)?.nome || '')} · ${quando(v.em)}${pub?.v === v.v ? ' · <b style="color:var(--wa)">publicada</b>' : v.aprovada ? ' · aprovada' : ''}</span><span><button type="button" class="btn" data-vver="${v.v}">Ver</button> <button type="button" class="btn" data-vrest="${v.v}">Editar a partir dela</button></span></li>`).join('')}</ul>` : '<p class="muted small" style="margin:8px 0 0">Nenhuma versão ainda. Elas só existem depois de GERAR SITE.</p>'}
+      <div class="ws-sec"><b>Versões</b>${vers.length ? `<ul class="ws-vers" style="margin-top:10px">${vers.map((v) => `<li><span>v${v.v} · ${esc(v.produto === 'standard' ? 'Standard' : tplDe(v.tpl)?.nome || '')} · ${quando(v.em)}${pub?.v === v.v ? ' · <b style="color:var(--wa)">publicada</b>' : v.aprovada ? ' · aprovada' : ''}</span><span><button type="button" class="btn" data-vver="${v.v}">Ver</button> <button type="button" class="btn" data-vrest="${v.v}">Editar a partir dela</button></span></li>`).join('')}</ul>` : '<p class="muted small" style="margin:8px 0 0">Nenhuma versão ainda. Elas só existem depois de GERAR SITE.</p>'}
         ${pub ? `<div class="ws-ok" style="margin-top:12px"><b>Publicado: versão ${pub.v} (${quando(pub.em)})</b><input readonly value="${esc(pub.link)}" onclick="this.select()"><div class="ws-acts"><button type="button" class="btn" data-copia="${esc(pub.link)}">Copiar link</button><a class="btn" href="${esc(pub.link)}" target="_blank" rel="noopener">Abrir</a>${l.oficial ? `<a class="btn" href="${esc(l.oficial)}" target="_blank" rel="noopener">Site oficial</a>` : `<button type="button" class="btn ok" id="wsEfetivar" title="Cliente pagou: site oficial, sem a faixa de prévia">Efetivar (cliente pagou)</button>`}</div></div>` : ''}</div>
     </form>
     <div class="ws-prev"><div class="ws-ph"><span id="wsPLab"></span><div class="ws-dev"><button type="button" data-dev="d" class="${WS.dev === 'd' ? 'on' : ''}">Desktop</button><button type="button" data-dev="t" class="${WS.dev === 't' ? 'on' : ''}">Tablet</button><button type="button" data-dev="m" class="${WS.dev === 'm' ? 'on' : ''}">Celular</button></div></div>
@@ -380,9 +390,9 @@
     const fil = WS.sitesMk ?? WS.mk;
     const lista = ls.filter((l) => !fil || mercadoDe(l) === fil);
     $('#wsSites').innerHTML = `<div class="ws-bar"><button class="ws-chip ${fil === '' ? 'on' : ''}" data-smk="">Todos os mercados</button>${Object.values(MK).map((M) => `<button class="ws-chip ${fil === M.id ? 'on' : ''}" data-smk="${M.id}">${M.fl} ${esc(M.nome)}</button>`).join('')}</div>` +
-      (lista.length ? `<table class="ws-tab"><thead><tr><th>Cliente</th><th>Mercado</th><th>Template</th><th>Situação</th><th>Versões</th><th>Link</th><th></th></tr></thead><tbody>${lista.map((l) => {
+      (lista.length ? `<table class="ws-tab"><thead><tr><th>Cliente</th><th>Mercado</th><th>Produto</th><th>Situação</th><th>Versões</th><th>Link</th><th></th></tr></thead><tbody>${lista.map((l) => {
         const st = l.studio, pub = st.publicado;
-        return `<tr><td><b>${esc(l.nome)}</b><div class="muted small">${esc(l.categoria || '')}</div></td><td>${MK[mercadoDe(l)].fl} ${esc(MK[mercadoDe(l)].nome)}</td><td>${esc(tplDe(st.tpl)?.nome || '—')}</td><td><span class="ws-st ${estadoDe(l)}">${ESTADO[estadoDe(l)]}</span></td><td>${st.versoes?.length || 0}</td>
+        return `<tr><td><b>${esc(l.nome)}</b><div class="muted small">${esc(l.categoria || '')}</div></td><td>${MK[mercadoDe(l)].fl} ${esc(MK[mercadoDe(l)].nome)}</td><td>${mercadoDe(l) === 'br' && (st.rascunho?.produto || l.produto) === 'standard' ? 'Standard' : 'Premium · ' + esc(tplDe(st.tpl)?.nome || '—')}</td><td><span class="ws-st ${estadoDe(l)}">${ESTADO[estadoDe(l)]}</span></td><td>${st.versoes?.length || 0}</td>
           <td>${pub ? `<a href="${esc(pub.link)}" target="_blank" rel="noopener">abrir</a> · <a href="#" data-copia="${esc(pub.link)}">copiar</a>` : '—'}</td><td><button class="btn" data-abrir="${esc(l.id)}">Abrir no Studio</button></td></tr>`;
       }).join('')}</tbody></table>` : '<div class="ws-vazio">Nenhum site neste filtro. Rascunhos, versões e publicações aparecem aqui.</div>');
   }
@@ -425,6 +435,7 @@
         $$('#wsEd [data-foto]').forEach((b) => { b.classList.toggle('on', (w.sx.ph || todas).includes(b.dataset.foto)); b.classList.toggle('capa', b.dataset.foto === cp); });
         return desenharLogo();
       }
+      if (ds.prod) { lerForm(); W().produto = ds.prod; W().sujo = true; WS.verVer = null; return renderStudio(); }
       if (ds.dev) { WS.dev = ds.dev; $$('#wsStudio [data-dev]').forEach((b) => b.classList.toggle('on', b.dataset.dev === WS.dev)); const sg = $('#wsStage'); if (sg) { sg.classList.toggle('m', WS.dev === 'm'); sg.classList.toggle('t', WS.dev === 't'); } return desenhar(); }
       if (ds.vver) { WS.verVer = Number(ds.vver); return desenhar(); }
       if (ds.vrest) { const w = W(), v = S.crm[w.id].studio.versoes.find((x) => x.v === Number(ds.vrest)); Object.assign(w, { sx: clone(v.sx), tpl: v.tpl, campos: clone(v.campos), produto: v.produto || w.produto, regiao: v.regiao || w.regiao, sujo: true }); WS.verVer = null; toast(`Editando a partir da versão ${v.v}`); return renderStudio(); }

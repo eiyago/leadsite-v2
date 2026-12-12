@@ -107,3 +107,21 @@
 @media (max-width:640px){.ws-mk{width:100%}.ws-mk button{flex:1;padding:6px 8px}.ws-mk small{display:none}.ws-grid2{grid-template-columns:1fr}.ws-tab thead{display:none}.ws-tab tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.ws-tab td{border:0;padding:4px 0}.ws-tab td:last-child{text-align:left}}
 @media (prefers-reduced-motion:reduce){.ws-pane{animation:none}.ws-tpl,.ws-cli{transition:none}}
 .flg{width:24px;height:16px;border-radius:3px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(255,255,255,.12);flex:none}.ws-mk .fl{display:flex}
+/* projetos (igual ao TXT) */
+.ws-eyb{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}.ws-h2{margin:4px 0 16px;font-size:clamp(22px,2.4vw,30px);font-weight:500;letter-spacing:-.02em}
+.ws-projs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.ws-proj{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:22px;border-radius:22px;background:var(--card);border:1px solid var(--line);transition:transform .25s cubic-bezier(.23,1,.32,1),border-color .2s;animation:wsrise .5s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i)*60ms)}
+.ws-proj:focus-visible{outline:2px solid var(--line2);outline-offset:3px}.ws-proj.on{border-color:var(--line2);box-shadow:0 0 0 1px var(--line2) inset}
+.ws-proj-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.ws-proj-fl .flg{width:40px;height:27px;border-radius:6px}
+.ws-proj b{font-size:18px;font-weight:600}.ws-proj small{color:var(--mut);font-size:13px;min-height:34px}
+.ws-proj dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0;padding-top:14px;border-top:1px solid var(--line);text-align:center}.ws-proj dt{font-size:11px;color:var(--mut)}.ws-proj dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+.ws-proj-ft{display:flex;justify-content:space-between;margin-top:14px;font-size:13px;color:var(--mut)}.ws-proj-ft span:last-child{color:var(--ink);font-weight:500}
+@keyframes wsrise{from{opacity:0;transform:translateY(10px)}}
+@media (hover:hover){.ws-proj:hover{transform:translateY(-3px);border-color:var(--line2)}}
+/* Brasil: Standard ou Premium */
+.ws-prod{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.ws-prod button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02);transition:border-color .2s,background .2s}
+.ws-prod button[aria-checked=true]{border-color:var(--line2);background:rgba(255,255,255,.06);box-shadow:0 0 0 1px var(--line2) inset}.ws-prod button:focus-visible{outline:2px solid var(--line2);outline-offset:2px}
+.ws-prod b{display:flex;justify-content:space-between;gap:8px;font-size:15px}.ws-prod em{font-style:normal;font-weight:500;color:var(--mut);font-size:13px}.ws-prod span{font-size:12.5px;color:var(--mut);line-height:1.4}
+.ws-std label:has([name=dirArt]),.ws-std .ws-grid2{display:none}
+@media (max-width:640px){.ws-prod{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.ws-proj{animation:none}}
