@@ -54,6 +54,7 @@ function route() {
   document.dispatchEvent(new CustomEvent('lv:view', { detail: v })); // a visão geral (js/visao.js) escuta
   if (v === 'metas') renderMetas();
   if (v === 'insta') renderInsta();
+  if (v === 'gerar') window.Studio?.render(); // Website Studio (js/studio.js)
   if (tela === 'pipeline') { renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
   if (v === 'config') renderConfig();
   if (v === 'buscar') $('#demoBanner').hidden = !!S.cfg.apiKey || !S.results.length;
@@ -862,7 +863,7 @@ function bindResults() {
     f.elements.categoria.value = last.ctx.categoria || ''; f.elements.cidade.value = last.ctx.cidade || ''; f.elements.bairro.value = last.ctx.bairro || '';
     $('#emptySearch').hidden = true; renderResults();
   }
-  bindResults(); bindKanban(); bindDrawer(); bindQueue(); bindConfig(); bindMetas(); bindGerar(); bindInsta();
+  bindResults(); bindKanban(); bindDrawer(); bindQueue(); bindConfig(); bindMetas(); bindGerar(); bindInsta(); window.Studio?.bind();
   renderKpis();
   window.addEventListener('hashchange', route); route();
   /* nuvem: outro aparelho mudou algo → recarrega o que está na memória e redesenha a tela */

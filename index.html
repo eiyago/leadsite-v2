@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/titanium.css">
   <link rel="stylesheet" href="css/visao.css">
+  <link rel="stylesheet" href="css/studio.css">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -20,7 +21,7 @@
       <a href="#/pipeline" data-view="pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg><span class="lbl">Pipeline</span> <span class="pill" id="navFollow" hidden></span></a>
       <a href="#/en" data-view="en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M4 12h5M4 17h7M4 7v10"/><path d="M14 17V9l6 8V9"/></svg><span class="lbl">Nexo English</span></a>
       <a href="#/es" data-view="es"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M4 12h5M4 17h7M4 7v10"/><path d="M20 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.6"/></svg><span class="lbl">Nexo Español</span></a>
-      <a href="#/gerar" data-view="gerar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 2 2 3-4"/></svg><span class="lbl">Gerar site</span></a>
+      <a href="#/gerar" data-view="gerar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 2 2 3-4"/></svg><span class="lbl">Website Studio</span></a>
       <a href="#/insta" data-view="insta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/></svg><span class="lbl">Instagram</span></a>
       <a href="#/config" data-view="config"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="lbl">Configurações</span></a>
     </nav>
@@ -53,11 +54,29 @@
       </div>
     </section>
 
-    <!-- GERAR SITE (lead de fora) -->
+    <!-- WEBSITE STUDIO (antigo Gerar site): mercado → cliente → template → personalização → gerar → aprovar → publicar -->
     <section class="view" id="view-gerar" hidden>
-      <div class="gerar">
+      <div class="ws" id="ws">
+        <header class="ws-top">
+          <div class="ws-tit"><span class="ws-kick">Nexo Digital</span><h2>Website Studio</h2></div>
+          <div class="ws-mk" role="tablist" aria-label="Mercado" id="wsMk">
+            <button role="tab" data-mk="br"><span class="fl" aria-hidden="true">🇧🇷</span><span><b>Brasil</b><small>Português · R$</small></span></button>
+            <button role="tab" data-mk="en"><span class="fl" aria-hidden="true">🇺🇸</span><span><b>United States</b><small>English · US$</small></span></button>
+            <button role="tab" data-mk="es"><span class="fl" aria-hidden="true">🇪🇸</span><span><b>Español</b><small>Español · €</small></span></button>
+          </div>
+        </header>
+        <nav class="ws-nav" id="wsNav" aria-label="Website Studio">
+          <button data-ws="overview">Overview</button><button data-ws="mercados">Mercados</button><button data-ws="clientes">Clientes</button><button data-ws="templates">Templates</button><button data-ws="studio">Studio</button><button data-ws="sites">Meus Sites</button>
+        </nav>
+        <div class="ws-ctx" id="wsCtx"></div>
+        <div class="ws-pane" data-pane="overview" id="wsOverview"></div>
+        <div class="ws-pane" data-pane="mercados" id="wsMercados"></div>
+        <div class="ws-pane" data-pane="clientes">
+          <div class="ws-bar"><input id="wsBusca" type="search" placeholder="Buscar cliente pelo nome"><select id="wsNicho"><option value="">Todos os nichos</option></select><select id="wsPais"><option value="">Todos os países</option></select><select id="wsEstado"><option value="">Qualquer situação</option><option value="nao">Não iniciado</option><option value="dev">Em desenvolvimento</option><option value="aprovacao">Aguardando aprovação</option><option value="publicado">Publicado</option></select><button class="btn" id="wsNovo">+ Cadastrar cliente novo</button></div>
+          <div class="ws-clientes" id="wsClientes"></div>
+          <div class="gerar ws-novo" id="wsNovoBox" hidden>
         <form class="panel gerar-form" id="gerarForm">
-          <h2 style="margin:0 0 4px">Gerador de sites</h2>
+          <h2 style="margin:0 0 4px">Cadastrar cliente novo</h2>
           <label class="f"><span>Editar um lead do CRM (carrega tudo que já foi coletado)</span><select id="gerarLead"><option value="">— lead novo —</option></select></label>
           <p class="muted small" style="margin:0 0 12px">Para leads que você achou por fora. Sai como <b>prévia</b> (faixa e botão da sua empresa no rodapé); quando pagar, clique em <b>Efetivar</b> e mande o link oficial.</p>
           <div class="row"><label class="f grow2"><span>Buscar no Google (preenche tudo)</span><input name="busca" placeholder="Barbearia do Zé, Foz do Iguaçu"></label><button type="button" class="btn" id="gerarBuscar" style="align-self:flex-end">🔎 Buscar</button></div>
@@ -89,11 +108,20 @@
             <label class="f"><span>Diferenciais reais — um por linha: Título | texto</span><textarea name="diferenciais" rows="3" placeholder="Vazio = usa só fatos do Google (nota, horários, endereço)"></textarea></label>
           </details>
           <div id="gerarCheck" class="g-check"></div>
-          <div class="row actions"><button class="btn primary" id="gerarBtn">✨ Gerar prévia</button><button type="button" class="btn ok" id="gerarEfetivar" title="Cliente pagou: gera o site oficial, sem a faixa de prévia">✅ Efetivar site</button><button type="button" class="btn" id="gerarLimpar">Limpar</button></div>
+          <div class="row actions"><button class="btn primary" id="gerarBtn">✨ Gerar prévia</button><button type="button" class="btn ok" id="gerarEfetivar" title="Cliente pagou: gera o site oficial, sem a faixa de prévia">✅ Efetivar site</button><button type="button" class="btn" id="gerarLimpar">Limpar</button><button type="button" class="btn" id="gerarStudio" title="Salva no CRM sem gerar nada e abre no Studio">Levar para o Studio →</button></div>
           <div id="gerarOut"></div>
         </form>
         <div class="panel gerar-prev"><iframe id="gerarFrame" title="Prévia do site"></iframe></div>
+          </div>
+        </div>
+        <div class="ws-pane" data-pane="templates">
+          <div class="ws-bar" id="wsCats"></div>
+          <div class="ws-tpls" id="wsTpls"></div>
+        </div>
+        <div class="ws-pane" data-pane="studio" id="wsStudio"></div>
+        <div class="ws-pane" data-pane="sites" id="wsSites"></div>
       </div>
+      <dialog class="ws-modal" id="wsModal"><div class="ws-mhead"><b id="wsMTit"></b><div class="ws-dev"><button data-dev="d" class="on">Desktop</button><button data-dev="t">Tablet</button><button data-dev="m">Celular</button></div><button class="btn" id="wsMSel">Selecionar</button><button class="btn" id="wsMFechar" aria-label="Fechar">✕</button></div><div class="ws-mframe"><iframe id="wsMFrame" title="Visualizar template"></iframe></div></dialog>
     </section>
 
     <!-- INSTAGRAM -->
@@ -278,11 +306,13 @@
   <div class="toast" id="toast" hidden></div>
 
   <script src="js/niches.js"></script>
+  <script src="js/niches-en.js"></script>
   <script src="js/site.js"></script>
   <script src="js/core.js"></script>
   <script src="js/cambio.js"></script>
   <script src="js/jarvis-core.js"></script>
   <script src="js/gerar-insta.js"></script>
+  <script src="js/studio.js"></script>
   <script src="js/config-publica.js"></script>
   <script src="js/sync.js"></script>
   <script src="js/app.js"></script>
