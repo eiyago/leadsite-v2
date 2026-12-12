@@ -78,6 +78,8 @@
   let pollT = 0; const ultimo = {}; // resumo do último resultado por lead (sobrevive ao redesenho do Studio)
   async function gerar(id) {
     const l = S.crm[id]; if (!l) return;
+    /* respeita Configurações › Disponibilidade (Premium do mercado ativo, ou projeto Premium que já existia) */
+    if (window.Disp && !Disp.ativo(Cambio.mercadoDe(l), 'premium') && !Disp.jaTem(l, 'premium')) return toast(Disp.pode(l, 'premium').msg);
     const { fotos, studio, conversa, ...lead } = l; // fotos e histórico não vão para a IA
     const btn = document.querySelector(`[data-motor-gerar="${CSS.escape(id)}"]`); if (btn) { btn.disabled = true; btn.textContent = 'Gerando…'; }
     try { const r = await api('/motor/gerar', { lead: { ...lead, id }, lg: lgDe(l) }); acompanhar(r.id, id); }

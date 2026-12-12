@@ -59,7 +59,7 @@ function route() {
   if (v === 'motor') window.Motor?.render(); // Nexo AI Engine (js/motor.js)
   if (v === 'premium') window.Premium?.render(); // Lead Site Premium (js/premium.js)
   if (tela === 'pipeline') { if (S.roboTxt) $('#roboStatus').textContent = S.roboTxt[S.mercado] || ''; renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
-  if (v === 'config') renderConfig();
+  if (v === 'config') { renderConfig(); window.Disp?.render(); }
   if (v === 'buscar') $('#demoBanner').hidden = !!S.cfg.apiKey || !S.results.length;
 }
 

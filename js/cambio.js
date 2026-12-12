@@ -23,6 +23,8 @@
     if (mercadoDe(l) !== 'br') return 'premium'; // internacional: só Premium
     const esc = l.produto || l.planoRobo; // escolha manual no painel, ou o plano que o robô fixou na abordagem
     if (esc === 'premium' || esc === 'standard') return esc;
+    /* Premium Brasil fechado (Configurações › Disponibilidade): sugestão automática fica no Standard */
+    if (window.Disp && !Disp.ativo('br', 'premium')) return 'standard';
     const nota = Number(l.rating) || 0, aval = Number(l.reviews) || 0;
     if (CAT_PREMIUM.test(l.categoria || '')) return 'premium';
     if (nota >= 4.7 && aval >= 250) return 'premium';

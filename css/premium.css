@@ -66,3 +66,15 @@
 .mt-prog li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#ffffff1a);opacity:.55;font-size:13px}
 .mt-prog li span{opacity:.7}.mt-prog li em{grid-column:1/-1;font-style:normal;font-size:12px;opacity:.75}
 .mt-prog li.now{opacity:1;border-color:#e8c35a}.mt-prog li.ok{opacity:1;border-color:#5fd68f66}.mt-prog li.bad{opacity:1;border-color:#ff8a7a}
+
+/* Disponibilidade por mercado e modalidade (js/disponibilidade.js) */
+.disp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.disp-c{border:1px solid var(--line,#ffffff1f);border-radius:14px;padding:14px 16px;display:grid;gap:8px;align-content:start}
+.disp-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.disp-st{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap;background:#ffffff14}
+.disp-st.ativo{background:#1f8f4f33;color:#5fd68f}.disp-st.preparacao{background:#c9902a33;color:#f0b955}.disp-st.bloqueado{background:#ff8a7a22;color:#ff8a7a}
+.disp-req{display:grid;gap:4px;font-size:13px}.disp-req label{display:flex;gap:8px;align-items:flex-start}
+.disp-b{display:flex;flex-wrap:wrap;gap:6px}
+#dispBox .disp-req label{display:flex!important;flex-direction:row!important;gap:8px;align-items:flex-start;text-align:left;margin:0}
+#dispBox .disp-req input{width:auto!important;flex:none;margin:3px 0 0;min-height:0;height:auto}
+#dispBox .disp-req input[type=checkbox]{inline-size:16px!important;width:16px!important;min-width:16px!important;max-width:16px!important;flex:0 0 16px!important;padding:0!important;appearance:auto}

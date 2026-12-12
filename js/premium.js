@@ -16,7 +16,8 @@
   const ESTADO = { nao: 'Não iniciado', dev: 'Em desenvolvimento', aprovacao: 'Aguardando aprovação', publicado: 'Publicado' };
   const TIPOS = { logo: 'Logotipo', empresa: 'Empresa', produto: 'Produtos', servico: 'Serviços', equipe: 'Equipe', local: 'Estabelecimento', banner: 'Banner', video: 'Vídeo', ref: 'Referência' };
   const MSG = {
-    br: 'Olá! Preparei uma apresentação de como poderia ficar a presença digital da {nome}. Desenvolvi uma experiência personalizada, pensando na identidade e nos serviços de vocês.\n\nDá uma olhada: {link}\n\nGostaria de saber o que achou!',
+    /* texto padrão definido pelo dono (12/12); editável antes de enviar */
+    br: 'Olá! Preparei uma demonstração de como poderia ficar a presença digital da sua empresa.\n\nDesenvolvi uma apresentação inicial pensando no segmento e na identidade do negócio.\n\nVocê pode visualizar aqui:\n{link}\n\nCaso goste da proposta, podemos personalizar o projeto com o logotipo, fotos, produtos e materiais reais da empresa.',
     en: "Hi! I put together a preview of what {nome}'s online presence could look like. It's a custom experience built around your brand and your services.\n\nTake a look: {link}\n\nI'd love to hear what you think!",
     es: '¡Hola! Preparé una presentación de cómo podría verse la presencia digital de {nome}. Es una experiencia personalizada, pensada en la identidad y los servicios de ustedes.\n\nEchen un vistazo: {link}\n\n¡Me encantaría saber qué les parece!',
   };
@@ -247,7 +248,7 @@
           <td><span class="ws-st ${est}">${ESTADO[est]}</span> ${selo}</td><td>${quando(criado)}</td>
           <td class="lsp-url">${pub?.original ? `<a href="${esc(pub.original)}" target="_blank" rel="noopener" title="${esc(pub.original)}">${esc(pub.original.slice(0, 38))}…</a>` : pub?.link ? `<a href="${esc(pub.link)}" target="_blank" rel="noopener">${esc(pub.link)}</a>` : '—'}</td>
           <td class="lsp-url">${pub?.curto ? `<a href="${esc(pub.curto)}" target="_blank" rel="noopener">${esc(pub.curto.replace(/^https:\/\//, ''))}</a>` : pub ? '<span class="muted small">sem link fixo</span>' : '—'}</td>
-          <td><div class="lsp-acts">${pub ? `<button class="btn" data-pa="copiar">Copiar link</button><button class="btn wa" data-pa="wa">Enviar WhatsApp</button><a class="btn" href="${esc(pub.curto || pub.link)}" target="_blank" rel="noopener">Visualizar</a>` : ''}<button class="btn" data-pa="editar">Editar site</button>${pub ? `<button class="btn" data-pa="orig">Copiar link original</button><button class="btn" data-pa="curto">${pub.curto ? 'Mudar link curto' : 'Criar link curto'}</button><button class="btn" data-pa="testar">Testar</button>` : ''}</div>
+          <td><div class="lsp-acts">${pub ? `<button class="btn" data-pa="copiar">Copiar link</button><button class="btn wa" data-pa="wa">Enviar WhatsApp</button><a class="btn" href="${esc(pub.curto || pub.link)}" target="_blank" rel="noopener">Visualizar</a>` : ''}<button class="btn" data-pa="editar">Editar site</button><button class="btn" data-pa="regenerar" title="Gera uma versão nova com a IA, mantendo dados e materiais">Regenerar</button><button class="btn" data-pa="personalizar" title="Logo, fotos, vídeos e materiais do cliente">Personalizar</button>${pub ? `<button class="btn" data-pa="orig">Copiar link original</button><button class="btn" data-pa="curto">${pub.curto ? 'Mudar link curto' : 'Criar link curto'}</button><button class="btn" data-pa="testar">Testar</button>` : ''}</div>
           ${t && !t.passou ? `<details class="lsp-falhas"><summary>Ver falhas do teste</summary><ul>${t.itens.filter((x) => !x.passou).map((x) => `<li>${esc(x.nome)}${x.obs ? ' · ' + esc(x.obs) : ''}</li>`).join('')}</ul></details>` : ''}</td></tr>`;
       }).join('')}</tbody></table></div>` : `<div class="ws-vazio">Nenhum site premium ${P.mk ? 'neste país ' : ''}ainda. Use o botão <b>Site Premium</b> em qualquer lead (Buscar leads, Pipeline ou ficha) para criar.</div>`}`;
   }
@@ -290,6 +291,19 @@
       if (a === 'orig') return copy(pub.original || pub.link);
       if (a === 'wa') return modalWA(l);
       if (a === 'editar') { location.hash = '#/gerar'; return setTimeout(() => window.Studio?.abrir(l.id, 'studio'), 0); }
+      /* regenerar: abre o Studio e pede uma nova rodada aos agentes; o resultado entra só no rascunho (dados, fotos e materiais ficam) */
+      if (a === 'regenerar' || a === 'personalizar') {
+        location.hash = '#/gerar';
+        return setTimeout(() => {
+          window.Studio?.abrir(l.id, 'studio', { premium: true });
+          setTimeout(() => {
+            const alvo = document.querySelector(a === 'regenerar' ? '[data-motor-gerar]' : '.lsp-assets');
+            if (!alvo) return toast(a === 'regenerar' ? 'Motor de IA indisponível aqui: gere a versão nova pelo Studio' : 'Abra o Premium deste cliente para enviar materiais');
+            alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (a === 'regenerar') alvo.click(); else alvo.open = true;
+          }, 400);
+        }, 0);
+      }
       if (a === 'curto') return trocarLink(l, b);
       if (a === 'testar') { b.disabled = true; b.textContent = 'Testando…'; const t = await testar(l); toast(t.passou ? 'Tudo certo: site validado' : `Falhou: ${t.itens.filter((x) => !x.passou).map((x) => x.nome).join(', ')}`); return render(); }
     });

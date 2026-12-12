@@ -123,7 +123,8 @@
       produto: r?.produto || l.produto || (mk === 'br' ? Cambio.planoDe(l) : 'premium'),
       campos: clone(r?.campos || { telefone: l.telefone || '', endereco: l.endereco || '', cidade: l.cidade || '' }), sujo: false,
     };
-    if (opt.premium && WS.w[mk].produto === 'standard') WS.w[mk].produto = 'premium'; // botão "Site Premium" do lead
+    if (opt.premium && WS.w[mk].produto === 'standard') { if (podeMod(l, 'premium')) WS.w[mk].produto = 'premium'; else toast(Disp.pode(l, 'premium').msg); } // botão "Site Premium" do lead
+    if (mk === 'br' && WS.w[mk].produto === 'premium' && !podeMod(l, 'premium')) WS.w[mk].produto = 'standard'; // Premium Brasil fechado: projeto novo vai no Standard
     if (WS.pendTpl) { aplicarTpl(WS.pendTpl, true); WS.pendTpl = null; }
     WS.verVer = null;
     ir(irPara);
@@ -157,8 +158,11 @@
     registrar(l, 'Rascunho salvo'); w.sujo = false; saveCRM();
     if (msg) toast('Rascunho salvo. Nada foi publicado.');
   }
+  /* disponibilidade (js/disponibilidade.js): modalidade ativa no mercado, ou projeto que já existia nela */
+  const podeMod = (l, mod) => !window.Disp || Disp.ativo(mercadoDe(l), mod) || Disp.jaTem(l, mod);
   function gerar() {
     const w = W(); if (!w) return;
+    if (!podeMod(S.crm[w.id], w.produto)) return toast(Disp.pode(S.crm[w.id], w.produto).msg);
     if (!w.tpl && w.produto !== 'standard') { toast('Escolha um template antes de gerar'); return ir('templates'); }
     const l = S.crm[w.id];
     salvarRascunho(false);
@@ -172,6 +176,7 @@
   async function publicar(num) {
     const w = W(); const l = S.crm[w?.id]; if (!l) return;
     const v = (l.studio?.versoes || []).find((x) => x.v === num); if (!v) return;
+    if (!podeMod(l, v.produto || w.produto)) return toast(Disp.pode(l, v.produto || w.produto).msg);
     const bloq = LSite.validar(dadosVersao(l, v)).filter((x) => x.nivel === 'bloqueia');
     if (bloq.length) return toast('Antes de publicar: ' + bloq[0].msg);
     const pub = l.studio.publicado;
@@ -320,7 +325,8 @@
     box.innerHTML = `<div class="ws-studio"><form class="ws-ed" id="wsEd" autocomplete="off">
       <div class="ws-sec"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:17px">${esc(l.nome)}</b><div class="muted small">${esc(l.categoria || '')} · ${MK[mk].fl} ${esc(MK[mk].nome)} · ${esc(precoTxt(l, w))}</div></div><span class="ws-st ${estadoDe(l)}">${ESTADO[estadoDe(l)]}</span></div>
         <div class="ws-acts" style="margin-top:12px">${w.produto === 'standard' ? '' : `<button type="button" class="btn" data-go="templates">${T ? 'Template: ' + esc(T.nome) + ' · trocar' : 'Escolher template'}</button>`}<button type="button" class="btn" data-ficha="${esc(l.id)}">Ficha no CRM</button></div>
-        ${mk === 'br' ? `<div class="ws-prod" role="radiogroup" aria-label="Produto">${[['standard', 'Standard', 'Gerador básico: simples e rápido, estrutura objetiva, sem template'], ['premium', 'Premium', 'Estúdio completo: templates exclusivos, aberturas MotionSites e personalização']].map(([p, n, dsc]) => `<button type="button" role="radio" aria-checked="${w.produto === p}" data-prod="${p}"><b>${n} <em>${Cambio.fmt(Cambio.PLANOS[p].brl, 'BRL')}</em></b><span>${dsc}</span></button>`).join('')}</div>` : `<div class="ws-aviso" style="margin-top:12px">${esc(MK[mk].nome)}: só Premium, site inteiro em ${mk === 'en' ? 'inglês americano' : 'espanhol'}.</div>`}
+        ${mk === 'br' ? `<div class="ws-prod" role="radiogroup" aria-label="Produto">${[['standard', 'Standard', 'Gerador básico: simples e rápido, estrutura objetiva, sem template'], ['premium', 'Premium', 'Estúdio completo: templates exclusivos, aberturas MotionSites e personalização']].map(([p, n, dsc]) => { const ok = podeMod(l, p); return `<button type="button" role="radio" aria-checked="${w.produto === p}" data-prod="${p}" ${ok ? '' : 'disabled title="' + esc(Disp.pode(l, p).msg) + '"'}><b>${n} <em>${ok ? Cambio.fmt(Cambio.PLANOS[p].brl, 'BRL') : esc(Disp.STATUS[Disp.status(mk, p)])}</em></b><span>${dsc}</span></button>`; }).join('')}</div>` : `<div class="ws-aviso" style="margin-top:12px">${esc(MK[mk].nome)}: só Premium, site inteiro em ${mk === 'en' ? 'inglês americano' : 'espanhol'}.</div>`}
+        ${window.Disp && !podeMod(l, w.produto) ? `<div class="ws-aviso" style="margin-top:12px"><b>${esc(Disp.pode(l, w.produto).msg)}</b> Dá para revisar o rascunho, mas não gerar nem publicar.</div>` : ''}
         ${mk === 'es' ? `<label style="margin-top:12px">Mercado em espanhol<select name="regiao"><option value="es" ${w.regiao === 'es' ? 'selected' : ''}>Espanha · €</option><option value="latam" ${w.regiao === 'latam' ? 'selected' : ''}>América Latina · moeda local (${esc(Cambio.moedaDe(l))})</option></select></label>` : ''}</div>
       <details class="ws-sec ${w.produto === 'standard' ? 'ws-std' : ''}" open><summary>Identidade visual</summary>
         <label>Direção artística<select name="dirArt">${x.dir ? '' : '<option value="" selected>Automática (do segmento)</option>'}${Object.entries(DIR).map(([k, D]) => `<option value="${k}" ${x.dir === D.dir ? 'selected' : ''}>${esc(D.nome)} — ${esc(D.desc)}</option>`).join('')}</select></label>
