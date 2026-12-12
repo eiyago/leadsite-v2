@@ -13,8 +13,8 @@
 <body>
 <script src="js/niches.js?v=1216"></script>
 <script src="js/niches-en.js?v=1216"></script>
-<script src="js/site.js?v=1217"></script>
-<script src="js/site-pro.js?v=1217"></script>
+<script src="js/site.js?v=1218"></script>
+<script src="js/site-pro.js?v=1218"></script>
 <script>
 /* Vitrine dos modelos Pro. Negócios de EXEMPLO (nome e fotos de banco), sem nota, avaliações ou números inventados.
    O botão de cada modelo chama a Nexo pedindo um site igual. */
@@ -22,25 +22,37 @@
   var NEXO = '554588147585';
   var U = function (id) { return 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=1600&q=80'; };
   var M = {
-    dental: { vit: 'Sorriso Pro', n: 'Clínica Sorriso', c: 'Clínica odontológica', k: 'odonto', ph: ['1629909613654-28e377c37b09', '1609840114035-3c981b782dfe', '1606811971618-4486d14f3f99', '1588776814546-1ffcf47267a5'] },
-    burger: { vit: 'Brasa Pro', n: 'Brasa Burger', c: 'Hamburgueria', k: 'hamburgueria', ph: ['1586190848861-99aa4a171e90', '1568901346375-23c9450c58cd', '1571091718767-18b5b1457add', '1550547660-d9450f859349'] },
-    auto: { vit: 'Motor Pro', n: 'Motor Garage', c: 'Oficina mecânica', k: 'oficina', ph: ['1494976388531-d1058494cdd8', '1580273916550-e323be2ae537', '1625047509248-ec889cbff17f', '1605559424843-9e4c228bf1c2'] },
-    detail: { vit: 'Gloss Pro', n: 'Gloss Detail', c: 'Estética automotiva', k: 'oficina', ph: ['1520340356584-f9917d1eea6f', '1607860108855-64acf2078ed9', '1492144534655-ae79c964c9d7', '1503376780353-7e6692767b70'] },
-    barber: { vit: 'Navalha Pro', n: 'Navalha', c: 'Barbearia', k: 'barbearia', ph: ['1585747860715-2ba37e788b70', '1503951914875-452162b0f3f1', '1621605815971-fbc98d665033', '1599351431202-1e0f0137899a'] },
-    fitness: { vit: 'Pulse Pro', n: 'Pulse Gym', c: 'Academia', k: 'academia', ph: ['1534438327276-14e5300c3a48', '1517836357463-d25dfeac3438', '1571019613454-1cb2f99b2d8b', '1540497077202-7c8a3999166f'] },
+    dental: { v: 12139, vit: 'Sorriso Pro', n: 'Clínica Sorriso', c: 'Clínica odontológica', k: 'odonto', ph: ['1629909613654-28e377c37b09', '1609840114035-3c981b782dfe', '1606811971618-4486d14f3f99', '1588776814546-1ffcf47267a5'] },
+    burger: { v: 24785, vit: 'Brasa Pro', n: 'Brasa Burger', c: 'Hamburgueria', k: 'hamburgueria', ph: ['1586190848861-99aa4a171e90', '1568901346375-23c9450c58cd', '1571091718767-18b5b1457add', '1550547660-d9450f859349'] },
+    auto: { v: 35540, vit: 'Motor Pro', n: 'Motor Garage', c: 'Oficina mecânica', k: 'oficina', ph: ['1494976388531-d1058494cdd8', '1580273916550-e323be2ae537', '1625047509248-ec889cbff17f', '1605559424843-9e4c228bf1c2'] },
+    detail: { v: 47833, vit: 'Gloss Pro', n: 'Gloss Detail', c: 'Estética automotiva', k: 'oficina', ph: ['1520340356584-f9917d1eea6f', '1607860108855-64acf2078ed9', '1492144534655-ae79c964c9d7', '1503376780353-7e6692767b70'] },
+    barber: { v: 43242, vit: 'Navalha Pro', n: 'Navalha', c: 'Barbearia', k: 'barbearia', ph: ['1585747860715-2ba37e788b70', '1503951914875-452162b0f3f1', '1621605815971-fbc98d665033', '1599351431202-1e0f0137899a'] },
+    fitness: { v: 52317, vit: 'Pulse Pro', n: 'Pulse Gym', c: 'Academia', k: 'academia', ph: ['1534438327276-14e5300c3a48', '1517836357463-d25dfeac3438', '1571019613454-1cb2f99b2d8b', '1540497077202-7c8a3999166f'] },
   };
-  function dados(key) {
-    var m = M[key];
-    return { n: m.n, c: m.c, ci: 'São Paulo, SP', k: m.k, pro: key, vit: m.vit, tw: NEXO, ph: m.ph.map(U), hb: U(m.ph[0]) };
+  /* vídeos gratuitos do Mixkit (licença livre para uso comercial) */
+  var VID = function (id) { return 'https://assets.mixkit.co/videos/' + id + '/' + id + '-720.mp4'; };
+  /* "teste com a sua logo": a logo e o nome ficam só neste navegador (sessionStorage), nada é enviado */
+  var meu = {}; try { meu = JSON.parse(sessionStorage.getItem('nxMarca') || '{}'); } catch (e) {}
+  function dados(key, cheio) {
+    var m = M[key], d = { n: m.n, c: m.c, ci: 'São Paulo, SP', k: m.k, pro: key, vit: m.vit, tw: NEXO, ph: m.ph.map(U), hb: U(m.ph[0]) };
+    if (cheio) { d.hv = VID(m.v); if (meu.lg) d.lg = meu.lg; if (meu.n) d.n = meu.n; }
+    return d;
   }
   var key = new URLSearchParams(location.search).get('m');
   if (key && M[key]) {
     /* página inteira do modelo, com uma barra para voltar e pedir o site */
-    var html = LSite.page(dados(key), { exported: true }).replace('<meta name="robots"', '<meta name="x"');
-    var barra = '<div class="nx-barra" style="position:fixed;z-index:99;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:6px 6px 6px 16px;border-radius:99px;background:#000d;color:#fff;font:600 13px system-ui;backdrop-filter:blur(12px);border:1px solid #ffffff2a;white-space:nowrap">' +
-      '<a href="modelos.html" style="color:#fff;text-decoration:none">← Modelos</a><span style="opacity:.6">Modelo ' + M[key].vit + ' · Nexo Digital</span>' +
+    var html = LSite.page(dados(key, true), { exported: true }).replace('<meta name="robots"', '<meta name="x"');
+    var barra = '<div class="nx-barra" style="position:fixed;z-index:99;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:6px 6px 6px 16px;border-radius:99px;background:#000d;color:#fff;font:600 13px system-ui;backdrop-filter:blur(12px);border:1px solid #ffffff2a;white-space:nowrap;max-width:calc(100vw - 20px);overflow-x:auto">' +
+      '<a href="modelos.html" style="color:#fff;text-decoration:none">← Modelos</a><span class="nx-m" style="opacity:.6">Modelo ' + M[key].vit + '</span>' +
+      '<label style="cursor:pointer;border:1px solid #ffffff40;border-radius:99px;padding:7px 12px">' + (meu.lg ? 'Trocar logo' : 'Testar com a sua logo') + '<input type="file" accept="image/*" id="nxLogo" hidden></label>' +
+      '<input id="nxNome" placeholder="Nome do negócio" value="' + String(meu.n || '').replace(/[&<>"]/g, '') + '" style="width:150px;background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;color:#fff;padding:7px 12px;font:inherit">' +
+      (meu.lg || meu.n ? '<button id="nxLimpa" type="button" style="background:none;border:0;color:#fff;opacity:.7;font:inherit;cursor:pointer">Limpar</button>' : '') +
       '<a href="https://wa.me/' + NEXO + '?text=' + encodeURIComponent('Oi! Vi o modelo ' + M[key].vit + ' da Nexo Digital e quero um site assim para o meu negócio.') + '" target="_blank" rel="noopener" style="background:#fff;color:#000;border-radius:99px;padding:8px 14px;text-decoration:none">Quero esse</a></div>';
-    html = html.replace('</body>', barra + '</body>');
+    var js = '<scr' + 'ipt>(function(){var S=function(o){var a={};try{a=JSON.parse(sessionStorage.getItem("nxMarca")||"{}")}catch(e){}for(var k in o)a[k]=o[k];sessionStorage.setItem("nxMarca",JSON.stringify(a));location.reload()};' +
+      'var f=document.getElementById("nxLogo");f.onchange=function(){var x=f.files[0];if(!x)return;var im=new Image();im.onload=function(){var k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S({lg:c.toDataURL("image/png")})};im.src=URL.createObjectURL(x)};' +
+      'var n=document.getElementById("nxNome");n.onchange=function(){S({n:n.value.trim().slice(0,40)})};' +
+      'var l=document.getElementById("nxLimpa");if(l)l.onclick=function(){sessionStorage.removeItem("nxMarca");location.reload()}})()</scr' + 'ipt>';
+    html = html.replace('</body>', barra + js + '</body>');
     document.open(); document.write(html); document.close();
     return;
   }

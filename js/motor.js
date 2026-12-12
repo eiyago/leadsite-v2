@@ -30,7 +30,7 @@
       </div>
       <h3 class="mt-h">Provedores</h3>
       <div class="mt-tab"><table><thead><tr><th>Provedor</th><th>Situação</th><th>Modelos (simples · médio · avançado)</th><th>Latência</th><th>Prioridade</th><th>Grátis</th><th>Ligado</th><th></th></tr></thead><tbody>
-      ${st.provedores.map((p) => `<tr data-p="${p.id}"><td><b>${esc(p.nome)}</b><div class="muted small">${p.temChave ? 'chave no bot/.env' : `sem chave: <code>${esc(p.variavel)}</code> · <a href="${esc(p.site)}" target="_blank" rel="noopener">criar chave</a>`}</div></td>
+      ${st.provedores.map((p) => `<tr data-p="${p.id}"><td><b>${esc(p.nome)}</b>${p.planoGratis ? `<div class="small" style="color:#5fd68f">grátis: ${esc(p.planoGratis)}</div>` : '<div class="small muted">pago</div>'}<div class="muted small">${p.temChave ? 'chave no bot/.env' : `sem chave: <code>${esc(p.variavel)}</code> · <a href="${esc(p.site)}" target="_blank" rel="noopener">criar chave</a>`}</div></td>
         <td><span class="mt-st ${p.situacao === 'ok' ? 'ok' : /pausado/.test(p.situacao) ? 'pa' : p.temChave ? 'nt' : 'off'}">${esc(p.situacao)}</span>${p.ultimoErro ? `<div class="muted small mt-err" title="${esc(p.ultimoErro)}">${esc(p.ultimoErro.slice(0, 90))}</div>` : ''}</td>
         <td class="small">${p.modeloAtivo ? esc([p.modeloAtivo.low, p.modeloAtivo.medium, p.modeloAtivo.high].join(' · ')) : '—'}</td>
         <td>${p.latencia ? (p.latencia / 1000).toFixed(1) + ' s' : '—'}</td>
@@ -39,7 +39,7 @@
         <td><input type="checkbox" data-lig ${p.ligado ? 'checked' : ''}></td>
         <td><button class="btn" data-testar ${p.temChave ? '' : 'disabled'}>Testar</button></td></tr>`).join('')}
       </tbody></table></div>
-      <div class="mt-ctrl"><label>Orçamento mensal (US$) para provedores pagos <input type="number" min="0" step="1" id="mtOrc" value="${st.orcamentoMes}"></label>
+      <div class="mt-ctrl"><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="mtGratis" ${st.somenteGratis ? 'checked' : ''} style="width:auto"> Só IAs gratuitas (as pagas nunca são chamadas)</label><label>Orçamento mensal (US$) para provedores pagos <input type="number" min="0" step="1" id="mtOrc" value="${st.orcamentoMes}"></label>
         <label>Limite por site (US$) <input type="number" min="0" step="0.1" id="mtLim" value="${st.limitePorTarefa}"></label>
         <button class="btn primary" id="mtSalvar">Salvar controles</button>
         <span class="muted small">Sem orçamento, o motor só usa provedores marcados como grátis. Prioridade menor = tentado primeiro; a ordem também considera falhas recentes, latência e custo.</span></div>
@@ -59,7 +59,7 @@
     }
     if (t.id === 'mtSalvar') {
       const provedores = {}; document.querySelectorAll('#motorBox tr[data-p]').forEach((tr) => { provedores[tr.dataset.p] = { prioridade: Number($('[data-prio]', tr).value), ligado: $('[data-lig]', tr).checked, gratis: $('[data-gratis]', tr).checked }; });
-      try { await api('/motor/config', { orcamentoMes: Number($('#mtOrc').value), limitePorTarefa: Number($('#mtLim').value), provedores }); toast('Controles do motor salvos'); } catch (er) { toast(er.message); }
+      try { await api('/motor/config', { somenteGratis: $('#mtGratis').checked, orcamentoMes: Number($('#mtOrc').value), limitePorTarefa: Number($('#mtLim').value), provedores }); toast('Controles do motor salvos'); } catch (er) { toast(er.message); }
       return render();
     }
     if (t.dataset.retomar) { try { await api(`/motor/job/${t.dataset.retomar}/retomar`, {}); toast('Tarefa retomada da etapa em que parou'); } catch (er) { toast(er.message); } return setTimeout(render, 800); }

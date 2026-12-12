@@ -24,10 +24,12 @@ export const CATEGORIAS = {
 };
 
 /* configuração (painel): provedor ligado, prioridade, modelo fixo por nível, orçamento mensal em US$ */
-const CFG_PADRAO = { orcamentoMes: 0, limitePorTarefa: 0.5, provedores: Object.fromEntries(Object.keys(PROV).map((id, i) => [id, { ligado: true, prioridade: i + 1, fixo: {}, gratis: id === 'gemini' || id === 'openrouter' }])) };
+/* somenteGratis (padrão, pedido do usuário em 12/12): só provedores com plano gratuito; os pagos nunca são chamados */
+const CFG_PADRAO = { somenteGratis: true, orcamentoMes: 0, limitePorTarefa: 0.5, provedores: Object.fromEntries(Object.keys(PROV).map((id, i) => [id, { ligado: !!PROV[id].gratis, prioridade: i + 1, fixo: {}, gratis: !!PROV[id].gratis }])) };
 export function config() { const c = ler('config.json', {}); const r = { ...CFG_PADRAO, ...c, provedores: { ...CFG_PADRAO.provedores } }; for (const id of Object.keys(PROV)) r.provedores[id] = { ...CFG_PADRAO.provedores[id], ...(c.provedores?.[id] || {}) }; return r; }
 export function salvarConfig(novo) {
   const c = config();
+  if (novo.somenteGratis != null) c.somenteGratis = !!novo.somenteGratis;
   if (novo.orcamentoMes != null) c.orcamentoMes = Math.max(0, Number(novo.orcamentoMes) || 0);
   if (novo.limitePorTarefa != null) c.limitePorTarefa = Math.max(0, Number(novo.limitePorTarefa) || 0);
   for (const [id, p] of Object.entries(novo.provedores || {})) {
@@ -63,7 +65,7 @@ export function uso({ dias = 30 } = {}) {
   return { total: soma(linhas), mes: soma(linhas.filter((l) => String(l.em).startsWith(mes))), porProvedor: por('prov'), porProjeto: por('projeto'), porCategoria: por('categoria'), fallbacks: linhas.filter((l) => l.fallback).length, recentes: linhas.slice(-40).reverse() };
 }
 const gastoMes = () => uso({ dias: 31 }).mes.custo;
-const custoDe = (id, nivel, ent, sai) => { if (config().provedores[id]?.gratis) return 0; const [pe, ps] = PROV[id].preco[nivel] || [0, 0]; return (ent * pe + sai * ps) / 1e6; };
+const custoDe = (id, nivel, ent, sai) => { const cf = config(); if (cf.somenteGratis || cf.provedores[id]?.gratis) return 0; const [pe, ps] = PROV[id].preco[nivel] || [0, 0]; return (ent * pe + sai * ps) / 1e6; };
 
 /* cache de resultados (mesma tarefa, mesmo texto → não paga de novo) e trava de requisição duplicada */
 const CACHE = ler('cache.json', {}); const EM_ANDAMENTO = new Map();
@@ -72,7 +74,7 @@ const hashDe = (o) => crypto.createHash('sha256').update(JSON.stringify(o)).dige
 /* ordem dos candidatos: ligado + com chave + disjuntor fechado; depois prioridade, saúde, latência e custo */
 export function candidatos(nivel, { excluir = [] } = {}) {
   const c = config(), agora = Date.now();
-  return Object.keys(PROV).filter((id) => c.provedores[id].ligado && chave(PROV[id].env) && !excluir.includes(id)).map((id) => {
+  return Object.keys(PROV).filter((id) => c.provedores[id].ligado && chave(PROV[id].env) && !excluir.includes(id) && (!c.somenteGratis || PROV[id].gratis)).map((id) => {
     const e = est(id), P = c.provedores[id], [pe, ps] = PROV[id].preco[nivel] || [0, 0];
     const pago = !P.gratis && pe + ps > 0, saude = e.ok + e.erros ? e.erros / (e.ok + e.erros) : 0;
     return { id, aberto: e.abertoAte > agora, pago, nota: P.prioridade * 10 + saude * 20 + Math.min(e.latencia / 1000, 30) * 0.3 + (pe + ps) * (nivel === 'low' ? 2 : 0.3) };
@@ -158,11 +160,11 @@ function falhou(id, er) {
 export function status() {
   const c = config(), agora = Date.now();
   return {
-    orcamentoMes: c.orcamentoMes, limitePorTarefa: c.limitePorTarefa, gastoMes: gastoMes(), categorias: CATEGORIAS,
+    somenteGratis: c.somenteGratis, orcamentoMes: c.orcamentoMes, limitePorTarefa: c.limitePorTarefa, gastoMes: gastoMes(), categorias: CATEGORIAS,
     provedores: Object.entries(PROV).map(([id, P]) => {
       const e = est(id), cf = c.provedores[id], temChave = !!chave(P.env);
-      return { id, nome: P.nome, variavel: P.env, site: P.site, temChave, ligado: cf.ligado, prioridade: cf.prioridade, gratis: cf.gratis, fixo: cf.fixo, modelos: e.modelos.length, modeloAtivo: e.modelos.length ? { low: modeloPara(id, 'low', e.modelos, cf.fixo), medium: modeloPara(id, 'medium', e.modelos, cf.fixo), high: modeloPara(id, 'high', e.modelos, cf.fixo) } : null,
-        situacao: !temChave ? 'sem chave' : !cf.ligado ? 'desligado' : e.abertoAte > agora ? 'pausado até ' + new Date(e.abertoAte).toLocaleTimeString('pt-BR') : e.ok || e.modelos.length ? 'ok' : 'não testado',
+      return { id, nome: P.nome, planoGratis: P.gratis || '', variavel: P.env, site: P.site, temChave, ligado: cf.ligado, prioridade: cf.prioridade, gratis: cf.gratis, fixo: cf.fixo, modelos: e.modelos.length, modeloAtivo: e.modelos.length ? { low: modeloPara(id, 'low', e.modelos, cf.fixo), medium: modeloPara(id, 'medium', e.modelos, cf.fixo), high: modeloPara(id, 'high', e.modelos, cf.fixo) } : null,
+        situacao: c.somenteGratis && !P.gratis ? 'pago: bloqueado' : !temChave ? 'sem chave' : !cf.ligado ? 'desligado' : e.abertoAte > agora ? 'pausado até ' + new Date(e.abertoAte).toLocaleTimeString('pt-BR') : e.ok || e.modelos.length ? 'ok' : 'não testado',
         ultimoErro: e.ultimoErro, ultimoErroEm: e.ultimoErroEm ? new Date(e.ultimoErroEm).toISOString() : '', latencia: e.latencia, ok: e.ok, erros: e.erros };
     }),
   };

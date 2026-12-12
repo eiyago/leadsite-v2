@@ -28,18 +28,18 @@ export const PROV = {
     preco: { low: [0.4, 1.6], medium: [2, 8], high: [2, 8] }, excluir: /audio|realtime|tts|transcribe|image|embedding|search|moderation|dall|whisper|codex|instruct|preview/,
   },
   gemini: {
-    nome: 'Google Gemini', env: 'GEMINI_API_KEY', tipo: 'gemini', base: 'https://generativelanguage.googleapis.com/v1beta', site: 'https://aistudio.google.com/app/apikey',
+    nome: 'Google Gemini', gratis: 'plano grátis do AI Studio (sem faturamento)', env: 'GEMINI_API_KEY', tipo: 'gemini', base: 'https://generativelanguage.googleapis.com/v1beta', site: 'https://aistudio.google.com/app/apikey',
     pref: { low: [/^gemini-flash-lite-latest$/, /^gemini-[\d.]+-flash-lite$/], medium: [/^gemini-flash-latest$/, /^gemini-[\d.]+-flash$/], high: [/^gemini-pro-latest$/, /^gemini-[\d.]+-pro$/, /^gemini-flash-latest$/] },
     preco: { low: [0.1, 0.4], medium: [0.3, 2.5], high: [1.25, 10] }, excluir: /nano|banana|omni|customtools|image|tts|audio|embedding|live|thinking-exp|vision|learnlm|gemma|aqa|veo|imagen|robotics|computer/,
   },
   openrouter: {
-    nome: 'OpenRouter', env: 'OPENROUTER_API_KEY', tipo: 'openai', base: 'https://openrouter.ai/api/v1', site: 'https://openrouter.ai/settings/keys',
+    nome: 'OpenRouter', gratis: 'só modelos :free', env: 'OPENROUTER_API_KEY', tipo: 'openai', base: 'https://openrouter.ai/api/v1', site: 'https://openrouter.ai/settings/keys',
     /* só modelos gratuitos por padrão: OpenRouter é o reserva sem custo */
     pref: { low: [/:free$/], medium: [/:free$/], high: [/:free$/] }, filtro: /:free$/,
     preco: { low: [0, 0], medium: [0, 0], high: [0, 0] },
   },
   groq: {
-    nome: 'Groq', env: 'GROQ_API_KEY', tipo: 'openai', base: 'https://api.groq.com/openai/v1', site: 'https://console.groq.com/keys',
+    nome: 'Groq', gratis: 'plano grátis com limite por minuto', env: 'GROQ_API_KEY', tipo: 'openai', base: 'https://api.groq.com/openai/v1', site: 'https://console.groq.com/keys',
     pref: { low: [/8b|instant/], medium: [/70b|versatile/], high: [/70b|versatile|120b/] },
     preco: { low: [0.05, 0.08], medium: [0.6, 0.8], high: [0.6, 0.8] }, excluir: /whisper|tts|guard|playai/,
   },
@@ -48,8 +48,13 @@ export const PROV = {
     pref: { low: [/chat/], medium: [/chat/], high: [/reasoner/, /chat/] },
     preco: { low: [0.3, 1.1], medium: [0.3, 1.1], high: [0.6, 2.2] },
   },
+  cerebras: {
+    nome: 'Cerebras', gratis: 'plano grátis com limite diário', env: 'CEREBRAS_API_KEY', tipo: 'openai', base: 'https://api.cerebras.ai/v1', site: 'https://cloud.cerebras.ai/platform',
+    pref: { low: [/llama3\.1-8b|8b/], medium: [/70b|qwen|gpt-oss/], high: [/gpt-oss-120b|235b|70b|qwen/] },
+    preco: { low: [0, 0], medium: [0, 0], high: [0, 0] },
+  },
   mistral: {
-    nome: 'Mistral', env: 'MISTRAL_API_KEY', tipo: 'openai', base: 'https://api.mistral.ai/v1', site: 'https://console.mistral.ai/api-keys',
+    nome: 'Mistral', gratis: 'plano Experiment (grátis)', env: 'MISTRAL_API_KEY', tipo: 'openai', base: 'https://api.mistral.ai/v1', site: 'https://console.mistral.ai/api-keys',
     pref: { low: [/small-latest/], medium: [/medium-latest/, /large-latest/], high: [/large-latest/, /medium-latest/] },
     preco: { low: [0.1, 0.3], medium: [0.4, 2], high: [2, 6] }, excluir: /embed|moderation|ocr|codestral-mamba/,
   },
