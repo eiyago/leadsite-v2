@@ -63,7 +63,7 @@
       const aviso = !ativo ? `<p class="bib-av">Premium ${mk.toUpperCase()} está "${esc(Disp.STATUS[Disp.status(mk, 'premium')] || 'desligado')}". Ative em Configurações › Disponibilidade para enviar.</p>`
         : k && st(k) !== 'aprovado' ? '<p class="bib-av">Este modelo ainda não foi aprovado. Abra a prévia e aprove na lista acima antes de enviar.</p>' : '';
       corpo = `<div class="bib-sel"><label>Modelo <select id="bibTpl"><option value="">— escolha —</option>${opts}</select></label><span class="muted small">Idioma: <b>${LGN[g]}</b> (mercado ${mk.toUpperCase()})${k && !V.tpl ? ' · sugerido pelo segmento' : ''}</span></div>
-        ${link ? `<div class="bib-link"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></div>` : ''}${aviso}
+        ${link ? `<div class="bib-link"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></div>` : ''}${k && window.Precos ? ((p) => (p ? `<p class="muted small" style="margin:8px 0 0">Preço: ${esc(p.txt)}${p.nota ? ' · ' + esc(p.nota) : ''}</p>` : ''))(Precos.paraLead(l, k)) : ''}${aviso}
         <div class="bib-acts"><button class="btn" data-bib="msg" ${link ? '' : 'disabled'}>Copiar mensagem</button><button class="btn" data-bib="enviada" ${link && ativo && st(k) === 'aprovado' ? '' : 'disabled'}>Marcar prévia enviada</button></div>`;
     }
     return `<div class="bib-novo"><label>Lead <input id="bibLead" list="bibLeads" placeholder="Nome do lead" value="${esc(l ? l.nome : '')}"></label><datalist id="bibLeads">${leads.slice(0, 2000).map((x) => `<option value="${esc(x.nome)}">${esc(x.categoria || '')} · ${esc(x.cidade || '')}</option>`).join('')}</datalist></div>${corpo}`;
