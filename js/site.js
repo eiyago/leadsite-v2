@@ -91,26 +91,90 @@ var LSite = (function () {
   }
   var noBairro = function (b) { return !b ? '' : /^centro$/i.test(b) ? 'no Centro' : 'no bairro ' + b; };
   var SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-  /* horários do Google → [[abre, fecha], ...] em minutos para cada dia (0 = domingo) */
+  /* idioma da prévia: d.li = 'es' | 'en' (robôs internacionais); sem li = português. Só os textos fixos mudam: os dados do cliente ficam como vêm do Google. */
+  var LG = 'pt';
+  var lgDe = function (d) { return d && (d.li === 'es' || d.li === 'en') ? d.li : 'pt'; };
+  var DIAS_LG = { pt: SEMANA, es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
+  var DIAS_RE = [/^domingo|^sunday/, /^segunda|^lunes|^monday/, /^ter[cç]a|^martes|^tuesday/, /^quarta|^mi[eé]rcoles|^wednesday/, /^quinta|^jueves|^thursday/, /^sexta|^viernes|^friday/, /^s[aá]bado|^saturday/];
+  /* frases fixas da prévia: a chave é o texto em português */
+  var TR = {
+    es: {
+      'Serviços': 'Servicios', 'Procedimentos': 'Procedimientos', 'Cardápio': 'Menú', 'Modalidades': 'Actividades', 'Tratamentos': 'Tratamientos', 'Especialidades': 'Especialidades', 'Áreas de atuação': 'Áreas de práctica', 'O que fazemos': 'Lo que hacemos', 'Nossos produtos': 'Nuestros productos', 'O que oferecemos': 'Lo que ofrecemos',
+      'Agendar no WhatsApp': 'Reservar por WhatsApp', 'Pedir no WhatsApp': 'Pedir por WhatsApp', 'Conhecer a academia': 'Conocer el gimnasio', 'Agendar avaliação': 'Reservar una evaluación', 'Agendar consulta': 'Pedir cita', 'Pedir orçamento': 'Pedir presupuesto', 'Falar com um especialista': 'Hablar con un especialista', 'Falar com um corretor': 'Hablar con un agente', 'Pedir orçamento no WhatsApp': 'Pedir presupuesto por WhatsApp', 'Comprar no WhatsApp': 'Comprar por WhatsApp', 'Chamar no WhatsApp': 'Escribir por WhatsApp',
+      'Ver': 'Ver', ', em avaliação no Google': ', en una reseña de Google', ' avaliações no Google': ' reseñas en Google', 'no Google': 'en Google', 'Monte o seu pedido': 'Arma tu pedido', 'Toque no que você quer': 'Toca lo que quieres', 'A mensagem já sai pronta no WhatsApp.': 'El mensaje sale listo en WhatsApp.', 'Toque no cardápio para anotar aqui.': 'Toca el menú para anotarlo aquí.',
+      'O que os clientes citam': 'Lo que mencionan los clientes', 'O prato que os clientes citam': 'El plato que mencionan los clientes', ', no Google': ', en Google', 'Marcas que você encontra aqui': 'Marcas que encuentras aquí', 'Toque na marca e pergunte o que tem na loja.': 'Toca una marca y pregunta qué hay en la tienda.', 'Olá! Vim pelo site. O que vocês têm da marca ': '¡Hola! Vengo de la web. ¿Qué tienen de la marca ', 'Ver todas as {n} marcas': 'Ver las {n} marcas', 'Ver menos': 'Ver menos',
+      'Mandar a minha foto': 'Enviar mi foto', 'Mandar mensagem': 'Enviar mensaje', 'Trabalhos': 'Trabajos', 'Por dentro': 'Por dentro', 'Na mesa': 'En la mesa', 'Onde você treina': 'Dónde entrenas', 'Nosso trabalho': 'Nuestro trabajo', 'No dia a dia': 'Día a día', ', foto ': ', foto ', ', em ': ', en ', ' em ': ' en ',
+      'Quem atende': 'Nuestro equipo', 'Quem vai te atender': 'Quién te atiende', 'Nas palavras dos clientes': 'En palabras de los clientes', 'Avaliações de clientes': 'Reseñas de clientes', 'Avaliação no Google': 'Reseña en Google', 'Ler no Google': 'Leer en Google', 'Fale direto com a gente.': 'Habla directamente con nosotros.',
+      'Fechado': 'Cerrado', '24 horas': '24 horas', ' às ': ' a ', 'Que horas você treina?': '¿A qué hora entrenas?', 'Quando e onde': 'Cuándo y dónde', 'Onde fica': 'Dónde estamos', 'Traçar rota': 'Cómo llegar', 'Mapa de ': 'Mapa de ', 'Site por ': 'Sitio por ',
+      'Oi! Vi a prévia do site da {n} e quero colocar no ar.': '¡Hola! Vi la vista previa del sitio de {n} y quiero publicarlo.', 'Prévia por': 'Vista previa por', 'Quero no ar': 'Quiero publicarlo', 'Prévia por Nexo Digital': 'Vista previa por Nexo Digital', 'Ligar': 'Llamar',
+      'O que servimos': 'Lo que servimos', 'Marcas': 'Marcas', 'Fotos': 'Fotos', 'Equipe': 'Equipo', 'Avaliações': 'Reseñas', 'Horários e local': 'Horario y ubicación', 'Pular para o conteúdo': 'Saltar al contenido', 'Principal': 'Principal', 'Abrir o menu': 'Abrir el menú', 'Fechar o menu': 'Cerrar el menú', 'Fechar foto': 'Cerrar foto',
+      ' Nota {r} em {u} avaliações no Google.': ' Nota {r} en {u} reseñas de Google.', '{u} avaliações. Nota {r}.': '{u} reseñas. Nota {r}.', '{u} pessoas avaliaram. Deu {r}.': '{u} personas opinaron. Nota {r}.',
+      'Aberto 24 horas, todos os dias.': 'Abierto 24 horas, todos los días.', 'Abre ': 'Abre ', 'todos os dias': 'todos los días', 'só {d}': 'solo el {d}', 'de {a} a {b}': 'de {a} a {b}', '{n} dias por semana': '{n} días por semana', ', até ': ', hasta las ',
+      'Aberto 24 horas': 'Abierto 24 horas', 'Aberto agora, até ': 'Abierto ahora, hasta las ', 'hoje': 'hoy', 'amanhã': 'mañana', 'Enviar': 'Enviar', 'item': 'ítem', 'itens': 'ítems', 'msg': '¡Hola! Vengo de la web y me interesa: ',
+    },
+    en: {
+      'Serviços': 'Services', 'Procedimentos': 'Treatments', 'Cardápio': 'Menu', 'Modalidades': 'Classes', 'Tratamentos': 'Treatments', 'Especialidades': 'Specialties', 'Áreas de atuação': 'Practice areas', 'O que fazemos': 'What we do', 'Nossos produtos': 'Our products', 'O que oferecemos': 'What we offer',
+      'Agendar no WhatsApp': 'Book on WhatsApp', 'Pedir no WhatsApp': 'Order on WhatsApp', 'Conhecer a academia': 'Visit the gym', 'Agendar avaliação': 'Book an assessment', 'Agendar consulta': 'Book an appointment', 'Pedir orçamento': 'Get a quote', 'Falar com um especialista': 'Talk to a specialist', 'Falar com um corretor': 'Talk to an agent', 'Pedir orçamento no WhatsApp': 'Get a quote on WhatsApp', 'Comprar no WhatsApp': 'Buy on WhatsApp', 'Chamar no WhatsApp': 'Message on WhatsApp',
+      'Ver': 'See', ', em avaliação no Google': ', in a Google review', ' avaliações no Google': ' Google reviews', 'no Google': 'on Google', 'Monte o seu pedido': 'Build your order', 'Toque no que você quer': 'Tap what you want', 'A mensagem já sai pronta no WhatsApp.': 'Your WhatsApp message is written for you.', 'Toque no cardápio para anotar aqui.': 'Tap the menu to add items here.',
+      'O que os clientes citam': 'What customers mention', 'O prato que os clientes citam': 'The dish customers mention', ', no Google': ', on Google', 'Marcas que você encontra aqui': 'Brands you will find here', 'Toque na marca e pergunte o que tem na loja.': 'Tap a brand to ask what is in store.', 'Olá! Vim pelo site. O que vocês têm da marca ': 'Hi! I came from your website. What do you have from ', 'Ver todas as {n} marcas': 'See all {n} brands', 'Ver menos': 'See less',
+      'Mandar a minha foto': 'Send my photo', 'Mandar mensagem': 'Send a message', 'Trabalhos': 'Our work', 'Por dentro': 'Inside', 'Na mesa': 'On the table', 'Onde você treina': 'Where you train', 'Nosso trabalho': 'Our work', 'No dia a dia': 'Day to day', ', foto ': ', photo ', ', em ': ', in ', ' em ': ' in ',
+      'Quem atende': 'Our team', 'Quem vai te atender': 'Who will see you', 'Nas palavras dos clientes': 'In our customers’ words', 'Avaliações de clientes': 'Customer reviews', 'Avaliação no Google': 'Google review', 'Ler no Google': 'Read on Google', 'Fale direto com a gente.': 'Talk to us directly.',
+      'Fechado': 'Closed', '24 horas': '24 hours', ' às ': ' – ', 'Que horas você treina?': 'When do you train?', 'Quando e onde': 'When and where', 'Onde fica': 'Where to find us', 'Traçar rota': 'Get directions', 'Mapa de ': 'Map of ', 'Site por ': 'Site by ',
+      'Oi! Vi a prévia do site da {n} e quero colocar no ar.': 'Hi! I saw the website preview for {n} and want to put it live.', 'Prévia por': 'Preview by', 'Quero no ar': 'Make it live', 'Prévia por Nexo Digital': 'Preview by Nexo Digital', 'Ligar': 'Call',
+      'O que servimos': 'What we serve', 'Marcas': 'Brands', 'Fotos': 'Photos', 'Equipe': 'Team', 'Avaliações': 'Reviews', 'Horários e local': 'Hours & location', 'Pular para o conteúdo': 'Skip to content', 'Principal': 'Main', 'Abrir o menu': 'Open menu', 'Fechar o menu': 'Close menu', 'Fechar foto': 'Close photo',
+      ' Nota {r} em {u} avaliações no Google.': ' Rated {r} from {u} Google reviews.', '{u} avaliações. Nota {r}.': '{u} reviews. Rated {r}.', '{u} pessoas avaliaram. Deu {r}.': '{u} people reviewed us. Rated {r}.',
+      'Aberto 24 horas, todos os dias.': 'Open 24 hours, every day.', 'Abre ': 'Open ', 'todos os dias': 'every day', 'só {d}': 'only on {d}', 'de {a} a {b}': '{a} to {b}', '{n} dias por semana': '{n} days a week', ', até ': ', until ',
+      'Aberto 24 horas': 'Open 24 hours', 'Aberto agora, até ': 'Open now, until ', 'hoje': 'today', 'amanhã': 'tomorrow', 'Enviar': 'Send', 'item': 'item', 'itens': 'items', 'msg': 'Hi! I came from your website and I’m interested in: ',
+    },
+  };
+  /* textos do script que roda dentro do site (vão no data-tx do body) */
+  var TX_RUN = function () { return { lg: LG, ma: t('Abrir o menu'), mf: t('Fechar o menu'), menos: t('Ver menos'), env: t('Enviar'), it1: t('item'), itn: t('itens'), msg: t('msg'), vz: t('Toque no cardápio para anotar aqui.'), a24: t('Aberto 24 horas'), ag: t('Aberto agora, até '), ab: t('Abre '), hj: t('hoje'), am: t('amanhã'), as: ({ pt: ' às ', es: ' a las ', en: ' at ' })[LG], dias: DIAS_LG[LG] }; };
+  var t = function (s, v) { var o = (LG !== 'pt' && TR[LG][s]) || (s === 'msg' ? '' : s); if (v) Object.keys(v).forEach(function (k) { o = o.split('{' + k + '}').join(v[k]); }); return o; };
+  /* mensagem pronta do botão principal, por tipo de ação do nicho */
+  var WA_LG = {
+    es: { Agendar: '¡Hola! Vengo de la web y quiero reservar una cita.', Pedir: '¡Hola! Vengo de la web y quiero hacer un pedido.', 'Orçamento': '¡Hola! Vengo de la web y quiero pedir un presupuesto.', Comprar: '¡Hola! Vengo de la web y quiero saber de un producto.', Contato: '¡Hola! Vengo de la web y quería más información.' },
+    en: { Agendar: 'Hi! I came from your website and would like to book an appointment.', Pedir: 'Hi! I came from your website and would like to place an order.', 'Orçamento': 'Hi! I came from your website and would like a quote.', Comprar: 'Hi! I came from your website and have a question about a product.', Contato: 'Hi! I came from your website and would like more information.' },
+  };
+  /* títulos de reserva (sem slogan do dono, frase de cliente ou nota): genéricos, sem prometer nada */
+  var HEADS_LG = {
+    es: { beleza: ['Tu estilo, en buenas manos', 'Cuidado y detalle en cada visita'], saude: ['Atención cercana y profesional', 'Tu salud, con cuidado'], comida: ['Hecho con ganas, servido con cariño', 'Un sabor que vale la visita'], fitness: ['Entrena con quien sabe', 'Tu mejor versión empieza aquí'], servico: ['Trabajo bien hecho, trato directo', 'Calidad en la que puedes confiar'] },
+    en: { beleza: ['Your style, in good hands', 'Care and detail on every visit'], saude: ['Friendly, professional care', 'Your health, in careful hands'], comida: ['Made with care, served with heart', 'Flavor worth the trip'], fitness: ['Train with people who know', 'Your best shape starts here'], servico: ['Work done right, straight talk', 'Quality you can count on'] },
+  };
+  var CONV_LG = {
+    es: ['Cuéntanos qué necesitas.', 'Un mensaje corto ya resuelve el primer paso.', '¡Hola! Vengo de la web y quería información.', 0],
+    en: ['Tell us what you need.', 'A short message is all it takes to get started.', 'Hi! I came from your website and have a question.', 0],
+  };
+  /* horários do Google → [[abre, fecha], ...] em minutos para cada dia (0 = domingo). Aceita pt, es e en (9:00 AM – 5:00 PM). */
   function agendaDe(h) {
     var out = [null, null, null, null, null, null, null], n = 0;
     (h || []).forEach(function (l) {
-      l = String(l).toLowerCase(); var k = -1; SEMANA.forEach(function (s, i) { if (l.indexOf(s) === 0) k = i; }); if (k < 0) return; n++;
-      var t = l.slice(l.indexOf(':') + 1), iv = [], re = /(\d{1,2}):(\d{2})\s*[–—-]\s*(\d{1,2}):(\d{2})/g, m;
-      if (/24 horas/.test(t)) iv.push([0, 1440]);
-      while ((m = re.exec(t))) { var a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4]; if (b <= a) b += 1440; iv.push([a, b]); }
+      l = String(l).toLowerCase().trim(); var k = -1; DIAS_RE.forEach(function (re, i) { if (re.test(l)) k = i; }); if (k < 0) return; n++;
+      var t = l.slice(l.indexOf(':') + 1).replace(/ | /g, ' ').replace(/([ap])\.\s?m\./g, '$1m'), iv = [], m;
+      if (/24 horas|24 hours/.test(t)) iv.push([0, 1440]);
+      var re = /(\d{1,2})(?::(\d{2}))?\s*([ap]m)?\s*[–—-]\s*(\d{1,2})(?::(\d{2}))?\s*([ap]m)?/g;
+      while ((m = re.exec(t))) {
+        if (!m[3] && !m[6] && (m[2] == null || m[5] == null)) continue; // sem minutos e sem am/pm: não é horário
+        var ap2 = m[6], ap1 = m[3] || (ap2 === 'pm' && +m[1] <= +m[4] && +m[1] !== 12 ? 'pm' : ap2);
+        var h24 = function (hh, ap) { hh = +hh; if (ap === 'pm' && hh < 12) hh += 12; if (ap === 'am' && hh === 12) hh = 0; return hh; };
+        var a = h24(m[1], ap1) * 60 + +(m[2] || 0), b = h24(m[4], ap2) * 60 + +(m[5] || 0); if (b <= a) b += 1440; iv.push([a, b]);
+      }
       out[k] = iv;
     });
     return n ? out : null;
   }
-  var hora = function (m) { m = m % 1440; var h = Math.floor(m / 60), x = m % 60; return h + 'h' + (x ? ('0' + x).slice(-2) : ''); };
+  var hora = function (m) {
+    m = m % 1440; var h = Math.floor(m / 60), x = m % 60, mm = ('0' + x).slice(-2);
+    if (LG === 'en') return (h % 12 || 12) + (x ? ':' + mm : '') + (h < 12 ? 'am' : 'pm');
+    if (LG === 'es') return h + ':' + mm;
+    return h + 'h' + (x ? mm : '');
+  };
   function fraseHorario(ag) {
     if (!ag) return '';
-    var ord = [1, 2, 3, 4, 5, 6, 0], ab = ord.filter(function (i) { return ag[i] && ag[i].length; }); if (!ab.length) return '';
+    var S = DIAS_LG[LG], ord = [1, 2, 3, 4, 5, 6, 0], ab = ord.filter(function (i) { return ag[i] && ag[i].length; }); if (!ab.length) return '';
     var p = ab.map(function (i) { return ord.indexOf(i); }), seg = p[p.length - 1] - p[0] === p.length - 1;
     var fim = ab.map(function (i) { return ag[i][ag[i].length - 1][1]; }), igual = fim.every(function (f) { return f === fim[0]; });
-    if (ab.length === 7 && ab.every(function (i) { return ag[i][0][1] - ag[i][0][0] >= 1440; })) return 'Aberto 24 horas, todos os dias.';
-    return 'Abre ' + (ab.length === 7 ? 'todos os dias' : ab.length === 1 ? 'só ' + SEMANA[ab[0]] : seg ? 'de ' + SEMANA[ab[0]] + ' a ' + SEMANA[ab[ab.length - 1]] : ab.length + ' dias por semana') + (igual ? ', até ' + hora(fim[0]) : '') + '.';
+    if (ab.length === 7 && ab.every(function (i) { return ag[i][0][1] - ag[i][0][0] >= 1440; })) return t('Aberto 24 horas, todos os dias.');
+    return t('Abre ') + (ab.length === 7 ? t('todos os dias') : ab.length === 1 ? t('só {d}', { d: S[ab[0]] }) : seg ? t('de {a} a {b}', { a: S[ab[0]], b: S[ab[ab.length - 1]] }) : t('{n} dias por semana', { n: ab.length })) + (igual ? t(', até ') + hora(fim[0]) : '') + '.';
   }
   /* frases inteiras das avaliações, da mais específica para a mais genérica (texto do cliente, sem reescrever) */
   function falas(rv) {
@@ -216,6 +280,7 @@ var LSite = (function () {
   var TIPO_LD = { barbearia: 'BarberShop', salao: 'HairSalon', unhas: 'NailSalon', estetica: 'BeautySalon', hamburgueria: 'Restaurant', pizzaria: 'Restaurant', restaurante: 'Restaurant', cafe: 'CafeOrCoffeeShop', academia: 'ExerciseGym', pet: 'PetStore', odonto: 'Dentist', clinica: 'MedicalBusiness', oficina: 'AutoRepair', escritorio: 'ProfessionalService', imobiliaria: 'RealEstateAgent', obras: 'HomeAndConstructionBusiness', tatuagem: 'TattooParlor', loja: 'Store' };
 
   function plan(d) {
+    LG = lgDe(d);
     var nk = d.k || nicheOf(d.c); if (!LS_NICHES[nk]) nk = nicheOf(d.c) || 'generico'; if (!LS_NICHES[nk]) nk = 'generico'; var N = LS_NICHES[nk];
     var r = rng(hash(String(d.sn || d.n || '').split(/\s+[|–—-]\s+/)[0].trim() + '|' + (d.v || 0)));
     var ci = String(d.ci || '').split(',')[0].trim();
@@ -241,16 +306,16 @@ var LSite = (function () {
       own = [capa].concat(marc.filter(function (x) { return x !== capa && x.t !== 'texto'; }), marc.filter(function (x) { return x !== capa && x.t === 'texto'; })).map(function (x) { return x.u; });
     }
     var seg = SEG[nk] || 'servico', svcReal = !!(d.sv && d.sv.length);
-    var bairro = bairroDe(d.a), onde = noBairro(bairro), ag = agendaDe(d.h), fl = falas(d.rv), nota = d.r ? virg(d.r) : '';
+    var bairro = LG === 'pt' ? bairroDe(d.a) : '', onde = noBairro(bairro), ag = agendaDe(d.h), fl = LG === 'pt' ? falas(d.rv) : [], nota = d.r ? (LG === 'en' ? String(d.r) : virg(d.r)) : '';
 
     /* título: o do dono; senão a melhor frase de um cliente; senão os números do Google; só então o do segmento */
     var head, autor = '', cit = fl.filter(function (x) { return x.p >= 4 && x.t.length <= 64; })[0];
     if (d.hl) head = fill(d.hl);
     else if (cit) { head = cit.t; autor = cit.a; }
-    else if (d.r >= 4.3 && d.u >= 15) head = pick(r, [d.u + ' avaliações. Nota ' + nota + '.', d.u + ' pessoas avaliaram. Deu ' + nota + '.', (d.c || 'Negócio') + ' nota ' + nota + (onde ? ' ' + onde : ci ? ' em ' + ci : '')]);
-    else head = fill(pick(r, N.heads));
+    else if (d.r >= 4.3 && d.u >= 15) head = LG !== 'pt' ? pick(r, [t('{u} avaliações. Nota {r}.', { u: d.u, r: nota }), t('{u} pessoas avaliaram. Deu {r}.', { u: d.u, r: nota })]) : pick(r, [d.u + ' avaliações. Nota ' + nota + '.', d.u + ' pessoas avaliaram. Deu ' + nota + '.', (d.c || 'Negócio') + ' nota ' + nota + (onde ? ' ' + onde : ci ? ' em ' + ci : '')]);
+    else head = LG !== 'pt' ? pick(r, HEADS_LG[LG][SEG[nk] || 'servico']) : fill(pick(r, N.heads));
     var rua = (String(d.a || '').match(/^[^,]{4,50}, ?\d+[A-Za-z]?(?=\s|,|$)/) || [''])[0];
-    var sub = d.sub ? fill(d.sub) : [(rua ? rua + (ci ? ', em ' + ci : '') : (d.c || '') + (ci ? ' em ' + ci : '')) + '.', fraseHorario(ag)].filter(function (x) { return x.length > 2; }).join(' ');
+    var sub = d.sub ? fill(d.sub) : [(rua ? rua + (ci ? t(', em ') + ci : '') : (d.c || '') + (ci ? t(' em ') + ci : '')) + '.', fraseHorario(ag)].filter(function (x) { return x.length > 2; }).join(' ');
 
     /* fotos próprias: cada uma aparece uma vez. Capa, depois "sobre", depois galeria (a partir de 3). */
     var resto = d.hb ? own.slice() : own.slice(1);
@@ -263,9 +328,9 @@ var LSite = (function () {
       heroPh: d.hb || own[0] || stock[0], aboutPh: aboutPh, galeria: galeria,
       head: head, autor: autor, sub: sub, kick: [d.c, bairro || ci].filter(Boolean).join(' · '),
       fala: fl.filter(function (x) { return x.t !== head && x.p >= 0; })[0] || null,
-      svc: svcReal ? d.sv : shuffle(r, N.svc).slice(0, 6), svcReal: svcReal,
+      svc: svcReal ? d.sv : LG !== 'pt' ? [] : shuffle(r, N.svc).slice(0, 6), svcReal: svcReal, // fora do Brasil não há lista de exemplo traduzida: sem serviços reais, a seção não aparece
       perks: (d.pk || []).slice(0, 4), about: [d.ab || d.es].filter(Boolean).map(fill),
-      bairro: bairro, onde: onde, ag: ag, temas: temasDe(d.rv), pratos: seg === 'comida' ? pratosDe(d.rv) : [],
+      bairro: bairro, onde: onde, ag: ag, temas: LG === 'pt' ? temasDe(d.rv) : [], pratos: seg === 'comida' && LG === 'pt' ? pratosDe(d.rv) : [],
     };
   }
 
@@ -405,14 +470,18 @@ var LSite = (function () {
     if (d.x) opts.exported = true; // site efetivado: sem faixa de prévia, liberado para o Google
     d = Object.assign({}, d, { sn: d.sn || d.n, n: d.dn || cleanName(d.n) }); /* sn: o visual sai do nome original, o nome curto não troca a fonte nem o estilo */
     var P = plan(d), N = P.N;
+    if (LG !== 'pt') N = Object.assign({}, N, { svcT: t(N.svcT), cta: t(N.cta), ctaF: t(N.ctaF || 'Fale direto com a gente.'), wa: WA_LG[LG][N.short] || WA_LG[LG].Contato });
     /* modelo do plano: d.pl = 's' → STANDARD (simples, sem animação, estrutura objetiva); sem pl → PREMIUM (o motor completo) */
     var STD = d.pl === 's';
     if (STD && P.hero === 'nome') P.hero = 'base';
     var tel = String(d.t || '').replace(/\D/g, ''); if (tel.indexOf('55') === 0 && tel.length >= 12) tel = tel.slice(2);
-    var temWa = tel.length >= 10;
-    var waTxt = function (t) { return temWa ? 'https://wa.me/55' + tel + '?text=' + encodeURIComponent(t) : '#contato'; };
+    /* número internacional completo (com o código do país): d.tw. Fora do Brasil sem d.tw não dá para montar o link do WhatsApp com segurança. */
+    var intl = String(d.tw || d.ti || '').replace(/\D/g, ''); if (!intl && LG === 'pt' && tel.length >= 10) intl = '55' + tel;
+    var temWa = intl.length >= 10;
+    var waTxt = function (x) { return temWa ? 'https://wa.me/' + intl + '?text=' + encodeURIComponent(x) : '#contato'; };
+    var telHref = intl ? 'tel:+' + intl : 'tel:' + tel;
     var wa = waTxt(N.wa), mapsQ = encodeURIComponent((d.n || '') + ' ' + (d.a || '')), mapsUrl = d.m || 'https://www.google.com/maps/search/?api=1&query=' + mapsQ;
-    var ext = ' target="_blank" rel="noopener"', rating = d.r ? virg(d.r) : '', ehReal = function (u) { return (d.ph || []).indexOf(u) >= 0 || /\/object\/public\/sites\//.test(u || ''); };
+    var ext = ' target="_blank" rel="noopener"', rating = d.r ? (LG === 'en' ? String(d.r) : virg(d.r)) : '', ehReal = function (u) { return (d.ph || []).indexOf(u) >= 0 || /\/object\/public\/sites\//.test(u || ''); };
     var words = function (t) { return String(t).split(/\s+/).map(function (w, i) { return '<span class="wl"><span class="w" style="--i:' + i + '">' + esc(w) + '</span></span>'; }).join(' '); };
     var btnWA = function (label, cls) { return '<a class="btn btn-ac ' + (cls || '') + '" href="' + wa + '"' + (temWa ? ext : '') + '>' + ICON.wa + '<span>' + esc(label || N.cta) + '</span></a>'; };
     var sh = function (eyb, t, p) { return '<div class="sh" data-r>' + (eyb ? '<span class="eyb">' + esc(eyb) + '</span>' : '') + '<h2 class="disp">' + esc(t) + '</h2>' + (p ? '<p>' + esc(p) + '</p>' : '') + '</div>'; };
@@ -426,11 +495,11 @@ var LSite = (function () {
     var larg = function (w) { return String(HP).replace(/([?&]w=)\d+/, '$1' + w); };
     var srcset = /images\.unsplash\.com/.test(HP) ? ' srcset="' + [640, 1080, 1800].map(function (w) { return esc(larg(w)) + ' ' + w + 'w'; }).join(', ') + '" sizes="100vw"' : '';
     var h1 = P.autor ? '“' + P.head + '”' : P.head, hs = h1.length > 46 ? .66 : h1.length > 28 ? .8 : 1;
-    var hero = '<header class="hero v-' + P.hero + '"><div class="h-bg"><img src="' + esc(HP) + '"' + srcset + ' alt="' + (real ? esc(d.n + (P.ci ? ', em ' + P.ci : '')) : '') + '" fetchpriority="high"></div><div class="h-sh"></div>' +
+    var hero = '<header class="hero v-' + P.hero + '"><div class="h-bg"><img src="' + esc(HP) + '"' + srcset + ' alt="' + (real ? esc(d.n + (P.ci ? t(', em ') + P.ci : '')) : '') + '" fetchpriority="high"></div><div class="h-sh"></div>' +
       '<div class="wrap"><span class="eyb" data-r>' + esc(P.kick) + '</span>' + (P.hero === 'nome' ? '<div class="giant" style="--gw:' + gw + ';--cw:' + (P.font.cw || .62) + '" aria-hidden="true">' + words(d.n) + '</div>' : '') +
-      '<h1 class="disp" style="--hs:' + (P.hero === 'nome' ? 1 : hs) + '">' + words(h1) + '</h1>' + (P.autor ? '<span class="aut" data-r>' + esc(P.autor) + ', em avaliação no Google</span>' : '') +
-      '<p class="lead" data-r>' + esc(P.sub) + '</p><div class="cta" data-r>' + btnWA() + '<a class="btn btn-gh" href="#servicos">Ver ' + esc(N.svcT.toLowerCase().replace(/^nossos /, '')) + '</a></div>' +
-      (d.r || P.ag ? '<div class="prova" data-r>' + (d.r ? '<span class="nota">' + stars(d.r) + '<b>' + rating + '</b>' + (d.u ? '<span>' + d.u + ' avaliações no Google</span>' : '<span>no Google</span>') + '</span>' : '') + (P.ag ? '<span class="open"' + agAttr + '></span>' : '') + '</div>' : '') +
+      '<h1 class="disp" style="--hs:' + (P.hero === 'nome' ? 1 : hs) + '">' + words(h1) + '</h1>' + (P.autor ? '<span class="aut" data-r>' + esc(P.autor) + t(', em avaliação no Google') + '</span>' : '') +
+      '<p class="lead" data-r>' + esc(P.sub) + '</p><div class="cta" data-r>' + btnWA() + (P.svc.length ? '<a class="btn btn-gh" href="#servicos">' + t('Ver') + ' ' + esc(N.svcT.toLowerCase().replace(/^nossos |^nuestros |^our /, '')) + '</a>' : '') + '</div>' +
+      (d.r || P.ag ? '<div class="prova" data-r>' + (d.r ? '<span class="nota">' + stars(d.r) + '<b>' + rating + '</b>' + (d.u ? '<span>' + d.u + t(' avaliações no Google') + '</span>' : '<span>' + t('no Google') + '</span>') + '</span>' : '') + (P.ag ? '<span class="open"' + agAttr + '></span>' : '') + '</div>' : '') +
       '</div>' + '</header>';
 
     var risco = markSvg(P.nk).replace(/<(path|circle|rect) /g, '<$1 pathLength="1" ');
@@ -440,9 +509,9 @@ var LSite = (function () {
       return '<button type="button" class="pk" aria-pressed="false" data-n="' + esc(s[0]) + '" data-p="' + esc(s[2] || '') + '" data-r' + dl(i % 4) + '>' + (s[3] ? '<img src="' + esc(s[3]) + '" alt="" loading="lazy" width="72" height="72">' : '') + '<span class="tx"><b>' + esc(s[0]) + '</b>' + (s[1] && P.svcReal ? '<small>' + esc(s[1]) + '</small>' : '') + '</span>' + (s[2] ? '<em>' + esc(s[2]) + '</em>' : '') + check + '</button>';
     }).join('') + '</div>';
     if (P.nk === 'barbearia') itens = '<div class="quadro"><div class="poste" aria-hidden="true"><i></i></div>' + itens + '</div>';
-    if (P.seg === 'comida') itens = '<div class="mesa">' + itens + '<div class="comanda" aria-live="polite"><h3>' + esc(d.n) + '</h3><ul><li class="vz">Toque no cardápio para anotar aqui.</li></ul><div class="tt" hidden><span>Total</span><span></span></div></div></div>';
-    var services = '<section id="servicos"' + (P.svcReal ? '' : ' class="ex"') + ' data-wa="' + (temWa ? '55' + tel : '') + '" data-v="' + esc({ Pedir: 'pedir', Comprar: 'comprar', 'Orçamento': 'um orçamento de' }[N.short] || (/Agendar/.test(N.short) ? 'agendar' : 'saber sobre')) + '" data-z="' + esc(N.cta) + '"><div class="wrap">' +
-      '<div class="topo2" data-r>' + sh(N.svcT, P.seg === 'comida' ? 'Monte o seu pedido' : 'Toque no que você quer', 'A mensagem já sai pronta no WhatsApp.').replace(' data-r', '') + (d.bm && d.bm.s ? '<img class="mg sim" data-gira src="' + esc(d.bm.s) + '" alt="">' : risco.replace('class="mk"', 'class="mg"')) + '</div>' + itens +
+    if (P.seg === 'comida') itens = '<div class="mesa">' + itens + '<div class="comanda" aria-live="polite"><h3>' + esc(d.n) + '</h3><ul><li class="vz">' + t('Toque no cardápio para anotar aqui.') + '</li></ul><div class="tt" hidden><span>Total</span><span></span></div></div></div>';
+    var services = !P.svc.length ? '' : '<section id="servicos"' + (P.svcReal ? '' : ' class="ex"') + ' data-wa="' + (temWa ? intl : '') + '" data-v="' + esc({ Pedir: 'pedir', Comprar: 'comprar', 'Orçamento': 'um orçamento de' }[N.short] || (/Agendar/.test(N.short) ? 'agendar' : 'saber sobre')) + '" data-z="' + esc(N.cta) + '"><div class="wrap">' +
+      '<div class="topo2" data-r>' + sh(N.svcT, t(P.seg === 'comida' ? 'Monte o seu pedido' : 'Toque no que você quer'), t('A mensagem já sai pronta no WhatsApp.')).replace(' data-r', '') + (d.bm && d.bm.s ? '<img class="mg sim" data-gira src="' + esc(d.bm.s) + '" alt="">' : risco.replace('class="mk"', 'class="mg"')) + '</div>' + itens +
       (!P.svcReal && !opts.exported ? '<p class="obs">Lista de exemplo do ramo. Os seus ' + (P.seg === 'comida' ? 'pratos' : 'serviços') + ' e preços entram antes de publicar.</p>' : '') + '</div></section>';
 
     var pratos = P.pratos.length ? '<section id="pratos" class="alt"><div class="wrap">' + sh('', P.pratos.length > 1 ? 'O que os clientes citam' : 'O prato que os clientes citam') + '<div class="pratos">' +
@@ -450,23 +519,23 @@ var LSite = (function () {
 
     /* marcas revendidas: cada uma abre o WhatsApp já perguntando por ela */
     var mk = (d.mc || []).filter(function (m) { return m && m[0]; }), LIM = 8, bm = d.bm || {}, sim = function (g) { return bm.s ? '<img class="sim"' + (g ? ' data-gira' : '') + ' src="' + esc(bm.s) + '" alt="">' : ''; }, wmk = function (alt) { return bm.n ? '<img class="wmk" src="' + esc(bm.n) + '" alt="' + esc(alt || '') + '">' : ''; };
-    var marcas = mk.length ? '<section id="marcas" class="mcs">' + sim(1) + '<div class="wrap">' + sh('', 'Marcas que você encontra aqui', temWa ? 'Toque na marca e pergunte o que tem na loja.' : '') + '<ul class="mc" id="lista-marcas">' + mk.map(function (m, i) {
-      return '<li' + (i < 4 && mk.length > 3 ? ' class="dq"' : '') + (i >= LIM ? ' hidden style="--k:' + (i - LIM) + '"' : '') + '><a' + (m[1] ? ' class="lg"' : '') + ' href="' + esc(waTxt('Olá! Vim pelo site. O que vocês têm da marca ' + m[0] + '?')) + '"' + (temWa ? ext : '') + '>' + (m[1] ? '<img src="' + esc(m[1]) + '" alt="' + esc(m[0]) + '">' : esc(m[0])) + '</a></li>';
-    }).join('') + '</ul>' + (mk.length > LIM ? '<button type="button" class="btn mais" aria-expanded="false" aria-controls="lista-marcas" data-t="Ver todas as ' + mk.length + ' marcas">Ver todas as ' + mk.length + ' marcas</button>' : '') + '</div></section>' : '';
+    var marcas = mk.length ? '<section id="marcas" class="mcs">' + sim(1) + '<div class="wrap">' + sh('', t('Marcas que você encontra aqui'), temWa ? t('Toque na marca e pergunte o que tem na loja.') : '') + '<ul class="mc" id="lista-marcas">' + mk.map(function (m, i) {
+      return '<li' + (i < 4 && mk.length > 3 ? ' class="dq"' : '') + (i >= LIM ? ' hidden style="--k:' + (i - LIM) + '"' : '') + '><a' + (m[1] ? ' class="lg"' : '') + ' href="' + esc(waTxt(t('Olá! Vim pelo site. O que vocês têm da marca ') + m[0] + '?')) + '"' + (temWa ? ext : '') + '>' + (m[1] ? '<img src="' + esc(m[1]) + '" alt="' + esc(m[0]) + '">' : esc(m[0])) + '</a></li>';
+    }).join('') + '</ul>' + (mk.length > LIM ? '<button type="button" class="btn mais" aria-expanded="false" aria-controls="lista-marcas" data-t="' + t('Ver todas as {n} marcas', { n: mk.length }) + '">' + t('Ver todas as {n} marcas', { n: mk.length }) + '</button>' : '') + '</div></section>' : '';
 
     /* conversa animada: só a mensagem do visitante */
-    var C = CONV[P.nk] || CONV.generico;
+    var C = LG !== 'pt' ? CONV_LG[LG] : CONV[P.nk] || CONV.generico;
     var conversa = temWa && P.seg !== 'comida' ? '<section id="conversa" class="alt"><div class="wrap conv"><div>' + sh('', C[0], C[1]) + '</div><div class="cel" data-r><header>' + mono + '<span>' + esc(d.n) + '</span></header><div class="bal" aria-hidden="true">' +
-      (C[3] ? '<div class="ft" style="--t:.35s">' + (bm.s && P.svcReal && P.svc[0][3] ? '<img src="' + esc(P.svc[0][3]) + '" alt="" loading="lazy">' : risco) + '</div>' : '') + '<div style="--t:' + (C[3] ? 1.3 : .5) + 's">' + esc(C[2]) + '</div></div><a class="env" href="' + waTxt(C[2]) + '"' + ext + '>' + (C[3] ? 'Mandar a minha foto' : 'Mandar mensagem') + ICON.wa + '</a></div></div></section>' : '';
+      (C[3] ? '<div class="ft" style="--t:.35s">' + (bm.s && P.svcReal && P.svc[0][3] ? '<img src="' + esc(P.svc[0][3]) + '" alt="" loading="lazy">' : risco) + '</div>' : '') + '<div style="--t:' + (C[3] ? 1.3 : .5) + 's">' + esc(C[2]) + '</div></div><a class="env" href="' + waTxt(C[2]) + '"' + ext + '>' + t(C[3] ? 'Mandar a minha foto' : 'Mandar mensagem') + ICON.wa + '</a></div></div></section>' : '';
 
     /* galeria: só fotos do próprio negócio */
     var gp = P.galeria.slice(0, 8);
-    var gallery = gp.length ? '<section id="galeria"><div class="wrap"><div class="gtop"><h2 class="disp" data-r>' + esc(P.nk === 'loja' ? 'No dia a dia' : GAL_T[P.seg]) + '</h2>' + (ig ? '<a class="btn btn-gh sm" href="https://instagram.com/' + esc(ig) + '"' + ext + '>' + ICON.ig + '@' + esc(ig) + '</a>' : '') + '</div><div class="gal g' + gp.length + '">' +
-      gp.map(function (u, i) { return '<figure data-r="clip"' + dl(i % 4) + '><img src="' + esc(u) + '" alt="' + esc(d.n + ', foto ' + (i + 1)) + '" loading="lazy"></figure>'; }).join('') + '</div></div></section>' : '';
+    var gallery = gp.length ? '<section id="galeria"><div class="wrap"><div class="gtop"><h2 class="disp" data-r>' + esc(t(P.nk === 'loja' ? 'No dia a dia' : GAL_T[P.seg])) + '</h2>' + (ig ? '<a class="btn btn-gh sm" href="https://instagram.com/' + esc(ig) + '"' + ext + '>' + ICON.ig + '@' + esc(ig) + '</a>' : '') + '</div><div class="gal g' + gp.length + '">' +
+      gp.map(function (u, i) { return '<figure data-r="clip"' + dl(i % 4) + '><img src="' + esc(u) + '" alt="' + esc(d.n + t(', foto ') + (i + 1)) + '" loading="lazy"></figure>'; }).join('') + '</div></div></section>' : '';
 
     /* equipe: só profissionais reais, com nome e registro quando houver */
     var eq = (d.eq || []).filter(function (x) { return x && x.n; });
-    var team = eq.length ? '<section id="equipe" class="alt"><div class="wrap">' + sh('', eq.length > 1 ? 'Quem atende' : 'Quem vai te atender') + '<div class="team">' + eq.map(function (x, i) {
+    var team = eq.length ? '<section id="equipe" class="alt"><div class="wrap">' + sh('', t(eq.length > 1 ? 'Quem atende' : 'Quem vai te atender')) + '<div class="team">' + eq.map(function (x, i) {
       var ini = String(x.n).split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
       return '<article data-r' + dl(i % 4) + '><figure>' + (x.f ? '<img src="' + esc(x.f) + '" alt="' + esc(x.n) + '" loading="lazy">' : '<span class="t-ini">' + esc(ini) + '</span>') + '</figure><h3>' + esc(x.n) + '</h3>' + (x.c ? '<b>' + esc(x.c) + '</b>' : '') + (x.e ? '<span>' + esc(x.e) + '</span>' : '') + (x.b ? '<p>' + esc(x.b) + '</p>' : '') + '</article>';
     }).join('') + '</div></div></section>' : '';
@@ -479,10 +548,10 @@ var LSite = (function () {
     /* avaliações reais, com o assunto mais elogiado em destaque */
     var rv = (d.rv || []).filter(function (v) { return v && v.t; }).slice(0, 6);
     var marca = function (t) { var h = esc(t), T = P.temas[0]; if (!T) return h; return h.replace(/[^\s<>&;]+/g, function (w) { return T.re.test(w) ? '<mark>' + w + '</mark>' : w; }); };
-    var reviews = rv.length ? '<section id="avaliacoes"><div class="wrap"><div class="sh" data-r><h2 class="disp">' + (P.temas[0] ? 'Elogiam ' + ({ atendimento: 'o atendimento', ambiente: 'o ambiente', profissionais: 'os profissionais', 'preço': 'o preço', 'crianças': 'o cuidado com as crianças', resultado: 'o resultado', comida: 'a comida' })[P.temas[0].t] : 'Nas palavras dos clientes') + '</h2>' +
-      (P.temas.length ? '<div class="tms">' + P.temas.map(function (t) { return '<span>' + t.t.charAt(0).toUpperCase() + t.t.slice(1) + ': <b>' + t.n + ' de ' + (d.rv || []).filter(function (v) { return v && v.t; }).length + '</b> comentários</span>'; }).join('') + '</div>' : '') + '</div><div class="rvs" tabindex="0" role="group" aria-label="Avaliações de clientes">' +
-      rv.map(function (v) { return '<article>' + stars(v.r) + '<q>' + marca(v.t) + '</q><div class="who">' + esc(v.a) + '<small>Avaliação no Google</small></div></article>'; }).join('') + '</div><div class="pts" aria-hidden="true">' + (rv.length > 1 ? rv.map(function (v, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') : '') + '</div>' +
-      '<div class="cta"><a class="btn btn-gh sm" href="' + esc(mapsUrl) + '"' + ext + '>Ler no Google' + ICON.arrow + '</a></div></div></section>' : '';
+    var reviews = rv.length ? '<section id="avaliacoes"><div class="wrap"><div class="sh" data-r><h2 class="disp">' + (P.temas[0] ? 'Elogiam ' + ({ atendimento: 'o atendimento', ambiente: 'o ambiente', profissionais: 'os profissionais', 'preço': 'o preço', 'crianças': 'o cuidado com as crianças', resultado: 'o resultado', comida: 'a comida' })[P.temas[0].t] : t('Nas palavras dos clientes')) + '</h2>' +
+      (P.temas.length ? '<div class="tms">' + P.temas.map(function (t) { return '<span>' + t.t.charAt(0).toUpperCase() + t.t.slice(1) + ': <b>' + t.n + ' de ' + (d.rv || []).filter(function (v) { return v && v.t; }).length + '</b> comentários</span>'; }).join('') + '</div>' : '') + '</div><div class="rvs" tabindex="0" role="group" aria-label="' + t('Avaliações de clientes') + '">' +
+      rv.map(function (v) { return '<article>' + stars(v.r) + '<q>' + marca(v.t) + '</q><div class="who">' + esc(v.a) + '<small>' + t('Avaliação no Google') + '</small></div></article>'; }).join('') + '</div><div class="pts" aria-hidden="true">' + (rv.length > 1 ? rv.map(function (v, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') : '') + '</div>' +
+      '<div class="cta"><a class="btn btn-gh sm" href="' + esc(mapsUrl) + '"' + ext + '>' + t('Ler no Google') + ICON.arrow + '</a></div></div></section>' : '';
 
     var fim = '<section class="fim"><div class="nm' + (bm.n ? ' im' : '') + '" data-nm aria-hidden="true">' + (bm.n ? [1, 2, 3].map(function () { return wmk() + sim(1); }).join('') : esc(new Array(Math.max(1, Math.ceil(22 / (d.n.length + 3))) + 1).join(d.n + ' · ').slice(0, -3))) + '</div><div class="wrap ln"><p class="st"' + agAttr + '>' + esc(N.ctaF || 'Fale direto com a gente.') + '</p>' + btnWA() + '</div></section>';
 
@@ -491,53 +560,55 @@ var LSite = (function () {
     if (P.ag) {
       var todos = [].concat.apply([], P.ag.filter(Boolean)), mi = Math.min.apply(null, todos.map(function (x) { return x[0]; })), ma = Math.max.apply(null, todos.map(function (x) { return x[1]; }));
       if (todos.length) sem = '<div class="sem" data-r data-mi="' + mi + '" data-ma="' + ma + '">' + [1, 2, 3, 4, 5, 6, 0].map(function (i, k) {
-        var iv = P.ag[i]; return '<div class="dia" data-d="' + i + '" style="--k:' + k + '"><span>' + SEMANA[i].charAt(0).toUpperCase() + SEMANA[i].slice(1) + '</span><div class="trk" aria-hidden="true">' + (iv || []).map(function (x) { return '<i style="left:' + ((x[0] - mi) / (ma - mi) * 100).toFixed(1) + '%;width:' + ((x[1] - x[0]) / (ma - mi) * 100).toFixed(1) + '%"></i>'; }).join('') + '</div><span>' +
-          (!iv ? '' : !iv.length ? 'Fechado' : iv.map(function (x) { return x[1] - x[0] >= 1440 ? '24 horas' : hora(x[0]) + ' às ' + hora(x[1]); }).join('<br>')) + '</span></div>';
+        var iv = P.ag[i]; return '<div class="dia" data-d="' + i + '" style="--k:' + k + '"><span>' + DIAS_LG[LG][i].charAt(0).toUpperCase() + DIAS_LG[LG][i].slice(1) + '</span><div class="trk" aria-hidden="true">' + (iv || []).map(function (x) { return '<i style="left:' + ((x[0] - mi) / (ma - mi) * 100).toFixed(1) + '%;width:' + ((x[1] - x[0]) / (ma - mi) * 100).toFixed(1) + '%"></i>'; }).join('') + '</div><span>' +
+          (!iv ? '' : !iv.length ? t('Fechado') : iv.map(function (x) { return x[1] - x[0] >= 1440 ? t('24 horas') : hora(x[0]) + t(' às ') + hora(x[1]); }).join('<br>')) + '</span></div>';
       }).join('') + '</div>';
     }
-    var contact = '<section id="contato"' + (P.seg === 'fitness' ? ' class="alt"' : '') + '><div class="wrap">' + sh('', P.seg === 'fitness' ? 'Que horas você treina?' : P.ag ? 'Quando e onde' : 'Onde fica') + '<div class="contact"><div>' + sem + '<div data-r>' +
-      (d.a ? '<div class="it">' + ICON.pin + '<div><p>' + esc(d.a) + '</p><a class="btn btn-gh sm" style="margin-top:10px" href="' + esc(mapsUrl) + '"' + ext + '>Traçar rota' + ICON.arrow + '</a></div></div>' : '') +
-      (d.t ? '<div class="it">' + ICON.phone + '<p><a href="tel:+55' + tel + '">' + esc(d.t) + '</a></p></div>' : '') +
+    var contact = '<section id="contato"' + (P.seg === 'fitness' ? ' class="alt"' : '') + '><div class="wrap">' + sh('', t(P.seg === 'fitness' ? 'Que horas você treina?' : P.ag ? 'Quando e onde' : 'Onde fica')) + '<div class="contact"><div>' + sem + '<div data-r>' +
+      (d.a ? '<div class="it">' + ICON.pin + '<div><p>' + esc(d.a) + '</p><a class="btn btn-gh sm" style="margin-top:10px" href="' + esc(mapsUrl) + '"' + ext + '>' + t('Traçar rota') + ICON.arrow + '</a></div></div>' : '') +
+      (d.t ? '<div class="it">' + ICON.phone + '<p><a href="' + telHref + '">' + esc(d.t) + '</a></p></div>' : '') +
       (ig ? '<div class="it">' + ICON.ig + '<p><a href="https://instagram.com/' + esc(ig) + '"' + ext + '>@' + esc(ig) + '</a></p></div>' : '') + '</div></div>' +
-      '<div class="map" data-r="clip"><iframe loading="lazy" title="Mapa de ' + esc(d.n) + '" src="https://www.google.com/maps?q=' + mapsQ + '&output=embed"></iframe></div></div></div></section>';
+      '<div class="map" data-r="clip"><iframe loading="lazy" title="' + t('Mapa de ') + esc(d.n) + '" src="https://www.google.com/maps?q=' + mapsQ + '&output=embed"></iframe></div></div></div></section>';
 
-    var cr = (opts.exported && d.s && d.cr !== 0) ? '<small>Site por ' + (d.w ? '<a href="https://wa.me/' + esc(d.w) + '"' + ext + '>' + esc(d.s) + '</a>' : esc(d.s)) + '</small>' : '';
-    var footer = '<footer><div class="wrap ft"><div class="f-seal">' + (bm.s ? sim(1) : seal(P, d)) + '</div><div style="flex:1;min-width:150px"><div class="big">' + (wmk(d.n) || esc(d.n)) + '</div><small>' + esc(d.c || '') + (P.ci ? ' em ' + esc(P.ci) : '') + ' · ' + new Date().getFullYear() + '</small></div>' + cr + '</div></footer>';
-    var temPv = !opts.exported && (d.s || d.w);
-    var querUrl = d.w ? 'https://wa.me/' + esc(d.w) + '?text=' + encodeURIComponent('Oi! Vi a prévia do site da ' + d.n + ' e quero colocar no ar.') : '';
+    var cr = (opts.exported && d.s && d.cr !== 0) ? '<small>' + t('Site por ') + (d.w ? '<a href="https://wa.me/' + esc(d.w) + '"' + ext + '>' + esc(d.s) + '</a>' : esc(d.s)) + '</small>' : '';
+    var footer = '<footer><div class="wrap ft"><div class="f-seal">' + (bm.s ? sim(1) : seal(P, d)) + '</div><div style="flex:1;min-width:150px"><div class="big">' + (wmk(d.n) || esc(d.n)) + '</div><small>' + esc(d.c || '') + (P.ci ? t(' em ') + esc(P.ci) : '') + ' · ' + new Date().getFullYear() + '</small></div>' + cr + '</div></footer>';
+    var temPv = !opts.exported && (d.s || d.w || d.qi);
+    var querUrl = d.qi ? 'https://ig.me/m/' + esc(String(d.qi).replace(/^@/, '')) : d.w ? 'https://wa.me/' + esc(d.w) + '?text=' + encodeURIComponent(t('Oi! Vi a prévia do site da {n} e quero colocar no ar.', { n: d.n })) : '';
     var nexoLg = '<img class="nx" src="nexo/nexo-previa.png" width="86" height="30" alt="Nexo Digital">';
-    var pv = temPv ? '<div class="pv"><span>Prévia por</span>' + nexoLg + (querUrl ? '<a href="' + querUrl + '"' + ext + '>Quero no ar</a>' : '') + '</div>' : '';
+    var pv = temPv ? '<div class="pv"><span>' + t('Prévia por') + '</span>' + nexoLg + (querUrl ? '<a href="' + querUrl + '"' + ext + '>' + t('Quero no ar') + '</a>' : '') + '</div>' : '';
     /* selo da Nexo no canto inferior esquerdo: só na prévia, some no site efetivado */
-    var selo = temPv && querUrl ? '<div class="pv2"><img src="nexo/nexo-simbolo-p.png" width="32" height="32" alt=""><span>Prévia por Nexo Digital</span><a href="' + querUrl + '"' + ext + '>Quero no ar</a></div>' : '';
+    var selo = temPv && querUrl ? '<div class="pv2"><img src="nexo/nexo-simbolo-p.png" width="32" height="32" alt=""><span>' + t('Prévia por Nexo Digital') + '</span><a href="' + querUrl + '"' + ext + '>' + t('Quero no ar') + '</a></div>' : '';
     var intro = '<div class="intro" aria-hidden="true"><div class="ib"><div class="il">' + (bm.s ? sim() : d.lg ? '<img src="' + esc(d.lg) + '" alt="">' : brandMark(P, d)) + '</div><div class="in2">' + (wmk() || esc(d.n)) + '</div></div></div>';
-    var barra = '<div class="fwa"><a class="z" href="' + wa + '"' + (temWa ? ext : '') + '>' + ICON.wa + '<span aria-live="polite">' + esc(N.cta) + '</span></a>' + (tel ? '<a class="q" href="tel:+55' + tel + '" aria-label="Ligar">' + ICON.phone + '</a>' : '') + (d.a ? '<a class="q" href="' + esc(mapsUrl) + '"' + ext + ' aria-label="Traçar rota">' + ICON.pin + '</a>' : '') + '</div>';
+    var barra = '<div class="fwa"><a class="z" href="' + wa + '"' + (temWa ? ext : '') + '>' + ICON.wa + '<span aria-live="polite">' + esc(N.cta) + '</span></a>' + (tel ? '<a class="q" href="' + telHref + '" aria-label="' + t('Ligar') + '">' + ICON.phone + '</a>' : '') + (d.a ? '<a class="q" href="' + esc(mapsUrl) + '"' + ext + ' aria-label="' + t('Traçar rota') + '">' + ICON.pin + '</a>' : '') + '</div>';
 
-    if (STD) services = P.svc.length ? '<section id="servicos"' + (P.svcReal ? '' : ' class="ex"') + '><div class="wrap">' + sh(N.svcT, P.seg === 'comida' ? 'O que servimos' : 'O que fazemos', '') + '<ul class="slist">' + P.svc.map(function (s) { return '<li><b>' + esc(s[0]) + '</b>' + (s[1] && P.svcReal ? '<small>' + esc(s[1]) + '</small>' : '') + (s[2] ? '<em>' + esc(s[2]) + '</em>' : '') + '</li>'; }).join('') + '</ul><div class="cta">' + btnWA() + (ig ? '<a class="btn btn-gh" href="https://instagram.com/' + esc(ig) + '"' + ext + '>' + ICON.ig + '<span>Instagram</span></a>' : '') + '</div></div></section>' : '';
+    if (STD) services = P.svc.length ? '<section id="servicos"' + (P.svcReal ? '' : ' class="ex"') + '><div class="wrap">' + sh(N.svcT, t(P.seg === 'comida' ? 'O que servimos' : 'O que fazemos'), '') + '<ul class="slist">' + P.svc.map(function (s) { return '<li><b>' + esc(s[0]) + '</b>' + (s[1] && P.svcReal ? '<small>' + esc(s[1]) + '</small>' : '') + (s[2] ? '<em>' + esc(s[2]) + '</em>' : '') + '</li>'; }).join('') + '</ul><div class="cta">' + btnWA() + (ig ? '<a class="btn btn-gh" href="https://instagram.com/' + esc(ig) + '"' + ext + '>' + ICON.ig + '<span>Instagram</span></a>' : '') + '</div></div></section>' : '';
     if (STD) intro = '';
     var SECS = { hero: hero, services: services, marcas: marcas, pratos: pratos, conversa: conversa, team: team, gallery: gallery, about: about, reviews: reviews, perks: perks, fim: fim, contact: contact };
-    var links = [['marcas', 'Marcas', marcas], ['servicos', N.svcT, services], ['galeria', 'Fotos', gallery], ['equipe', 'Equipe', team], ['avaliacoes', 'Avaliações', reviews], ['contato', 'Horários e local', contact]].filter(function (x) { return x[2]; }).map(function (x) { return '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('');
-    var body = intro + '<a class="skip" href="#servicos">Pular para o conteúdo</a><div class="prog"></div>' + pv + '<nav class="nav" aria-label="Principal"><div class="wrap"><a class="logo" href="#">' + (wmk(d.n) || mono + '<span>' + esc(d.n) + '</span>') + '</a><div class="links">' + links + '</div>' + btnWA('WhatsApp', 'sm') +
-      '<button class="burger" aria-label="Abrir o menu" aria-expanded="false"><i></i><i></i></button></div></nav><div class="mnav">' + links + '<div class="cta">' + btnWA() + '</div></div>' +
-      '<main>' + ORDEM[P.seg].filter(function (k) { return !STD || ['hero', 'services', 'gallery', 'about', 'reviews', 'contact'].indexOf(k) >= 0; }).map(function (k) { return SECS[k] || ''; }).join('') + '</main>' + footer + barra + selo + '<button class="lb" aria-label="Fechar foto"><img alt=""></button>';
+    var links = [['marcas', t('Marcas'), marcas], ['servicos', N.svcT, services], ['galeria', t('Fotos'), gallery], ['equipe', t('Equipe'), team], ['avaliacoes', t('Avaliações'), reviews], ['contato', t('Horários e local'), contact]].filter(function (x) { return x[2]; }).map(function (x) { return '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('');
+    var body = intro + '<a class="skip" href="#' + (services ? 'servicos' : 'contato') + '">' + t('Pular para o conteúdo') + '</a><div class="prog"></div>' + pv + '<nav class="nav" aria-label="' + t('Principal') + '"><div class="wrap"><a class="logo" href="#">' + (wmk(d.n) || mono + '<span>' + esc(d.n) + '</span>') + '</a><div class="links">' + links + '</div>' + btnWA('WhatsApp', 'sm') +
+      '<button class="burger" aria-label="' + t('Abrir o menu') + '" aria-expanded="false"><i></i><i></i></button></div></nav><div class="mnav">' + links + '<div class="cta">' + btnWA() + '</div></div>' +
+      '<main>' + ORDEM[P.seg].filter(function (k) { return !STD || ['hero', 'services', 'gallery', 'about', 'reviews', 'contact'].indexOf(k) >= 0; }).map(function (k) { return SECS[k] || ''; }).join('') + '</main>' + footer + barra + selo + '<button class="lb" aria-label="' + t('Fechar foto') + '"><img alt=""></button>';
 
-    var title = d.n + (d.c ? ' | ' + d.c : '') + (P.ci ? ' em ' + P.ci : ''), desc = P.sub + (rating && d.u ? ' Nota ' + rating + ' em ' + d.u + ' avaliações no Google.' : '');
+    var title = d.n + (d.c ? ' | ' + d.c : '') + (P.ci ? t(' em ') + P.ci : ''), desc = P.sub + (rating && d.u ? t(' Nota {r} em {u} avaliações no Google.', { r: LG === 'en' ? String(d.r) : rating, u: d.u }) : '');
     var DIA = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], hm = function (m) { m = m >= 1440 ? (m === 1440 ? 1439 : m - 1440) : m; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); };
-    var ld = { '@context': 'https://schema.org', '@type': TIPO_LD[P.nk] || 'LocalBusiness', name: d.n, telephone: tel ? '+55' + tel : undefined, address: d.a || undefined, image: real ? HP : undefined, logo: d.lg || undefined, url: opts.url || undefined, hasMap: d.m || undefined, sameAs: ig ? ['https://instagram.com/' + ig] : undefined };
+    var ld = { '@context': 'https://schema.org', '@type': TIPO_LD[P.nk] || 'LocalBusiness', name: d.n, telephone: intl ? '+' + intl : tel || undefined, address: d.a || undefined, image: real ? HP : undefined, logo: d.lg || undefined, url: opts.url || undefined, hasMap: d.m || undefined, sameAs: ig ? ['https://instagram.com/' + ig] : undefined };
     if (P.ag) ld.openingHoursSpecification = [].concat.apply([], P.ag.map(function (iv, i) { return (iv || []).map(function (x) { return { '@type': 'OpeningHoursSpecification', dayOfWeek: DIA[i], opens: hm(x[0]), closes: hm(x[1]) }; }); }));
     if (d.r && d.u) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: d.r, reviewCount: d.u };
 
-    return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+    return '<!doctype html><html lang="' + ({ pt: 'pt-BR', es: 'es', en: 'en' })[LG] + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
       '<title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '">' + (opts.exported ? '' : '<meta name="robots" content="noindex">') +
       '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:image" content="' + esc(HP) + '"><meta name="theme-color" content="' + P.pal.bg + '">' + favicon(P, d) +
       '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?' + P.font.q + '&display=swap"><style>' + css(P) + '</style>' +
       '<noscript><style>[data-r]{opacity:1!important;transform:none!important;clip-path:none!important}.w,.trk i{transform:none!important}.fwa{transform:none!important}</style></noscript>' +
-      (STD ? '<style>' + CSS_STD + '</style>' : '<style>' + CSS_PREM + '</style>') + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script></head><body class="' + (STD ? 'std' : 'prem') + (temPv ? ' tem-pv' : '') + '">' + body +
+      (STD ? '<style>' + CSS_STD + '</style>' : '<style>' + CSS_PREM + '</style>') + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script></head><body class="' + (STD ? 'std' : 'prem') + (temPv ? ' tem-pv' : '') + '"' + (LG !== 'pt' ? ' data-tx="' + esc(JSON.stringify(TX_RUN())) + '"' : '') + '>' + body +
       '<script>(' + boot.toString() + ')()</script></body></html>';
   }
 
   /* ---------- runtime (autocontido: vai junto no site exportado) ---------- */
   function boot() {
     var q = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }, $ = function (s) { return document.querySelector(s); };
+    var X = { lg: 'pt', ma: 'Abrir o menu', mf: 'Fechar o menu', menos: 'Ver menos', env: 'Enviar', it1: 'item', itn: 'itens', msg: '', vz: 'Toque no cardápio para anotar aqui.', a24: 'Aberto 24 horas', ag: 'Aberto agora, até ', ab: 'Abre ', hj: 'hoje', am: 'amanhã', as: ' às ', dias: ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'] };
+    try { var tx = JSON.parse(document.body.getAttribute('data-tx') || '{}'); for (var kx in tx) X[kx] = tx[kx]; } catch (e) { /* fica em português */ }
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, B = document.body;
     if (B.classList.contains('prem') && !reduce) { var tk = 0; addEventListener('scroll', function () { if (tk) return; tk = requestAnimationFrame(function () { tk = 0; var hb = document.querySelector('.h-bg img'); if (!hb) return; var y = Math.min(scrollY, innerHeight); hb.style.translate = '0 ' + (y * .22).toFixed(1) + 'px'; }); }, { passive: true }); }
     /* foto fora do ar: some, sem deixar buraco */
@@ -568,26 +639,27 @@ var LSite = (function () {
     }
     addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(frame); } }, { passive: true }); addEventListener('resize', frame); frame();
     /* menu */
-    var b = $('.burger'), menu = function (on) { B.classList.toggle('menu', on); b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Fechar o menu' : 'Abrir o menu'); };
+    var b = $('.burger'), menu = function (on) { B.classList.toggle('menu', on); b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? X.mf : X.ma); };
     if (b) { b.addEventListener('click', function () { menu(!B.classList.contains('menu')); }); q('.mnav a').forEach(function (a) { a.addEventListener('click', function () { menu(false); }); }); }
     /* marcas: abre e fecha a lista completa */
-    var mais = $('.mais'); if (mais) mais.addEventListener('click', function () { var ab = mais.getAttribute('aria-expanded') !== 'true', ls = q('.mc li').slice(8); ls.forEach(function (l) { l.hidden = !ab; l.classList.toggle('novo', ab); }); mais.setAttribute('aria-expanded', ab); mais.textContent = ab ? 'Ver menos' : mais.dataset.t; if (!ab) $('#marcas').scrollIntoView({ block: 'start' }); frame(); });
+    var mais = $('.mais'); if (mais) mais.addEventListener('click', function () { var ab = mais.getAttribute('aria-expanded') !== 'true', ls = q('.mc li').slice(8); ls.forEach(function (l) { l.hidden = !ab; l.classList.toggle('novo', ab); }); mais.setAttribute('aria-expanded', ab); mais.textContent = ab ? X.menos : mais.dataset.t; if (!ab) $('#marcas').scrollIntoView({ block: 'start' }); frame(); });
     /* montar o pedido */
     var sv = $('#servicos'), z = $('.fwa .z'), com = $('.comanda'), base = z && z.getAttribute('href');
-    var preco = function (t) { var m = String(t).replace(/\./g, '').match(/^\s*R?\$?\s*(\d+)(?:,(\d{2}))?\s*$/); return m ? +m[1] + (+(m[2] || 0)) / 100 : null; }, rs = function (v) { return 'R$ ' + v.toFixed(2).replace('.', ',').replace(',00', ''); };
+    var preco = function (t) { if (X.lg !== 'pt') return null; // fora do Brasil não soma preço (moeda varia)
+       var m = String(t).replace(/\./g, '').match(/^\s*R?\$?\s*(\d+)(?:,(\d{2}))?\s*$/); return m ? +m[1] + (+(m[2] || 0)) / 100 : null; }, rs = function (v) { return 'R$ ' + v.toFixed(2).replace('.', ',').replace(',00', ''); };
     if (sv && z) q('.pk').forEach(function (bt) {
       bt.addEventListener('click', function () {
         var on = bt.getAttribute('aria-pressed') !== 'true'; bt.setAttribute('aria-pressed', on);
         if (on) sel.push(bt); else sel.splice(sel.indexOf(bt), 1);
         if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* sem vibração */ }
         var nomes = sel.map(function (x) { return x.dataset.n; }), ps = sel.map(function (x) { return preco(x.dataset.p); }), soma = ps.length && ps.every(function (v) { return v != null; }) ? ps.reduce(function (a, c) { return a + c; }, 0) : null;
-        z.querySelector('span').textContent = sel.length ? 'Enviar ' + sel.length + (sel.length > 1 ? ' itens' : ' item') + (soma != null ? ', ' + rs(soma) : '') : sv.dataset.z;
-        if (sv.dataset.wa) z.href = sel.length ? 'https://wa.me/' + sv.dataset.wa + '?text=' + encodeURIComponent('Olá! Vim pelo site e quero ' + sv.dataset.v + ': ' + nomes.join(', ') + '.') : base;
+        z.querySelector('span').textContent = sel.length ? X.env + ' ' + sel.length + ' ' + (sel.length > 1 ? X.itn : X.it1) + (soma != null ? ', ' + rs(soma) : '') : sv.dataset.z;
+        if (sv.dataset.wa) z.href = sel.length ? 'https://wa.me/' + sv.dataset.wa + '?text=' + encodeURIComponent((X.msg || 'Olá! Vim pelo site e quero ' + sv.dataset.v + ': ') + nomes.join(', ') + '.') : base;
         z.classList.remove('bate'); void z.offsetWidth; z.classList.add('bate');
         if (com) {
           var ul = com.querySelector('ul'), tt = com.querySelector('.tt'), li = function (x) { var l = document.createElement('li'), s1 = document.createElement('span'), s2 = document.createElement('span'); l._b = x; s1.textContent = x.dataset.n; s2.textContent = x.dataset.p; l.appendChild(s1); l.appendChild(s2); return l; };
           if (on) { if (sel.length === 1) ul.textContent = ''; ul.appendChild(li(bt)); } else Array.prototype.slice.call(ul.children).forEach(function (l) { if (l._b === bt) l.remove(); });
-          if (!sel.length) { var v = document.createElement('li'); v.className = 'vz'; v.textContent = 'Toque no cardápio para anotar aqui.'; ul.appendChild(v); }
+          if (!sel.length) { var v = document.createElement('li'); v.className = 'vz'; v.textContent = X.vz; ul.appendChild(v); }
           tt.hidden = soma == null; tt.style.display = soma == null ? 'none' : ''; if (soma != null) tt.lastChild.textContent = rs(soma);
         }
         frame();
@@ -602,14 +674,14 @@ var LSite = (function () {
     var lb = $('.lb'); q('.gal figure').forEach(function (f) { f.addEventListener('click', function () { lb.querySelector('img').src = f.querySelector('img').src; lb.classList.add('on'); }); });
     if (lb) { lb.addEventListener('click', function () { lb.classList.remove('on'); }); addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); }); }
     /* aberto agora / quando abre, calculado dos horários reais */
-    var hora = function (m) { m = m % 1440; var x = m % 60; return Math.floor(m / 60) + 'h' + (x ? ('0' + x).slice(-2) : ''); }, NOME = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    var hora = function (m) { m = m % 1440; var x = m % 60, h = Math.floor(m / 60), mm = ('0' + x).slice(-2); return X.lg === 'en' ? (h % 12 || 12) + (x ? ':' + mm : '') + (h < 12 ? 'am' : 'pm') : X.lg === 'es' ? h + ':' + mm : h + 'h' + (x ? mm : ''); }, NOME = X.dias;
     var now = new Date(), dia = now.getDay(), min = now.getHours() * 60 + now.getMinutes();
     q('[data-ag]').forEach(function (el) {
       var ag; try { ag = JSON.parse(el.dataset.ag); } catch (e) { return; }
       var t = '', on = false, i, iv;
-      (ag[dia] || []).forEach(function (x) { if (min >= x[0] && min < x[1]) { on = true; t = x[1] - x[0] >= 1440 ? 'Aberto 24 horas' : 'Aberto agora, até ' + hora(x[1]); } });
-      (ag[(dia + 6) % 7] || []).forEach(function (x) { if (!on && min + 1440 < x[1]) { on = true; t = 'Aberto agora, até ' + hora(x[1]); } });
-      for (i = 0; i < 8 && !t; i++) { iv = (ag[(dia + i) % 7] || []).filter(function (x) { return i || x[0] > min; })[0]; if (iv) t = 'Abre ' + (i === 0 ? 'hoje' : i === 1 ? 'amanhã' : NOME[(dia + i) % 7]) + ' às ' + hora(iv[0]); }
+      (ag[dia] || []).forEach(function (x) { if (min >= x[0] && min < x[1]) { on = true; t = x[1] - x[0] >= 1440 ? X.a24 : X.ag + hora(x[1]); } });
+      (ag[(dia + 6) % 7] || []).forEach(function (x) { if (!on && min + 1440 < x[1]) { on = true; t = X.ag + hora(x[1]); } });
+      for (i = 0; i < 8 && !t; i++) { iv = (ag[(dia + i) % 7] || []).filter(function (x) { return i || x[0] > min; })[0]; if (iv) t = X.ab + (i === 0 ? X.hj : i === 1 ? X.am : NOME[(dia + i) % 7]) + X.as + hora(iv[0]); }
       if (!t) return; el.textContent = t + (el.classList.contains('st') ? '.' : ''); el.classList.add(on ? 'is-on' : 'is-off');
     });
     q('.sem').forEach(function (s) { var l = s.querySelector('[data-d="' + dia + '"]'), a = +s.dataset.mi, z2 = +s.dataset.ma; if (!l) return; l.classList.add('hj'); if (min >= a && min <= z2) { var u = document.createElement('u'); u.style.left = ((min - a) / (z2 - a) * 100) + '%'; l.querySelector('.trk').appendChild(u); } });
