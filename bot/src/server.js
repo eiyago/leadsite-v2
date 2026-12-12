@@ -106,7 +106,7 @@ export function iniciarServidor() {
       /* intervalo entre abordagens ativas (usuário, 07/12 à noite): 15 a 20 min, sorteado pelo horário da última mensagem. Resposta a cliente não espera */
       const ultima = Math.max(0, ...DB.leads().map((l) => (l.canal === 'instagram' && Date.parse(l.igEm)) || 0));
       const aguardar = Math.max(0, Math.ceil((ultima + (900 + (Math.imul(ultima % 1e9, 2654435761) >>> 0) % 301) * 1000 - Date.now()) / 1000)); // segundos
-      return send({ hoje, limite: 30, aguardar, fila, conversas, enviados: DB.leads().filter((l) => /^ig_(?!fila|pulado)/.test(l.etapa)).length });
+      return send({ hoje, limite: 25, aguardar, fila, conversas, enviados: DB.leads().filter((l) => /^ig_(?!fila|pulado)/.test(l.etapa)).length });
     }
     if (req.method === 'POST' && url.pathname.startsWith('/instagram/')) {
       const [, , id, acao] = url.pathname.split('/').map(decodeURIComponent);
@@ -248,7 +248,7 @@ export function iniciarServidor() {
           const txt = prepararTxt(l, d);
           const link = l.linkPrevia || await linkPrevia(l);
           DB.upsert({ id, txt, wa: txt.wa, linkPrevia: link, etapa: 'negociando', respondeu: true, respondeuEm: l.respondeuEm || new Date().toISOString() });
-          send({ ok: true, fase: txt.fase, aviso: 'o TXT chama no WhatsApp dentro do horário e do limite de 5 por dia' });
+          send({ ok: true, fase: txt.fase, aviso: 'o TXT chama no WhatsApp dentro do horário e do limite de 15 por dia' });
         } catch (e) { send({ ok: false, erro: e.message }, 400); }
       });
       return;

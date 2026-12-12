@@ -407,10 +407,22 @@ const FU1_VIU = [
 ];
 const FU1_NAO_VIU = [(l, k) => `Oi! Deixei pronta a prévia do site ${da(l)} *${l.nome}*, é só abrir:${k ? `\n${k}` : ''}\n\nFicou com a cara de vocês?`];
 const fase = (l) => String(l.igFase || l.etapa || '').replace(/^ig_/, '');
+/* usuário, 12/12: follow-up com o MESMO preço, sem desconto. Para voltar a oferecer R$ 250 / R$ 150 no follow-up, troque para true. */
+const DESCONTO_FU = false;
+const cheio = (l) => (tabelaNova(l) ? 500 : 250);
+const FU1_MESMO = [
+  (l, k) => `Oi! Voltando no site ${da(l)} *${l.nome}*: ele segue por R$ ${cheio(l)}, pagamento único e sem mensalidade.${k ? `\n${k}` : ''}\n\nQuer seguir com ele?`,
+  (l, k) => `Oi, tudo bem? O site ${da(l)} *${l.nome}* continua pronto aqui, por R$ ${cheio(l)}, uma vez só.${k ? `\n${k}` : ''}\n\nFaz sentido pra vocês?`,
+];
+const FU2_MESMO = [
+  (l) => `Último recado pra não incomodar 🙂 Se quiser colocar o site ${da(l)} *${l.nome}* no ar, é só responder "quero". Fica R$ ${cheio(l)}, pagamento único.`,
+  (l) => `Vou parar por aqui 🙂 O site ${da(l)} *${l.nome}* continua pronto, por R$ ${cheio(l)}, uma vez só. É só me chamar se quiser.`,
+];
 export const fu1 = (l, k) => {
   if (funil2(l)) return acompanha(l);
   if (l.igInicio && /^(oi|abertura|pitch|dor)$/.test(fase(l))) return pick(FU1_NAO_VIU)(l, k);
   if (l.igInicio && /^(valor|explica)$/.test(fase(l))) return pick(FU1_VIU)(l, k);
+  if (!DESCONTO_FU) return pick(FU1_MESMO)(l, k);
   return pick(painelAparte(l) ? FU1_PAINEL : tabelaNova(l) ? FU1_N : FU1)(l, k);
 };
 
@@ -419,7 +431,7 @@ const FU2 = [
   (l) => `Último recado pra não incomodar 🙂 Se quiser o site por R$ 150, é só responder "quero".`,
   (l) => `Vou parar por aqui 🙂 A condição de R$ 150 continua, é só me chamar se quiser.`,
 ];
-export const fu2 = (l) => funil2(l) ? acompanha(l) : pick(tabelaNova(l) ? FU2_N : FU2)(l);
+export const fu2 = (l) => funil2(l) ? acompanha(l) : !DESCONTO_FU ? pick(FU2_MESMO)(l) : pick(tabelaNova(l) ? FU2_N : FU2)(l);
 
 /* entende a resposta sem IA */
 export const AUTO = /mensagem autom[aá]tica|resposta autom[aá]tica|grande demanda|hor[aá]rio de atendimento|fora do (nosso )?hor[aá]rio|no momento (n[aã]o|estamos)|em breve (retornaremos|responderemos|entraremos)|retornaremos (o mais|em breve|assim)|agradecemos (o|seu) contato|obrigad[oa] (por|pelo) (entrar em )?contato|seja bem.?vind[oa]|clique no link|fa[cç]a seu agendamento|agende (pelo|por|no) link|nosso card[aá]pio|digite (o n[uú]mero|uma op[cç][aã]o|1)|escolha uma op[cç][aã]o|aguarde (que|um momento|nosso)/i;
