@@ -33,34 +33,39 @@
   };
   /* templates: ponto de partida (direção + fonte + cor + nicho de exemplo). Fonte = índice de LS_FONTS. */
   const TPL = [
-    ['noir-barber', 'Noir Barber', 'beauty', 'cinematic', 1, '#c9a44c', 'barbearia', 'Barbearia'],
-    ['maison-belle', 'Maison Belle', 'beauty', 'luxury', 10, '#d3a99a', 'salao', 'Salão de beleza'],
-    ['soft-studio', 'Soft Studio', 'beauty', 'organic', 4, '#c0587a', 'unhas', 'Studio de unhas'],
-    ['clinic-pure', 'Clinic Pure', 'health', 'corporate', 3, '#4f9ec9', 'odonto', 'Clínica odontológica'],
-    ['derma-atelier', 'Derma Atelier', 'health', 'luxury', 9, '#b7c0c9', 'estetica', 'Clínica de estética'],
-    ['vital-care', 'Vital Care', 'health', 'contemporary', 2, '#6fae9a', 'clinica', 'Clínica médica'],
-    ['brasa', 'Brasa', 'food', 'dark', 13, '#e0703a', 'hamburgueria', 'Hamburgueria'],
-    ['trattoria', 'Trattoria', 'food', 'organic', 4, '#b5532e', 'restaurante', 'Restaurante'],
-    ['bistro', 'Bistrô', 'food', 'contemporary', 6, '#c9a45a', 'restaurante', 'Bistrô'],
-    ['torque', 'Torque', 'auto', 'cinematic', 0, '#e23b2e', 'oficina', 'Oficina mecânica'],
-    ['detail-lab', 'Detail Lab', 'auto', 'dark', 13, '#38b6ff', 'oficina', 'Estética automotiva'],
-    ['skyline', 'Skyline', 'realestate', 'corporate', 5, '#c9a45a', 'imobiliaria', 'Imobiliária'],
-    ['residence', 'Residence', 'realestate', 'luxury', 9, '#bfa27a', 'imobiliaria', 'Imóveis de alto padrão'],
-    ['grid', 'Grid', 'arch', 'swiss', 12, '#c8b89a', 'obras', 'Arquitetura'],
-    ['materia', 'Matéria', 'arch', 'organic', 4, '#9c7a54', 'obras', 'Interiores'],
-    ['counsel', 'Counsel', 'pro', 'swiss', 12, '#a9b8d0', 'escritorio', 'Advocacia'],
-    ['ledger', 'Ledger', 'pro', 'corporate', 3, '#5b8def', 'escritorio', 'Contabilidade'],
-    ['pulse', 'Pulse', 'fitness', 'dark', 13, '#c6ff3d', 'academia', 'Academia'],
-    ['flow', 'Flow', 'fitness', 'organic', 4, '#8fbf9f', 'academia', 'Studio de pilates'],
-    ['coastline', 'Coastline', 'hotel', 'cinematic', 9, '#d9b48f', 'generico', 'Pousada'],
-    ['retreat', 'Retreat', 'hotel', 'organic', 6, '#a3b18a', 'generico', 'Hotel boutique'],
-    ['vitrine', 'Vitrine', 'fashion', 'luxury', 10, '#d6c2a1', 'loja', 'Boutique'],
-    ['runway', 'Runway', 'fashion', 'swiss', 8, '#e8e2d6', 'loja', 'Loja de moda'],
-    ['launch', 'Launch', 'tech', 'contemporary', 7, '#7c8cff', 'generico', 'Empresa de tecnologia'],
-    ['signal', 'Signal', 'tech', 'dark', 5, '#5ef0c8', 'generico', 'Software'],
-    ['solid', 'Solid', 'home', 'corporate', 0, '#f2a03d', 'obras', 'Reformas'],
-    ['casa-viva', 'Casa Viva', 'home', 'organic', 4, '#7fa35b', 'obras', 'Serviços para casa'],
-  ].map(([id, nome, cat, d, f, ac, k, ex]) => ({ id, nome, cat, d, f, ac, k, ex }));
+    ['noir-barber', 'Noir Barber', 'beauty', 'cinematic', 1, '#c9a44c', 'barbearia', 'Barbearia', 'ms-janela'],
+    ['maison-belle', 'Maison Belle', 'beauty', 'luxury', 10, '#d3a99a', 'salao', 'Salão de beleza', 'ms-arco'],
+    ['soft-studio', 'Soft Studio', 'beauty', 'organic', 4, '#c0587a', 'unhas', 'Studio de unhas', 'ms-palavra'],
+    ['clinic-pure', 'Clinic Pure', 'health', 'corporate', 3, '#4f9ec9', 'odonto', 'Clínica odontológica', 'ms-landing'],
+    ['derma-atelier', 'Derma Atelier', 'health', 'luxury', 9, '#b7c0c9', 'estetica', 'Clínica de estética', 'ms-poster'],
+    ['vital-care', 'Vital Care', 'health', 'contemporary', 2, '#6fae9a', 'clinica', 'Clínica médica', 'ms-landing'],
+    ['brasa', 'Brasa', 'food', 'dark', 13, '#e0703a', 'hamburgueria', 'Hamburgueria', 'ms-poster'],
+    ['trattoria', 'Trattoria', 'food', 'organic', 4, '#b5532e', 'restaurante', 'Restaurante', 'ms-arco'],
+    ['bistro', 'Bistrô', 'food', 'contemporary', 6, '#c9a45a', 'restaurante', 'Bistrô', 'ms-palavra'],
+    ['torque', 'Torque', 'auto', 'cinematic', 0, '#e23b2e', 'oficina', 'Oficina mecânica', 'ms-janela'],
+    ['detail-lab', 'Detail Lab', 'auto', 'dark', 13, '#38b6ff', 'oficina', 'Estética automotiva', 'ms-palavra'],
+    ['skyline', 'Skyline', 'realestate', 'corporate', 5, '#c9a45a', 'imobiliaria', 'Imobiliária', 'ms-landing'],
+    ['residence', 'Residence', 'realestate', 'luxury', 9, '#bfa27a', 'imobiliaria', 'Imóveis de alto padrão', 'ms-janela'],
+    ['grid', 'Grid', 'arch', 'swiss', 12, '#c8b89a', 'obras', 'Arquitetura', 'ms-poster'],
+    ['materia', 'Matéria', 'arch', 'organic', 4, '#9c7a54', 'obras', 'Interiores', 'ms-arco'],
+    ['counsel', 'Counsel', 'pro', 'swiss', 12, '#a9b8d0', 'escritorio', 'Advocacia', 'ms-poster'],
+    ['ledger', 'Ledger', 'pro', 'corporate', 3, '#5b8def', 'escritorio', 'Contabilidade', 'ms-landing'],
+    ['pulse', 'Pulse', 'fitness', 'dark', 13, '#c6ff3d', 'academia', 'Academia', 'ms-palavra'],
+    ['flow', 'Flow', 'fitness', 'organic', 4, '#8fbf9f', 'academia', 'Studio de pilates', 'ms-arco'],
+    ['coastline', 'Coastline', 'hotel', 'cinematic', 9, '#d9b48f', 'generico', 'Pousada', 'ms-janela'],
+    ['retreat', 'Retreat', 'hotel', 'organic', 6, '#a3b18a', 'generico', 'Hotel boutique', 'ms-arco'],
+    ['vitrine', 'Vitrine', 'fashion', 'luxury', 10, '#d6c2a1', 'loja', 'Boutique', 'ms-arco'],
+    ['runway', 'Runway', 'fashion', 'swiss', 8, '#e8e2d6', 'loja', 'Loja de moda', 'ms-palavra'],
+    ['launch', 'Launch', 'tech', 'contemporary', 7, '#7c8cff', 'generico', 'Empresa de tecnologia', 'ms-landing'],
+    ['signal', 'Signal', 'tech', 'dark', 5, '#5ef0c8', 'generico', 'Software', 'ms-poster'],
+    ['solid', 'Solid', 'home', 'corporate', 0, '#f2a03d', 'obras', 'Reformas', 'ms-landing'],
+    ['atelier-noir', 'Atelier Noir', 'beauty', 'dark', 9, '#d8b98a', 'estetica', 'Estúdio de beleza', 'ms-poster'],
+    ['cabin', 'Cabin', 'realestate', 'cinematic', 5, '#c9a45a', 'imobiliaria', 'Casas de campo', 'ms-janela'],
+    ['aero', 'Aero', 'fashion', 'contemporary', 0, '#ff6a3d', 'loja', 'Loja de tênis', 'ms-palavra'],
+    ['casa-viva', 'Casa Viva', 'home', 'organic', 4, '#7fa35b', 'obras', 'Serviços para casa', 'ms-janela'],
+  ].map(([id, nome, cat, d, f, ac, k, ex, h]) => ({ id, nome, cat, d, f, ac, k, ex, h }));
+  /* aberturas premium (modeladas no MotionSites); as clássicas continuam valendo */
+  const ABERTURA = { 'ms-poster': 'Pôster editorial', 'ms-palavra': 'Palavra gigante', 'ms-janela': 'Moldura com vidro', 'ms-arco': 'Arco central', 'ms-landing': 'Landing limpa', full: 'Foto inteira (clássica)', center: 'Centralizada (clássica)', editorial: 'Nome em destaque (clássica)' };
   /* segmento do negócio de exemplo no idioma do mercado */
   const EX_LG = {
     en: { 'Barbearia': 'Barbershop', 'Salão de beleza': 'Hair salon', 'Studio de unhas': 'Nail studio', 'Clínica odontológica': 'Dental clinic', 'Clínica de estética': 'Aesthetic clinic', 'Clínica médica': 'Medical clinic', 'Hamburgueria': 'Burger bar', 'Restaurante': 'Restaurant', 'Bistrô': 'Bistro', 'Oficina mecânica': 'Auto repair', 'Estética automotiva': 'Auto detailing', 'Imobiliária': 'Real estate agency', 'Imóveis de alto padrão': 'Luxury real estate', 'Arquitetura': 'Architecture studio', 'Interiores': 'Interior design', 'Advocacia': 'Law firm', 'Contabilidade': 'Accounting firm', 'Academia': 'Gym', 'Studio de pilates': 'Pilates studio', 'Pousada': 'Inn', 'Hotel boutique': 'Boutique hotel', 'Boutique': 'Boutique', 'Loja de moda': 'Fashion store', 'Empresa de tecnologia': 'Tech company', 'Software': 'Software', 'Reformas': 'Remodeling', 'Serviços para casa': 'Home services' },
@@ -118,7 +123,7 @@
   function aplicarTpl(id, silencioso) {
     const w = W(), T = tplDe(id); if (!w || !T) return;
     const l = S.crm[w.id], D = DIR[T.d];
-    w.tpl = id; w.sx.dir = D.dir; w.sx.hl2 = D.hl2; w.sx.f = T.f;
+    w.tpl = id; w.sx.dir = D.dir; w.sx.hl2 = T.h || D.hl2; w.sx.f = T.f;
     w.sx.ac = l.sx?.ac || T.ac; delete w.sx.p; w.sujo = true;
     if (!silencioso) toast(`Template ${T.nome} aplicado em ${l.nome} (ainda é só rascunho)`);
   }
@@ -245,8 +250,8 @@
   /* ---------- templates ---------- */
   function dadosTpl(T) {
     const w = W();
-    if (w) { const d = dadosRascunho({ ...w, sx: { ...w.sx, dir: DIR[T.d].dir, hl2: DIR[T.d].hl2, f: T.f, ac: S.crm[w.id].sx?.ac || T.ac } }); delete d.p; return d; }
-    const d = { n: T.nome + ' Studio', c: WS.mk === 'br' ? T.ex : EX_LG[WS.mk][T.ex] || T.ex, ci: WS.mk === 'en' ? 'Austin, TX' : WS.mk === 'es' ? 'Madrid' : 'São Paulo, SP', k: T.k, dir: DIR[T.d].dir, hl2: DIR[T.d].hl2, f: T.f, ac: T.ac };
+    if (w) { const d = dadosRascunho({ ...w, sx: { ...w.sx, dir: DIR[T.d].dir, hl2: T.h || DIR[T.d].hl2, f: T.f, ac: S.crm[w.id].sx?.ac || T.ac } }); delete d.p; return d; }
+    const d = { n: /studio|lab|atelier/i.test(T.nome) ? T.nome : T.nome + (WS.mk === 'br' ? ' Studio' : ' Studio'), c: WS.mk === 'br' ? T.ex : EX_LG[WS.mk][T.ex] || T.ex, ci: WS.mk === 'en' ? 'Austin, TX' : WS.mk === 'es' ? 'Madrid' : 'São Paulo, SP', k: T.k, dir: DIR[T.d].dir, hl2: T.h || DIR[T.d].hl2, f: T.f, ac: T.ac };
     if (WS.mk !== 'br') d.li = WS.mk;
     return d;
   }
@@ -255,7 +260,7 @@
     $('#wsCats').innerHTML = `<button class="ws-chip ${WS.cat ? '' : 'on'}" data-cat="">Todos</button>` + Object.entries(CATS).map(([k, v]) => `<button class="ws-chip ${WS.cat === k ? 'on' : ''}" data-cat="${k}">${esc(v)}</button>`).join('');
     const w = W(), lista = TPL.filter((T) => !WS.cat || T.cat === WS.cat);
     $('#wsTpls').innerHTML = (w ? `<div class="ws-aviso" style="grid-column:1/-1">As miniaturas usam os dados reais de <b>${esc(S.crm[w.id].nome)}</b>. Selecionar aplica o estilo só no rascunho.</div>` : `<div class="ws-aviso" style="grid-column:1/-1">Sem cliente aberto: as miniaturas usam um negócio de exemplo com fotos de banco. Abra um cliente para ver o template com os dados dele.</div>`) +
-      lista.map((T) => `<article class="ws-tpl ${w?.tpl === T.id ? 'sel' : ''}"><div class="ws-thumb" data-th="${T.id}"></div><div class="b"><span class="m">${esc(CATS[T.cat])} · ${esc(DIR[T.d].nome)}</span><h4>${esc(T.nome)}</h4><p>${esc(DIR[T.d].desc)}. Fonte ${esc(LS_FONTS[T.f].d)}, cor de destaque própria; serve de base para ${esc(T.ex.toLowerCase())}.</p>
+      lista.map((T) => `<article class="ws-tpl ${w?.tpl === T.id ? 'sel' : ''}"><div class="ws-thumb" data-th="${T.id}"></div><div class="b"><span class="m">${esc(CATS[T.cat])} · ${esc(DIR[T.d].nome)}</span><h4>${esc(T.nome)}</h4><p>${esc(ABERTURA[T.h] || '')} · ${esc(DIR[T.d].desc)}. Fonte ${esc(LS_FONTS[T.f].d)}, cor de destaque própria; serve de base para ${esc(T.ex.toLowerCase())}.</p>
         <div class="row"><button class="btn" data-ver="${T.id}">Visualizar</button><button class="btn primary" data-sel="${T.id}">${w?.tpl === T.id ? 'Selecionado' : 'Selecionar'}</button></div></div></article>`).join('');
     thumbIO?.disconnect();
     thumbIO = new IntersectionObserver((es) => es.forEach((e) => {
@@ -290,8 +295,8 @@
         ${mk === 'br' ? `<label style="margin-top:12px">Produto<select name="produto">${Cambio.planosDoMercado('br').map((p) => `<option value="${p}" ${w.produto === p ? 'selected' : ''}>${Cambio.PLANOS[p].nome} · ${Cambio.fmt(Cambio.PLANOS[p].brl, 'BRL')}</option>`).join('')}</select></label>` : ''}
         ${mk === 'es' ? `<label style="margin-top:12px">Mercado em espanhol<select name="regiao"><option value="es" ${w.regiao === 'es' ? 'selected' : ''}>Espanha · €</option><option value="latam" ${w.regiao === 'latam' ? 'selected' : ''}>América Latina · moeda local (${esc(Cambio.moedaDe(l))})</option></select></label>` : ''}</div>
       <details class="ws-sec" open><summary>Identidade visual</summary>
-        <label>Direção artística<select name="dirArt">${x.dir ? '' : '<option value="" selected>Automática (do segmento)</option>'}${Object.entries(DIR).map(([k, D]) => `<option value="${k}" ${x.dir === D.dir && x.hl2 === D.hl2 ? 'selected' : ''}>${esc(D.nome)} — ${esc(D.desc)}</option>`).join('')}</select></label>
-        <div class="ws-grid2"><label>Abertura<select name="hl2">${[['full', 'Foto inteira'], ['center', 'Centralizada'], ['editorial', 'Nome em destaque']].map(([v, t]) => `<option value="${v}" ${x.hl2 === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label>Direção artística<select name="dirArt">${x.dir ? '' : '<option value="" selected>Automática (do segmento)</option>'}${Object.entries(DIR).map(([k, D]) => `<option value="${k}" ${x.dir === D.dir ? 'selected' : ''}>${esc(D.nome)} — ${esc(D.desc)}</option>`).join('')}</select></label>
+        <div class="ws-grid2"><label>Abertura<select name="hl2">${Object.entries(ABERTURA).map(([v, t]) => `<option value="${v}" ${x.hl2 === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         <label>Tipografia<select name="f">${LS_FONTS.map((F, i) => `<option value="${i}" ${Number(x.f) === i ? 'selected' : ''}>${esc(F.d)} + ${esc(F.b)}</option>`).join('')}</select></label></div>
         <label>Cor de destaque</label><div class="ws-sw">${cores.map((c) => `<button type="button" data-cor="${c}" class="${String(x.ac).toLowerCase() === c.toLowerCase() ? 'on' : ''}" style="background:${c}" aria-label="Cor ${c}${c === l.sx?.ac ? ' (da marca)' : ''}"></button>`).join('')}<input type="color" name="ac" value="${/^#[0-9a-f]{6}$/i.test(x.ac || '') ? x.ac : '#c9a45a'}" aria-label="Outra cor" style="width:44px;padding:2px"></div>
         <label>Logo (endereço da imagem)<input name="lg" value="${esc(x.lg || '')}" placeholder="https://…"></label></details>
@@ -434,7 +439,7 @@
     $('#ws').addEventListener('input', (e) => {
       if (!e.target.closest('#wsEd')) return;
       const w = W(); if (!w) return;
-      if (e.target.name === 'dirArt') { const D = DIR[e.target.value]; if (!D) return; w.sx.dir = D.dir; w.sx.hl2 = D.hl2; $('#wsEd').elements.hl2.value = D.hl2; w.sujo = true; return desenharLogo(); }
+      if (e.target.name === 'dirArt') { const D = DIR[e.target.value]; if (!D) return; w.sx.dir = D.dir; if (!/^ms-/.test(w.sx.hl2 || '')) { w.sx.hl2 = D.hl2; $('#wsEd').elements.hl2.value = D.hl2; } w.sujo = true; return desenharLogo(); }
       if (e.target.name === 'ac') { w.sx.ac = e.target.value; w.sujo = true; return desenharLogo(); }
       if (e.target.dataset.rv !== undefined) { const l = S.crm[w.id], rvs = (l.avaliacoes || []).filter((v) => v && v.t); const sel = $$('#wsEd [data-rv]').filter((c) => c.checked).map((c) => rvs[+c.dataset.rv]); if (sel.length === rvs.length) delete w.sx.rv; else w.sx.rv = sel; w.sujo = true; return desenharLogo(); }
       if (e.target.name === 'novasFotos') return;

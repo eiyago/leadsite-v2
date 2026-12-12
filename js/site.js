@@ -328,7 +328,7 @@ var LSite = (function () {
     return {
       nk: nk, N: N, r: r, ci: ci, fill: fill, pal: pal, font: font, photos: own.concat(stock), stock: stock, own: own.length,
       dir: dk, dirLabel: D.label, dark: true, rad: pick(r, D.rad), btn: D.btn, seg: seg,
-      hero: D.hero || { center: 'centro', editorial: 'nome', poster: 'nome', full: 'base' }[d.hl2] || pick(r, ['base', 'base', 'centro', 'nome']),
+      hero: /^ms-(poster|palavra|janela|arco|landing)$/.test(d.hl2 || '') ? d.hl2 : D.hero || { center: 'centro', editorial: 'nome', poster: 'nome', full: 'base' }[d.hl2] || pick(r, ['base', 'base', 'centro', 'nome']),
       heroPh: d.hb || own[0] || stock[0], aboutPh: aboutPh, galeria: galeria,
       head: head, autor: autor, sub: sub, kick: [d.c, bairro || ci].filter(Boolean).join(' · '),
       fala: fl.filter(function (x) { return x.t !== head && x.p >= 0; })[0] || null,
@@ -469,6 +469,28 @@ var LSite = (function () {
   /* PREMIUM: abertura cinematográfica (zoom lento da foto + profundidade ao rolar), sobre o motor completo */
   var CSS_PREM = '@keyframes kbz{from{scale:1.14}to{scale:1}}.prem .h-bg img{animation:kbz 14s cubic-bezier(.2,.7,.2,1) both;will-change:scale,translate}.prem .h-bg{overflow:hidden}' +
     '@media (prefers-reduced-motion:reduce){.prem .h-bg img{animation:none;translate:none!important}}';
+  var CSS_MS = [
+    '.ms{display:block;min-height:auto;padding:calc(118px + var(--pv)) 0 clamp(40px,7vh,84px)}.ms img{width:100%;height:100%;object-fit:cover;display:block}.ms [data-px]{height:100%;will-change:transform}.ms .h1x{display:none}',
+    '.ms h1{letter-spacing:var(--dls);line-height:1.02}.ms-poster h1,.ms-arco h1{line-height:.95}.ms .lead{color:var(--mut)}',
+    /* pôster editorial: título enorme à esquerda, foto em moldura alta à direita */
+    '.ms-poster{background:radial-gradient(80% 70% at 85% 30%,var(--acs),transparent 70%),var(--bg);min-height:min(100svh,980px);display:flex;align-items:center}.ms-g{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(28px,5vw,80px);align-items:center;width:100%}.ms-poster h1{font-size:calc(clamp(46px,7.2vw,118px)*var(--dsc)*var(--hs,1));text-transform:uppercase;max-width:11ch}',
+    '.ms-ph{position:relative;aspect-ratio:4/5;max-height:76svh;border-radius:calc(var(--r) + 6px);overflow:hidden;background:var(--bg3)}.ms-ph figcaption{position:absolute;left:18px;bottom:16px;font-size:12px;letter-spacing:.24em;color:#fff;mix-blend-mode:difference}',
+    /* palavra gigante: o nome atravessa a tela, a foto flutua na frente */
+    '.ms-palavra{background:var(--bg);overflow:hidden;text-align:center}.ms-word{font-family:var(--fd);font-weight:var(--dw);text-transform:uppercase;letter-spacing:-.02em;line-height:.82;white-space:nowrap;font-size:min(calc((100vw - 24px)/(var(--gw)*var(--cw))),34vw);color:var(--ac);opacity:.9;margin:0 -2vw;animation:msw 1.2s var(--io) both}@keyframes msw{from{opacity:0;letter-spacing:.08em}}',
+    '.ms-card{position:relative;z-index:1;width:min(620px,84vw);aspect-ratio:16/11;margin:calc(-1*clamp(60px,9vw,150px)) auto 0;border-radius:calc(var(--r) + 10px);overflow:hidden;box-shadow:0 40px 80px -40px rgba(0,0,0,.8);animation:msf 7s ease-in-out 1.4s infinite alternate}@keyframes msf{to{transform:translateY(-12px)}}',
+    '.ms-bot{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,60px);align-items:end;text-align:left;margin-top:clamp(28px,5vw,56px)}.ms-palavra h1{font-size:calc(clamp(30px,3.6vw,54px)*var(--dsc)*var(--hs,1));max-width:16ch}',
+    /* janela: foto inteira numa moldura arredondada, painel de vidro com o texto */
+    '.ms-janela{min-height:min(100svh,1000px);display:flex;align-items:flex-end;padding-left:0;padding-right:0}.ms-frame{position:absolute;inset:calc(var(--pv) + 10px) 10px 10px;border-radius:28px;overflow:hidden;z-index:-1;animation:abre 1.4s var(--io) both}.ms-frame:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,0) 55%),linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0) 22%)}',
+    '.ms-janela .wrap{padding:0 clamp(18px,3.2vw,44px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;width:100%}.ms-glass{max-width:640px;padding:clamp(20px,3vw,34px);border-radius:24px;background:rgba(12,12,14,.42);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);color:#fff}.ms-glass .lead{color:rgba(255,255,255,.82)}.ms-janela h1{font-size:calc(clamp(36px,5vw,76px)*var(--dsc)*var(--hs,1))}.ms-janela .prova{color:#fff;background:rgba(12,12,14,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:10px 18px;margin:0}',
+    /* arco: título centralizado e espaçado, foto em arco embaixo */
+    '.ms-arco{text-align:center;background:radial-gradient(60% 50% at 50% 78%,var(--acs),transparent 72%),var(--bg)}.ms-arco .eyb{border:0;padding:0;letter-spacing:.3em;text-transform:uppercase;font-size:13px}.ms-arco h1{font-size:calc(clamp(40px,6vw,96px)*var(--dsc)*var(--hs,1));letter-spacing:.06em;text-transform:uppercase;max-width:16ch;margin:14px auto 0}.ms-arco .lead{margin-inline:auto}.ms-arco .cta,.ms-arco .prova{justify-content:center}',
+    '.ms-arch{width:min(460px,78vw);aspect-ratio:4/5;margin:clamp(30px,5vw,56px) auto 0;border-radius:999px 999px 18px 18px;overflow:hidden;border:1px solid var(--line)}',
+    /* landing: título e texto lado a lado, foto larga com o selo do Google */
+    '.ms-landing{background:var(--bg)}.ms-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,4vw,64px);align-items:end}.ms-landing h1{font-size:calc(clamp(38px,5.2vw,82px)*var(--dsc)*var(--hs,1));max-width:14ch}.ms-landing .lead{margin-top:0}',
+    '.ms-wide{position:relative;margin-top:clamp(26px,4vw,48px);height:min(62svh,640px);border-radius:calc(var(--r) + 12px);overflow:hidden}.ms-chip{position:absolute;left:16px;bottom:16px;margin:0;background:rgba(12,12,14,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;border-radius:99px;padding:10px 18px}',
+    '@media (max-width:900px){.ms-g,.ms-bot,.ms-top{grid-template-columns:minmax(0,1fr)}.ms-ph{aspect-ratio:4/3;order:-1}.ms-poster{align-items:flex-start}.ms-card{aspect-ratio:4/3}.ms-wide{height:46svh}.ms-janela h1{font-size:calc(clamp(32px,8vw,48px)*var(--dsc)*var(--hs,1))}}',
+    '@media (prefers-reduced-motion:reduce){.ms-card,.ms-word,.ms-frame{animation:none}.ms [data-px]{transform:none!important}}',
+  ].join('');
   function page(d, opts) {
     opts = Object.assign({}, opts || {});
     if (d.x) opts.exported = true; // site efetivado: sem faixa de prévia, liberado para o Google
@@ -481,7 +503,7 @@ var LSite = (function () {
     else if (SMSq) N = Object.assign({}, N, { cta: 'Text us' });
     /* modelo do plano: d.pl = 's' → STANDARD (simples, sem animação, estrutura objetiva); sem pl → PREMIUM (o motor completo) */
     var STD = d.pl === 's';
-    if (STD && P.hero === 'nome') P.hero = 'base';
+    if (STD && (P.hero === 'nome' || /^ms-/.test(P.hero))) P.hero = 'base';
     var tel = String(d.t || '').replace(/\D/g, ''); if (tel.indexOf('55') === 0 && tel.length >= 12) tel = tel.slice(2);
     /* número internacional completo (com o código do país): d.tw. Fora do Brasil sem d.tw não dá para montar o link do WhatsApp com segurança. */
     var intl = String(d.tw || d.ti || '').replace(/\D/g, ''); if (!intl && LG === 'pt' && tel.length >= 10) intl = '55' + tel;
@@ -511,6 +533,23 @@ var LSite = (function () {
       (d.r || P.ag ? '<div class="prova" data-r>' + (d.r ? '<span class="nota">' + stars(d.r) + '<b>' + rating + '</b>' + (d.u ? '<span>' + d.u + t(' avaliações no Google') + '</span>' : '<span>' + t('no Google') + '</span>') + '</span>' : '') + (P.ag ? '<span class="open"' + agAttr + '></span>' : '') + '</div>' : '') +
       '</div>' + '</header>';
 
+    /* aberturas premium (modeladas no MotionSites): mesmo conteúdo real, composição diferente */
+    if (/^ms-/.test(P.hero)) {
+      var hImg = '<img src="' + esc(HP) + '"' + srcset + ' alt="' + (real ? esc(d.n + (P.ci ? t(', em ') + P.ci : '')) : '') + '" fetchpriority="high">';
+      var hH1 = '<h1 class="disp" style="--hs:' + hs + '">' + words(h1) + '</h1>' + (P.autor ? '<span class="aut" data-r>' + esc(P.autor) + t(', em avaliação no Google') + '</span>' : '');
+      var hLead = '<p class="lead" data-r>' + esc(P.sub) + '</p>';
+      var hCta = '<div class="cta" data-r>' + btnWA() + (P.svc.length ? '<a class="btn btn-gh" href="#servicos">' + t('Ver') + ' ' + esc(N.svcT.toLowerCase().replace(/^nossos |^nuestros |^our /, '')) + '</a>' : '') + '</div>';
+      var hProva = d.r || P.ag ? '<div class="prova" data-r>' + (d.r ? '<span class="nota">' + stars(d.r) + '<b>' + rating + '</b>' + (d.u ? '<span>' + d.u + t(' avaliações no Google') + '</span>' : '<span>' + t('no Google') + '</span>') + '</span>' : '') + (P.ag ? '<span class="open"' + agAttr + '></span>' : '') + '</div>' : '';
+      var hEyb = '<span class="eyb" data-r>' + esc(P.kick) + '</span>';
+      var gwN = Math.max(4, String(d.n).length);
+      hero = {
+        'ms-poster': '<header class="hero ms ms-poster"><div class="wrap ms-g"><div class="ms-tx">' + hEyb + hH1 + hLead + hCta + hProva + '</div><figure class="ms-ph" data-r="clip"><div data-px=".08">' + hImg + '</div><figcaption>' + esc(String(P.ci || d.c || '').toUpperCase()) + '</figcaption></figure></div></header>',
+        'ms-palavra': '<header class="hero ms ms-palavra"><div class="ms-word" aria-hidden="true" style="--gw:' + gwN + ';--cw:' + (P.font.cw || .62) + '">' + esc(d.n) + '</div><figure class="ms-card" data-r="clip"><div data-px="-.06">' + hImg + '</div></figure><div class="wrap ms-bot"><div>' + hEyb + hH1 + '</div><div>' + hLead + hCta + hProva + '</div></div></header>',
+        'ms-janela': '<header class="hero ms ms-janela"><div class="ms-frame"><div data-px=".18">' + hImg + '</div></div><div class="wrap"><div class="ms-glass">' + hEyb + hH1 + hLead + hCta + '</div>' + hProva + '</div></header>',
+        'ms-arco': '<header class="hero ms ms-arco"><div class="wrap">' + hEyb + hH1 + hLead + hCta + '<figure class="ms-arch" data-r="clip"><div data-px=".1">' + hImg + '</div></figure>' + hProva + '</div></header>',
+        'ms-landing': '<header class="hero ms ms-landing"><div class="wrap"><div class="ms-top"><div>' + hEyb + hH1 + '</div><div>' + hLead + hCta + '</div></div><figure class="ms-wide" data-r="clip"><div data-px=".12">' + hImg + '</div>' + hProva.replace('class="prova"', 'class="prova ms-chip"') + '</figure></div></header>',
+      }[P.hero];
+    }
     var risco = markSvg(P.nk).replace(/<(path|circle|rect) /g, '<$1 pathLength="1" ');
     /* serviços: toca, marca e a mensagem sai pronta. Barbearia vira quadro; comida vira comanda. */
     var check = '<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>';
@@ -609,7 +648,7 @@ var LSite = (function () {
       '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:image" content="' + esc(HP) + '"><meta name="theme-color" content="' + P.pal.bg + '">' + favicon(P, d) +
       '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?' + P.font.q + '&display=swap"><style>' + css(P) + '</style>' +
       '<noscript><style>[data-r]{opacity:1!important;transform:none!important;clip-path:none!important}.w,.trk i{transform:none!important}.fwa{transform:none!important}</style></noscript>' +
-      (STD ? '<style>' + CSS_STD + '</style>' : '<style>' + CSS_PREM + '</style>') + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script></head><body class="' + (STD ? 'std' : 'prem') + (temPv ? ' tem-pv' : '') + '"' + (LG !== 'pt' ? ' data-tx="' + esc(JSON.stringify(TX_RUN())) + '"' : '') + '>' + body +
+      (STD ? '<style>' + CSS_STD + '</style>' : '<style>' + CSS_PREM + (/^ms-/.test(P.hero) ? CSS_MS : '') + '</style>') + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script></head><body class="' + (STD ? 'std' : 'prem') + (temPv ? ' tem-pv' : '') + '"' + (LG !== 'pt' ? ' data-tx="' + esc(JSON.stringify(TX_RUN())) + '"' : '') + '>' + body +
       '<script>(' + boot.toString() + ')()</script></body></html>';
   }
 
@@ -636,13 +675,14 @@ var LSite = (function () {
     var alvo = q('[data-r]');
     if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -7% 0px' }); alvo.forEach(function (x) { io.observe(x); }); } else alvo.forEach(function (x) { x.classList.add('in'); });
     /* rolagem: progresso, barra de ação, nome gigante */
-    var nav = $('.nav'), bar = $('.prog'), fw = $('.fwa'), nm = $('[data-nm]'), hero = $('.hero'), hb = $('.h-bg'), gira = q('[data-gira]'), tick = false, sel = [];
+    var nav = $('.nav'), bar = $('.prog'), fw = $('.fwa'), nm = $('[data-nm]'), hero = $('.hero'), hb = $('.h-bg'), gira = q('[data-gira]'), px = q('[data-px]'), tick = false, sel = [];
     function frame() {
       tick = false; var y = window.scrollY, H = innerHeight, h = document.documentElement.scrollHeight - H;
       if (nav) nav.classList.toggle('on', y > 40); if (bar) bar.style.transform = 'scaleX(' + (h > 0 ? y / h : 0) + ')';
       if (fw) fw.classList.toggle('on', sel.length > 0 || y > (hero ? hero.offsetHeight * .6 : 300));
       if (reduce) return;
       if (hb && y < H) hb.style.transform = 'translate3d(0,' + (y * .22).toFixed(1) + 'px,0)';
+      if (y < H) px.forEach(function (p) { p.style.transform = 'translate3d(0,' + (y * p.dataset.px).toFixed(1) + 'px,0) scale(1.08)'; });
       gira.forEach(function (g) { g.style.transform = 'rotate(' + (y * .12).toFixed(1) + 'deg)'; });
       if (nm) { var r = nm.getBoundingClientRect(); if (r.top < H && r.bottom > 0) { var p = 1 - r.top / H, sobra = Math.max(nm.offsetWidth - innerWidth * .84, innerWidth * .1); nm.style.transform = 'translate3d(' + (innerWidth * .08 - p * sobra).toFixed(1) + 'px,0,0)'; } }
     }
