@@ -276,7 +276,9 @@ async function aoReceber({ jid, alt, texto }) {
   if (!l) return; // conversa que não é de lead do robô
   if (!(l.jids || []).includes(jid)) DB.upsert({ id: l.id, jids: [...(l.jids || []), jid] });
   // resposta automática do WhatsApp Business (saudação/ausência): registra, mas não conta como interesse
-  if (!l.respondeu && respostaAutomatica(l, texto)) {
+  /* depois que a pessoa respondeu, a MESMA mensagem automática repetida também é ignorada (12/12: "estamos fechados" da Otto's virou "sim") */
+  const autoRepetida = l.autoResposta && texto.slice(0, 300) === l.autoResposta;
+  if ((!l.respondeu || autoRepetida) && respostaAutomatica(l, texto)) {
     DB.log(l.id, 'auto', texto);
     if (!l.autoResposta) log(`🤖 ${l.nome}: resposta automática do WhatsApp Business`);
     DB.upsert({ id: l.id, autoResposta: texto.slice(0, 300) });
