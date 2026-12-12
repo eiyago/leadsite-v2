@@ -91,3 +91,4 @@
 .bib-est{max-width:240px}
 .pc-in{width:96px;padding:4px 6px}
 #precoBox td{white-space:normal;vertical-align:top}#precoBox td:last-child{min-width:200px;text-align:left}#precoBox td{text-align:left}.pc-l{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;margin:2px 0}
+.bib-gold td{background:linear-gradient(90deg,#d4af3714,#0000 60%)}.bib-gold td:first-child{box-shadow:inset 3px 0 0 #d4af37}.bib-sig{color:#e8c547}

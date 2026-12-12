@@ -5,6 +5,15 @@
    Para adicionar um modelo: acrescente uma entrada aqui (e o estilo em js/site-pro.js); os outros não mudam. */
 var NX_BIB = (function () {
   var B = {
+    /* ★ SIGNATURE: reprodução fiel das referências do dono (js/signature.js). Selo dourado na vitrine e no app. */
+    cargo: { id: 'S01', sig: true, vit: 'Cargo Signature', seg: 'Logística e transporte', re: /log[ií]stic|transport|frete|carga|armaz[eé]m|distribuidor|freight|trucking|warehouse/i, k: 'generico', ph: [],
+      pt: { n: 'Cargo Group', c: 'Logística e transporte' }, en: { n: 'Cargo Group', c: 'Logistics & freight' }, es: { n: 'Cargo Group', c: 'Logística y transporte' } },
+    lumen: { id: 'S02', sig: true, vit: 'Lumen Signature', seg: 'Energia solar', re: /solar|fotovolt|painel solar|renewable/i, k: 'obras', ph: [],
+      pt: { n: 'Lumen Solar', c: 'Energia solar' }, en: { n: 'LumenRoof', c: 'Solar energy' }, es: { n: 'Lumen Solar', c: 'Energía solar' } },
+    denta: { id: 'S03', sig: true, vit: 'Denta Signature', seg: 'Odontologia estética', re: /odonto|dentist|dental|implante|ortodon/i, k: 'odonto', ph: [],
+      pt: { n: 'Denta', c: 'Clínica odontológica' }, en: { n: 'Denta', c: 'Dental clinic' }, es: { n: 'Denta', c: 'Clínica dental' } },
+    zenith: { id: 'S04', sig: true, vit: 'Zenith Signature', seg: 'Imobiliária', re: /imobili|im[oó]veis|corretor|incorporadora|realty|real estate|inmobiliari/i, k: 'imobiliaria', ph: [],
+      pt: { n: 'Zenith Imóveis', c: 'Imobiliária' }, en: { n: 'Zenith Realty', c: 'Real estate' }, es: { n: 'Zenith Inmobiliaria', c: 'Inmobiliaria' } },
     logis: { id: '001', vit: 'Rota Pro', seg: 'Logística e transporte', re: /log[ií]stic|transport|frete|carga|armaz[eé]m|distribuidor|mudan[cç]|courier|freight|trucking|warehouse|log[ií]stica/i, k: 'generico', v: 33856,
       ph: ['1601584115197-04ecc0da31d7', '1586528116311-ad8dd3c8310d', '1494412574643-ff11b0a5c1c3', '1519003722824-194d4455a60c'],
       pt: { n: 'Rota Norte Logística', c: 'Logística e transporte', hl: 'Sua carga no prazo, do primeiro ao último quilômetro', sub: 'Transporte rodoviário, armazenagem e distribuição com rastreio em cada etapa.', svT: 'Soluções', ab: 'Operação própria, frota monitorada e um time que responde rápido. Cada entrega é planejada do pedido até a assinatura do recebedor.', sv: [['Transporte rodoviário', 'Carga fechada e fracionada para todo o país.'], ['Armazenagem', 'Estoque organizado, seguro e com inventário.'], ['Distribuição', 'Rotas planejadas para entregar no prazo.'], ['Rastreio', 'Você acompanha cada etapa da carga.']] },
@@ -78,7 +87,9 @@ var NX_BIB = (function () {
   var VID = function (id) { return 'https://assets.mixkit.co/videos/' + id + '/' + id + '-720.mp4'; };
   /* dados da prévia genérica para o LSite.page (d.vit = vitrine: o botão chama a Nexo, nada de nota/avaliação) */
   function dados(key, lg, cheio, tw) {
-    var m = B[key], t = m[lg] || m.pt, d = { n: t.n, c: t.c, ci: CI[lg] || CI.pt, k: m.k, pro: key, vit: m.vit, tw: tw, ph: m.ph.map(U), hb: U(m.ph[0]) };
+    var m = B[key], t = m[lg] || m.pt;
+    if (m.sig) return { n: t.n, c: t.c, tw: tw, li: lg !== 'pt' ? lg : undefined, sig: key, demo: true };
+    var d = { n: t.n, c: t.c, ci: CI[lg] || CI.pt, k: m.k, pro: key, vit: m.vit, tw: tw, ph: m.ph.map(U), hb: U(m.ph[0]) };
     if (lg !== 'pt') d.li = lg;
     ['hl', 'sub', 'ab', 'svT'].forEach(function (f) { if (t[f]) d[f] = t[f]; });
     if (t.sv) d.sv = t.sv;
@@ -93,6 +104,8 @@ var NX_BIB = (function () {
     for (var i = 0; i < ks.length; i++) if (B[ks[i]].re.test(txt)) return ks[i];
     return null;
   }
-  return { B: B, LGS: LGS, dados: dados, link: link, sugerir: sugerir, VID: VID, U: U };
+  /* HTML da prévia: Signature tem motor próprio; os outros usam o LSite.page */
+  function html(key, d, opts) { return B[key] && B[key].sig && typeof NX_SIG !== 'undefined' ? NX_SIG.page(key, d) : LSite.page(d, opts || { exported: true }); }
+  return { B: B, LGS: LGS, dados: dados, link: link, sugerir: sugerir, VID: VID, U: U, html: html };
 })();
 if (typeof window !== 'undefined') window.NX_BIB = NX_BIB;

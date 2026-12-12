@@ -47,7 +47,7 @@
   function linhaModelo(k) {
     const m = B().B[k], s = st(k);
     const links = B().LGS.map((g) => `<span class="bib-lk"><a href="${esc(B().link(k, g))}" target="_blank" rel="noopener">${LGN[g]}</a><button class="bib-cp" data-bib="copiar" data-k="${k}" data-g="${g}" title="Copiar link ${LGN[g]}">copiar</button></span>`).join('');
-    return `<tr><td class="muted">${m.id}</td><td><b>${esc(m.vit)}</b><div class="muted small">${esc(m.seg)}</div></td><td>${links}</td>
+    return `<tr class="${m.sig ? 'bib-gold' : ''}"><td class="muted">${m.id}</td><td><b>${m.sig ? '<span class="bib-sig">★</span> ' : ''}${esc(m.vit)}</b><div class="muted small">${esc(m.seg)}${m.sig ? ' · Signature (réplica fiel)' : ''}</div></td><td>${links}</td>
       <td><button class="bib-st ${s === 'aprovado' ? 'ok' : ''}" data-bib="status" data-k="${k}">${s === 'aprovado' ? 'Aprovado' : 'Para aprovar'}</button></td></tr>`;
   }
 
