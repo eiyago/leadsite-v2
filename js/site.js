@@ -491,6 +491,19 @@ var LSite = (function () {
     '@media (max-width:900px){.ms-g,.ms-bot,.ms-top{grid-template-columns:minmax(0,1fr)}.ms-ph{aspect-ratio:4/3;order:-1}.ms-poster{align-items:flex-start}.ms-card{aspect-ratio:4/3}.ms-wide{height:46svh}.ms-janela h1{font-size:calc(clamp(32px,8vw,48px)*var(--dsc)*var(--hs,1))}}',
     '@media (prefers-reduced-motion:reduce){.ms-card,.ms-word,.ms-frame{animation:none}.ms [data-px]{transform:none!important}}',
   ].join('');
+  /* seções no mesmo padrão das aberturas premium (MotionSites): índice numerado, títulos grandes, listas editoriais, painéis arredondados */
+  var CSS_MSX = [
+    '.msx{counter-reset:s}.msx section{padding:clamp(64px,8vw,128px) 0}.msx section.alt,.msx .fim,.msx .mcs{margin:0 10px;border-radius:28px}',
+    '.msx section h2.disp{font-size:calc(clamp(36px,5.4vw,82px)*var(--dsc));line-height:.98}.msx section h2.disp:before{counter-increment:s;content:counter(s,decimal-leading-zero) "  —";display:block;font:500 12px/1 var(--fb);letter-spacing:.28em;text-transform:none;color:var(--ac);margin-bottom:20px}.msx .sh{max-width:880px}.msx .sh p{font-size:clamp(17px,1.4vw,19px)}',
+    '.msx .pick,.msx .ex .pick{grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}.msx .pk,.msx .alt .pk{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:96px;padding:22px 6px;transition:padding .35s var(--ease)}.msx .pk b{font-family:var(--fd);font-weight:var(--dw);text-transform:var(--tt);letter-spacing:var(--dls);font-size:calc(clamp(22px,2.6vw,36px)*var(--dsc));line-height:1.1}.msx .pk small{max-width:60ch}.msx .pk em{font-size:clamp(17px,1.6vw,22px)}.msx .pk img{width:88px;height:88px;border-radius:14px}.msx .quadro{background:none;padding:0}',
+    '.msx .gal{gap:14px}.msx .gal figure,.msx .team figure,.msx .about figure,.msx .map{border-radius:calc(var(--r) + 16px)}.msx .team figure img{filter:grayscale(.35);transition:filter .5s var(--ease),transform .8s var(--ease)}',
+    '.msx .rvs article,.msx .alt .rvs article{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:24px;padding:clamp(24px,2.6vw,34px)}.msx .rvs q{font-family:var(--fb);font-weight:400;text-transform:none;letter-spacing:0;font-size:clamp(19px,1.7vw,24px);line-height:1.4}.msx .rvs q:before{content:"\\201C";display:block;font-size:72px;line-height:.6;color:var(--ac);margin-bottom:8px}',
+    '.msx .about p{font-size:clamp(19px,1.9vw,26px);line-height:1.5}.msx .about figure{position:sticky;top:96px}',
+    '.msx .perks{counter-reset:p}.msx .perk{border-top:1px solid var(--line);padding-top:22px;counter-increment:p}.msx .perk:before{content:counter(p,decimal-leading-zero);display:block;font-family:var(--fd);font-weight:var(--dw);font-size:calc(clamp(44px,5vw,72px)*var(--dsc));line-height:1;color:var(--ac);margin-bottom:16px}.msx .perk h3{font-size:clamp(20px,1.8vw,24px)}',
+    '.msx .it{border-bottom:1px solid var(--line);padding:20px 0}.msx .cel{border-radius:34px}',
+    '@media (hover:hover) and (pointer:fine){.msx .pk:hover{padding-left:20px}.msx .team article:hover img{filter:none;transform:scale(1.04)}}',
+    '@media (max-width:640px){.msx section.alt,.msx .fim,.msx .mcs{margin:0 6px;border-radius:20px}.msx .pk{min-height:76px;padding:16px 4px}.msx .pk img{width:64px;height:64px}.msx .about figure{position:static}}',
+  ].join('');
   function page(d, opts) {
     opts = Object.assign({}, opts || {});
     if (d.x) opts.exported = true; // site efetivado: sem faixa de prévia, liberado para o Google
@@ -648,7 +661,7 @@ var LSite = (function () {
       '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:image" content="' + esc(HP) + '"><meta name="theme-color" content="' + P.pal.bg + '">' + favicon(P, d) +
       '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?' + P.font.q + '&display=swap"><style>' + css(P) + '</style>' +
       '<noscript><style>[data-r]{opacity:1!important;transform:none!important;clip-path:none!important}.w,.trk i{transform:none!important}.fwa{transform:none!important}</style></noscript>' +
-      (STD ? '<style>' + CSS_STD + '</style>' : '<style>' + CSS_PREM + (/^ms-/.test(P.hero) ? CSS_MS : '') + '</style>') + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script></head><body class="' + (STD ? 'std' : 'prem') + (temPv ? ' tem-pv' : '') + '"' + (LG !== 'pt' ? ' data-tx="' + esc(JSON.stringify(TX_RUN())) + '"' : '') + '>' + body +
+      (STD ? '<style>' + CSS_STD + '</style>' : '<style>' + CSS_PREM + (/^ms-/.test(P.hero) ? CSS_MS + CSS_MSX : '') + '</style>') + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script></head><body class="' + (STD ? 'std' : 'prem' + (/^ms-/.test(P.hero) ? ' msx' : '')) + (temPv ? ' tem-pv' : '') + '"' + (LG !== 'pt' ? ' data-tx="' + esc(JSON.stringify(TX_RUN())) + '"' : '') + '>' + body +
       '<script>(' + boot.toString() + ')()</script></body></html>';
   }
 
