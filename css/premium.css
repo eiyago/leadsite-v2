@@ -49,3 +49,20 @@
 .lsp-ac button{font:inherit;font-size:11.5px;color:var(--ink2);background:none;border:1px solid var(--line);border-radius:7px;padding:3px 7px;cursor:pointer}
 .lsp-ac button:hover:not(:disabled){border-color:var(--line2);color:var(--ink)}
 .lsp-ac button:disabled{opacity:.35;cursor:default}
+
+/* Nexo AI Engine (js/motor.js) */
+.mt-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:22px}
+.mt-kpis>div{border:1px solid var(--line,#ffffff1f);border-radius:14px;padding:14px 16px}
+.mt-kpis b{display:block;font-size:24px;line-height:1.1}.mt-kpis span{font-size:13px;opacity:.7}
+.mt-h{margin:26px 0 10px;font-size:16px}
+.mt-tab{overflow-x:auto;border:1px solid var(--line,#ffffff1f);border-radius:14px}
+.mt-tab table{width:100%;border-collapse:collapse;font-size:14px}.mt-tab th,.mt-tab td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line,#ffffff14);vertical-align:top}
+.mt-tab th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.65;font-weight:600}
+.mt-st{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#ffffff14}
+.mt-st.ok{background:#1f8f4f33;color:#5fd68f}.mt-st.pa{background:#c9902a33;color:#f0b955}.mt-st.off{opacity:.6}
+.mt-err{color:#ff8a7a}
+.mt-ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-top:14px}.mt-ctrl label{display:flex;flex-direction:column;gap:4px;font-size:13px}.mt-ctrl input{width:120px}
+.mt-prog{list-style:none;margin:14px 0 6px;padding:0;display:grid;gap:6px}
+.mt-prog li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#ffffff1a);opacity:.55;font-size:13px}
+.mt-prog li span{opacity:.7}.mt-prog li em{grid-column:1/-1;font-style:normal;font-size:12px;opacity:.75}
+.mt-prog li.now{opacity:1;border-color:#e8c35a}.mt-prog li.ok{opacity:1;border-color:#5fd68f66}.mt-prog li.bad{opacity:1;border-color:#ff8a7a}

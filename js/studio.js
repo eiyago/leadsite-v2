@@ -329,6 +329,7 @@
         <label>Cor de destaque</label><div class="ws-sw">${cores.map((c) => `<button type="button" data-cor="${c}" class="${String(x.ac).toLowerCase() === c.toLowerCase() ? 'on' : ''}" style="background:${c}" aria-label="Cor ${c}${c === l.sx?.ac ? ' (da marca)' : ''}"></button>`).join('')}<input type="color" name="ac" value="${/^#[0-9a-f]{6}$/i.test(x.ac || '') ? x.ac : '#c9a45a'}" aria-label="Outra cor" style="width:44px;padding:2px"></div>
         <label>Logo (endereço da imagem)<input name="lg" value="${esc(x.lg || '')}" placeholder="https://…"></label></details>
       ${w.produto === 'standard' || !window.Premium ? '' : Premium.assetsHTML(l)}
+      ${w.produto === 'standard' || !window.Motor ? '' : Motor.studioHTML(l)}
       <details class="ws-sec" open><summary>Conteúdo principal</summary>
         <label>Nome exibido<input name="dn" value="${esc(x.dn || '')}" placeholder="${esc(l.nome)}"></label>
         <label>Título principal (frase real da empresa)<input name="hl" maxlength="80" value="${esc(x.hl || '')}" placeholder="Vazio = frase de cliente, nota do Google ou título do segmento"></label>
@@ -490,5 +491,15 @@
   function aoEntrar() { bind(); if (WS.aba === 'studio' && $('#wsEd')) { renderCtx(); return; } render(); }
   /* o projeto do painel (js/projetos.js) escolhe o mercado do Studio */
   function mercado(m) { if (!MK[m] || m === WS.mk) return; WS.mk = m; localStorage.setItem('lv2_ws_mk', m); WS.sitesMk = undefined; if ($('#ws') && WS.bound) render(); }
-  window.Studio = { bind, render: aoEntrar, abrir, mercado, FL, TPL, DIR };
+  /* Nexo AI Engine: aplica no rascunho o que os agentes produziram (modelo Pro, textos, serviços, diferenciais). Só rascunho: o usuário revisa e gera. */
+  function aplicarIA(id, sx) {
+    const w = W(); if (!w || w.id !== id) return toast('Abra este cliente no Studio para aplicar');
+    lerForm();
+    const T = TPL.find((t) => t.p === sx.pro); if (T) aplicarTpl(T.id, true);
+    for (const k of ['hl', 'sub', 'ab']) if (sx[k]) w.sx[k] = sx[k];
+    if (sx.sv?.length) w.sx.sv = sx.sv; if (sx.pk?.length) w.sx.pk = sx.pk;
+    if (sx.ac && !S.crm[id].sx?.ac) w.sx.ac = sx.ac;
+    w.sujo = true; renderStudio(); toast('Textos e modelo da IA aplicados no rascunho: revise e gere a versão');
+  }
+  window.Studio = { bind, render: aoEntrar, abrir, mercado, FL, TPL, DIR, aplicarIA };
 })();

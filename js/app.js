@@ -56,6 +56,7 @@ function route() {
   if (v === 'metas') renderMetas();
   if (v === 'insta') renderInsta();
   if (v === 'gerar') window.Studio?.render(); // Website Studio (js/studio.js)
+  if (v === 'motor') window.Motor?.render(); // Nexo AI Engine (js/motor.js)
   if (v === 'premium') window.Premium?.render(); // Lead Site Premium (js/premium.js)
   if (tela === 'pipeline') { if (S.roboTxt) $('#roboStatus').textContent = S.roboTxt[S.mercado] || ''; renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
   if (v === 'config') renderConfig();
