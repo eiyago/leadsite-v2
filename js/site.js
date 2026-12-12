@@ -15,7 +15,8 @@ var LSite = (function () {
   var rgba = function (hex, a) { var c = rgb(hex); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; };
 
   function nicheOf(cat) {
-    for (var i = 0; i < LS_NICHE_ORDER.length; i++) { var k = LS_NICHE_ORDER[i]; if (k !== 'generico' && LS_NICHES[k].re.test(cat || '')) return k; }
+    var ORD = ENN('generico') && typeof LS_NICHE_ORDER_EN !== 'undefined' ? LS_NICHE_ORDER_EN : LS_NICHE_ORDER;
+    for (var i = 0; i < ORD.length; i++) { var k = ORD[i]; if (k !== 'generico' && (ENN(k) || LS_NICHES[k]).re.test(cat || '')) return k; }
     return 'generico';
   }
 
@@ -26,6 +27,7 @@ var LSite = (function () {
     clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 7v5l3 2"/></svg>',
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
     ig: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>',
+    sms: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M8 11h.01M12 11h.01M16 11h.01"/></svg>',
     star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>',
   };
   /* ícones de marca por nicho (traço, 24x24) */
@@ -93,6 +95,8 @@ var LSite = (function () {
   var SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   /* idioma da prévia: d.li = 'es' | 'en' (robôs internacionais); sem li = português. Só os textos fixos mudam: os dados do cliente ficam como vêm do Google. */
   var LG = 'pt';
+  /* textos de nicho em inglês (js/niches-en.js): só quando a prévia é en e o arquivo foi carregado */
+  var ENN = function (k) { return LG === 'en' && typeof LS_NICHES_EN !== 'undefined' ? LS_NICHES_EN[k] || null : null; };
   var lgDe = function (d) { return d && (d.li === 'es' || d.li === 'en') ? d.li : 'pt'; };
   var DIAS_LG = { pt: SEMANA, es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] };
   var DIAS_RE = [/^domingo|^sunday/, /^segunda|^lunes|^monday/, /^ter[cç]a|^martes|^tuesday/, /^quarta|^mi[eé]rcoles|^wednesday/, /^quinta|^jueves|^thursday/, /^sexta|^viernes|^friday/, /^s[aá]bado|^saturday/];
@@ -314,7 +318,7 @@ var LSite = (function () {
     else if (cit) { head = cit.t; autor = cit.a; }
     else if (d.r >= 4.3 && d.u >= 15) head = LG !== 'pt' ? pick(r, [t('{u} avaliações. Nota {r}.', { u: d.u, r: nota }), t('{u} pessoas avaliaram. Deu {r}.', { u: d.u, r: nota })]) : pick(r, [d.u + ' avaliações. Nota ' + nota + '.', d.u + ' pessoas avaliaram. Deu ' + nota + '.', (d.c || 'Negócio') + ' nota ' + nota + (onde ? ' ' + onde : ci ? ' em ' + ci : '')]);
     else head = LG !== 'pt' ? pick(r, HEADS_LG[LG][SEG[nk] || 'servico']) : fill(pick(r, N.heads));
-    var rua = (String(d.a || '').match(/^[^,]{4,50}, ?\d+[A-Za-z]?(?=\s|,|$)/) || [''])[0];
+    var rua = (String(d.a || '').match(LG === 'pt' ? /^[^,]{4,50}, ?\d+[A-Za-z]?(?=\s|,|$)/ : /^(\d+[A-Za-z]?\s[^,]{3,50}|[^,\d]{3,50}\s\d+[A-Za-z]?)(?=,|$)/) || [''])[0];
     var sub = d.sub ? fill(d.sub) : [(rua ? rua + (ci ? t(', em ') + ci : '') : (d.c || '') + (ci ? t(' em ') + ci : '')) + '.', fraseHorario(ag)].filter(function (x) { return x.length > 2; }).join(' ');
 
     /* fotos próprias: cada uma aparece uma vez. Capa, depois "sobre", depois galeria (a partir de 3). */
@@ -328,7 +332,7 @@ var LSite = (function () {
       heroPh: d.hb || own[0] || stock[0], aboutPh: aboutPh, galeria: galeria,
       head: head, autor: autor, sub: sub, kick: [d.c, bairro || ci].filter(Boolean).join(' · '),
       fala: fl.filter(function (x) { return x.t !== head && x.p >= 0; })[0] || null,
-      svc: svcReal ? d.sv : LG !== 'pt' ? [] : shuffle(r, N.svc).slice(0, 6), svcReal: svcReal, // fora do Brasil não há lista de exemplo traduzida: sem serviços reais, a seção não aparece
+      svc: svcReal ? d.sv : LG !== 'pt' ? (ENN(nk) ? shuffle(r, ENN(nk).svc).slice(0, 6) : []) : shuffle(r, N.svc).slice(0, 6), svcReal: svcReal, // fora do Brasil só há lista de exemplo em inglês (niches-en.js); sem ela, a seção não aparece
       perks: (d.pk || []).slice(0, 4), about: [d.ab || d.es].filter(Boolean).map(fill),
       bairro: bairro, onde: onde, ag: ag, temas: LG === 'pt' ? temasDe(d.rv) : [], pratos: seg === 'comida' && LG === 'pt' ? pratosDe(d.rv) : [],
     };
@@ -471,6 +475,10 @@ var LSite = (function () {
     d = Object.assign({}, d, { sn: d.sn || d.n, n: d.dn || cleanName(d.n) }); /* sn: o visual sai do nome original, o nome curto não troca a fonte nem o estilo */
     var P = plan(d), N = P.N;
     if (LG !== 'pt') N = Object.assign({}, N, { svcT: t(N.svcT), cta: t(N.cta), ctaF: t(N.ctaF || 'Fale direto com a gente.'), wa: WA_LG[LG][N.short] || WA_LG[LG].Contato });
+    /* d.ct = 'sms': contato por mensagem de texto e ligação (EUA/Canadá), sem WhatsApp */
+    var SMSq = d.ct === 'sms', NE = ENN(P.nk);
+    if (NE) N = Object.assign({}, N, { svcT: NE.svcT, cta: SMSq ? NE.cta : NE.ctaW, wa: NE.wa });
+    else if (SMSq) N = Object.assign({}, N, { cta: 'Text us' });
     /* modelo do plano: d.pl = 's' → STANDARD (simples, sem animação, estrutura objetiva); sem pl → PREMIUM (o motor completo) */
     var STD = d.pl === 's';
     if (STD && P.hero === 'nome') P.hero = 'base';
@@ -478,12 +486,13 @@ var LSite = (function () {
     /* número internacional completo (com o código do país): d.tw. Fora do Brasil sem d.tw não dá para montar o link do WhatsApp com segurança. */
     var intl = String(d.tw || d.ti || '').replace(/\D/g, ''); if (!intl && LG === 'pt' && tel.length >= 10) intl = '55' + tel;
     var temWa = intl.length >= 10;
-    var waTxt = function (x) { return temWa ? 'https://wa.me/' + intl + '?text=' + encodeURIComponent(x) : '#contato'; };
+    var SMS = SMSq && temWa, ICW = SMS ? ICON.sms : ICON.wa;
+    var waTxt = function (x) { return !temWa ? '#contato' : SMS ? 'sms:+' + intl + '?&body=' + encodeURIComponent(x) : 'https://wa.me/' + intl + '?text=' + encodeURIComponent(x); };
     var telHref = intl ? 'tel:+' + intl : 'tel:' + tel;
     var wa = waTxt(N.wa), mapsQ = encodeURIComponent((d.n || '') + ' ' + (d.a || '')), mapsUrl = d.m || 'https://www.google.com/maps/search/?api=1&query=' + mapsQ;
     var ext = ' target="_blank" rel="noopener"', rating = d.r ? (LG === 'en' ? String(d.r) : virg(d.r)) : '', ehReal = function (u) { return (d.ph || []).indexOf(u) >= 0 || /\/object\/public\/sites\//.test(u || ''); };
     var words = function (t) { return String(t).split(/\s+/).map(function (w, i) { return '<span class="wl"><span class="w" style="--i:' + i + '">' + esc(w) + '</span></span>'; }).join(' '); };
-    var btnWA = function (label, cls) { return '<a class="btn btn-ac ' + (cls || '') + '" href="' + wa + '"' + (temWa ? ext : '') + '>' + ICON.wa + '<span>' + esc(label || N.cta) + '</span></a>'; };
+    var btnWA = function (label, cls) { return '<a class="btn btn-ac ' + (cls || '') + '" href="' + wa + '"' + (temWa && !SMS ? ext : '') + '>' + ICW + '<span>' + esc(label || N.cta) + '</span></a>'; };
     var sh = function (eyb, t, p) { return '<div class="sh" data-r>' + (eyb ? '<span class="eyb">' + esc(eyb) + '</span>' : '') + '<h2 class="disp">' + esc(t) + '</h2>' + (p ? '<p>' + esc(p) + '</p>' : '') + '</div>'; };
     var agAttr = P.ag ? ' data-ag="' + esc(JSON.stringify(P.ag)) + '"' : '';
     var mono = '<span class="mono' + (d.lg ? ' has-img' : '') + '" aria-hidden="true">' + (d.lg ? '<img src="' + esc(d.lg) + '" alt="">' : '') + '<b class="ini">' + esc(iniciais(d)) + '</b></span>';
@@ -510,9 +519,9 @@ var LSite = (function () {
     }).join('') + '</div>';
     if (P.nk === 'barbearia') itens = '<div class="quadro"><div class="poste" aria-hidden="true"><i></i></div>' + itens + '</div>';
     if (P.seg === 'comida') itens = '<div class="mesa">' + itens + '<div class="comanda" aria-live="polite"><h3>' + esc(d.n) + '</h3><ul><li class="vz">' + t('Toque no cardápio para anotar aqui.') + '</li></ul><div class="tt" hidden><span>Total</span><span></span></div></div></div>';
-    var services = !P.svc.length ? '' : '<section id="servicos"' + (P.svcReal ? '' : ' class="ex"') + ' data-wa="' + (temWa ? intl : '') + '" data-v="' + esc({ Pedir: 'pedir', Comprar: 'comprar', 'Orçamento': 'um orçamento de' }[N.short] || (/Agendar/.test(N.short) ? 'agendar' : 'saber sobre')) + '" data-z="' + esc(N.cta) + '"><div class="wrap">' +
-      '<div class="topo2" data-r>' + sh(N.svcT, t(P.seg === 'comida' ? 'Monte o seu pedido' : 'Toque no que você quer'), t('A mensagem já sai pronta no WhatsApp.')).replace(' data-r', '') + (d.bm && d.bm.s ? '<img class="mg sim" data-gira src="' + esc(d.bm.s) + '" alt="">' : risco.replace('class="mk"', 'class="mg"')) + '</div>' + itens +
-      (!P.svcReal && !opts.exported ? '<p class="obs">Lista de exemplo do ramo. Os seus ' + (P.seg === 'comida' ? 'pratos' : 'serviços') + ' e preços entram antes de publicar.</p>' : '') + '</div></section>';
+    var services = !P.svc.length ? '' : '<section id="servicos"' + (P.svcReal ? '' : ' class="ex"') + ' data-wa="' + (temWa ? intl : '') + '"' + (SMS ? ' data-sms="1"' : '') + ' data-v="' + esc({ Pedir: 'pedir', Comprar: 'comprar', 'Orçamento': 'um orçamento de' }[N.short] || (/Agendar/.test(N.short) ? 'agendar' : 'saber sobre')) + '" data-z="' + esc(N.cta) + '"><div class="wrap">' +
+      '<div class="topo2" data-r>' + sh(N.svcT, t(P.seg === 'comida' ? 'Monte o seu pedido' : 'Toque no que você quer'), (SMS ? 'Your text message is written for you.' : t('A mensagem já sai pronta no WhatsApp.'))).replace(' data-r', '') + (d.bm && d.bm.s ? '<img class="mg sim" data-gira src="' + esc(d.bm.s) + '" alt="">' : risco.replace('class="mk"', 'class="mg"')) + '</div>' + itens +
+      (!P.svcReal && !opts.exported ? '<p class="obs">' + (LG === 'en' ? 'Sample list for this type of business. Your real ' + (P.seg === 'comida' ? 'menu' : 'services') + ' and prices go in before launch.' : 'Lista de exemplo do ramo. Os seus ' + (P.seg === 'comida' ? 'pratos' : 'serviços') + ' e preços entram antes de publicar.') + '</p>' : '') + '</div></section>';
 
     var pratos = P.pratos.length ? '<section id="pratos" class="alt"><div class="wrap">' + sh('', P.pratos.length > 1 ? 'O que os clientes citam' : 'O prato que os clientes citam') + '<div class="pratos">' +
       P.pratos.map(function (p, i) { return '<article data-r' + dl(i) + '><h3 class="disp">' + esc(p.n) + '</h3><p>“' + esc(p.t) + '”</p><small>' + esc(p.a) + ', no Google</small></article>'; }).join('') + '</div></div></section>' : '';
@@ -520,13 +529,13 @@ var LSite = (function () {
     /* marcas revendidas: cada uma abre o WhatsApp já perguntando por ela */
     var mk = (d.mc || []).filter(function (m) { return m && m[0]; }), LIM = 8, bm = d.bm || {}, sim = function (g) { return bm.s ? '<img class="sim"' + (g ? ' data-gira' : '') + ' src="' + esc(bm.s) + '" alt="">' : ''; }, wmk = function (alt) { return bm.n ? '<img class="wmk" src="' + esc(bm.n) + '" alt="' + esc(alt || '') + '">' : ''; };
     var marcas = mk.length ? '<section id="marcas" class="mcs">' + sim(1) + '<div class="wrap">' + sh('', t('Marcas que você encontra aqui'), temWa ? t('Toque na marca e pergunte o que tem na loja.') : '') + '<ul class="mc" id="lista-marcas">' + mk.map(function (m, i) {
-      return '<li' + (i < 4 && mk.length > 3 ? ' class="dq"' : '') + (i >= LIM ? ' hidden style="--k:' + (i - LIM) + '"' : '') + '><a' + (m[1] ? ' class="lg"' : '') + ' href="' + esc(waTxt(t('Olá! Vim pelo site. O que vocês têm da marca ') + m[0] + '?')) + '"' + (temWa ? ext : '') + '>' + (m[1] ? '<img src="' + esc(m[1]) + '" alt="' + esc(m[0]) + '">' : esc(m[0])) + '</a></li>';
+      return '<li' + (i < 4 && mk.length > 3 ? ' class="dq"' : '') + (i >= LIM ? ' hidden style="--k:' + (i - LIM) + '"' : '') + '><a' + (m[1] ? ' class="lg"' : '') + ' href="' + esc(waTxt(t('Olá! Vim pelo site. O que vocês têm da marca ') + m[0] + '?')) + '"' + (temWa && !SMS ? ext : '') + '>' + (m[1] ? '<img src="' + esc(m[1]) + '" alt="' + esc(m[0]) + '">' : esc(m[0])) + '</a></li>';
     }).join('') + '</ul>' + (mk.length > LIM ? '<button type="button" class="btn mais" aria-expanded="false" aria-controls="lista-marcas" data-t="' + t('Ver todas as {n} marcas', { n: mk.length }) + '">' + t('Ver todas as {n} marcas', { n: mk.length }) + '</button>' : '') + '</div></section>' : '';
 
     /* conversa animada: só a mensagem do visitante */
     var C = LG !== 'pt' ? CONV_LG[LG] : CONV[P.nk] || CONV.generico;
     var conversa = temWa && P.seg !== 'comida' ? '<section id="conversa" class="alt"><div class="wrap conv"><div>' + sh('', C[0], C[1]) + '</div><div class="cel" data-r><header>' + mono + '<span>' + esc(d.n) + '</span></header><div class="bal" aria-hidden="true">' +
-      (C[3] ? '<div class="ft" style="--t:.35s">' + (bm.s && P.svcReal && P.svc[0][3] ? '<img src="' + esc(P.svc[0][3]) + '" alt="" loading="lazy">' : risco) + '</div>' : '') + '<div style="--t:' + (C[3] ? 1.3 : .5) + 's">' + esc(C[2]) + '</div></div><a class="env" href="' + waTxt(C[2]) + '"' + ext + '>' + t(C[3] ? 'Mandar a minha foto' : 'Mandar mensagem') + ICON.wa + '</a></div></div></section>' : '';
+      (C[3] ? '<div class="ft" style="--t:.35s">' + (bm.s && P.svcReal && P.svc[0][3] ? '<img src="' + esc(P.svc[0][3]) + '" alt="" loading="lazy">' : risco) + '</div>' : '') + '<div style="--t:' + (C[3] ? 1.3 : .5) + 's">' + esc(C[2]) + '</div></div><a class="env" href="' + waTxt(C[2]) + '"' + (SMS ? '' : ext) + '>' + t(C[3] ? 'Mandar a minha foto' : 'Mandar mensagem') + ICW + '</a></div></div></section>' : '';
 
     /* galeria: só fotos do próprio negócio */
     var gp = P.galeria.slice(0, 8);
@@ -579,13 +588,13 @@ var LSite = (function () {
     /* selo da Nexo no canto inferior esquerdo: só na prévia, some no site efetivado */
     var selo = temPv && querUrl ? '<div class="pv2"><img src="nexo/nexo-simbolo-p.png" width="32" height="32" alt=""><span>' + t('Prévia por Nexo Digital') + '</span><a href="' + querUrl + '"' + ext + '>' + t('Quero no ar') + '</a></div>' : '';
     var intro = '<div class="intro" aria-hidden="true"><div class="ib"><div class="il">' + (bm.s ? sim() : d.lg ? '<img src="' + esc(d.lg) + '" alt="">' : brandMark(P, d)) + '</div><div class="in2">' + (wmk() || esc(d.n)) + '</div></div></div>';
-    var barra = '<div class="fwa"><a class="z" href="' + wa + '"' + (temWa ? ext : '') + '>' + ICON.wa + '<span aria-live="polite">' + esc(N.cta) + '</span></a>' + (tel ? '<a class="q" href="' + telHref + '" aria-label="' + t('Ligar') + '">' + ICON.phone + '</a>' : '') + (d.a ? '<a class="q" href="' + esc(mapsUrl) + '"' + ext + ' aria-label="' + t('Traçar rota') + '">' + ICON.pin + '</a>' : '') + '</div>';
+    var barra = '<div class="fwa"><a class="z" href="' + wa + '"' + (temWa && !SMS ? ext : '') + '>' + ICW + '<span aria-live="polite">' + esc(N.cta) + '</span></a>' + (tel ? '<a class="q" href="' + telHref + '" aria-label="' + t('Ligar') + '">' + ICON.phone + '</a>' : '') + (d.a ? '<a class="q" href="' + esc(mapsUrl) + '"' + ext + ' aria-label="' + t('Traçar rota') + '">' + ICON.pin + '</a>' : '') + '</div>';
 
     if (STD) services = P.svc.length ? '<section id="servicos"' + (P.svcReal ? '' : ' class="ex"') + '><div class="wrap">' + sh(N.svcT, t(P.seg === 'comida' ? 'O que servimos' : 'O que fazemos'), '') + '<ul class="slist">' + P.svc.map(function (s) { return '<li><b>' + esc(s[0]) + '</b>' + (s[1] && P.svcReal ? '<small>' + esc(s[1]) + '</small>' : '') + (s[2] ? '<em>' + esc(s[2]) + '</em>' : '') + '</li>'; }).join('') + '</ul><div class="cta">' + btnWA() + (ig ? '<a class="btn btn-gh" href="https://instagram.com/' + esc(ig) + '"' + ext + '>' + ICON.ig + '<span>Instagram</span></a>' : '') + '</div></div></section>' : '';
     if (STD) intro = '';
     var SECS = { hero: hero, services: services, marcas: marcas, pratos: pratos, conversa: conversa, team: team, gallery: gallery, about: about, reviews: reviews, perks: perks, fim: fim, contact: contact };
     var links = [['marcas', t('Marcas'), marcas], ['servicos', N.svcT, services], ['galeria', t('Fotos'), gallery], ['equipe', t('Equipe'), team], ['avaliacoes', t('Avaliações'), reviews], ['contato', t('Horários e local'), contact]].filter(function (x) { return x[2]; }).map(function (x) { return '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('');
-    var body = intro + '<a class="skip" href="#' + (services ? 'servicos' : 'contato') + '">' + t('Pular para o conteúdo') + '</a><div class="prog"></div>' + pv + '<nav class="nav" aria-label="' + t('Principal') + '"><div class="wrap"><a class="logo" href="#">' + (wmk(d.n) || mono + '<span>' + esc(d.n) + '</span>') + '</a><div class="links">' + links + '</div>' + btnWA('WhatsApp', 'sm') +
+    var body = intro + '<a class="skip" href="#' + (services ? 'servicos' : 'contato') + '">' + t('Pular para o conteúdo') + '</a><div class="prog"></div>' + pv + '<nav class="nav" aria-label="' + t('Principal') + '"><div class="wrap"><a class="logo" href="#">' + (wmk(d.n) || mono + '<span>' + esc(d.n) + '</span>') + '</a><div class="links">' + links + '</div>' + btnWA(SMS ? 'Text us' : 'WhatsApp', 'sm') +
       '<button class="burger" aria-label="' + t('Abrir o menu') + '" aria-expanded="false"><i></i><i></i></button></div></nav><div class="mnav">' + links + '<div class="cta">' + btnWA() + '</div></div>' +
       '<main>' + ORDEM[P.seg].filter(function (k) { return !STD || ['hero', 'services', 'gallery', 'about', 'reviews', 'contact'].indexOf(k) >= 0; }).map(function (k) { return SECS[k] || ''; }).join('') + '</main>' + footer + barra + selo + '<button class="lb" aria-label="' + t('Fechar foto') + '"><img alt=""></button>';
 
@@ -654,7 +663,7 @@ var LSite = (function () {
         if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* sem vibração */ }
         var nomes = sel.map(function (x) { return x.dataset.n; }), ps = sel.map(function (x) { return preco(x.dataset.p); }), soma = ps.length && ps.every(function (v) { return v != null; }) ? ps.reduce(function (a, c) { return a + c; }, 0) : null;
         z.querySelector('span').textContent = sel.length ? X.env + ' ' + sel.length + ' ' + (sel.length > 1 ? X.itn : X.it1) + (soma != null ? ', ' + rs(soma) : '') : sv.dataset.z;
-        if (sv.dataset.wa) z.href = sel.length ? 'https://wa.me/' + sv.dataset.wa + '?text=' + encodeURIComponent((X.msg || 'Olá! Vim pelo site e quero ' + sv.dataset.v + ': ') + nomes.join(', ') + '.') : base;
+        if (sv.dataset.wa) z.href = sel.length ? (sv.dataset.sms ? 'sms:+' + sv.dataset.wa + '?&body=' : 'https://wa.me/' + sv.dataset.wa + '?text=') + encodeURIComponent((X.msg || 'Olá! Vim pelo site e quero ' + sv.dataset.v + ': ') + nomes.join(', ') + '.') : base;
         z.classList.remove('bate'); void z.offsetWidth; z.classList.add('bate');
         if (com) {
           var ul = com.querySelector('ul'), tt = com.querySelector('.tt'), li = function (x) { var l = document.createElement('li'), s1 = document.createElement('span'), s2 = document.createElement('span'); l._b = x; s1.textContent = x.dataset.n; s2.textContent = x.dataset.p; l.appendChild(s1); l.appendChild(s2); return l; };
