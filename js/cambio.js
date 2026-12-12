@@ -14,10 +14,14 @@
   /* produtos (usuário, 11/12): Brasil STANDARD R$ 500 ou PREMIUM R$ 1.127; English/Español só PREMIUM.
      Mesma regra de bot/src/plano.js: mude as duas juntas. "plano" no lead = escolha manual. */
   const PLANOS = {
-    standard: { id: 'standard', nome: 'Standard', brl: 500, desc: 'Site simples e elegante: serviços, galeria, WhatsApp e Instagram, contatos e SEO básico.' },
+    /* promoção de Natal e Ano Novo (usuário, 12/12): R$ 499 até 31/12/2026 */
+    standard: { id: 'standard', nome: 'Standard', brl: new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10) <= '2026-12-31' ? 499 : 500, desc: 'Site simples e elegante: serviços, galeria, WhatsApp e Instagram, contatos e SEO básico.' },
     premium: { id: 'premium', nome: 'Premium', brl: 1127, desc: 'Design exclusivo: abertura cinematográfica, animações, serviços interativos e experiência refinada no celular.' },
   };
-  const CAT_PREMIUM = /cl[ií]nica|est[eé]tica(?! automotiva)|odonto|dentist|harmoniza|dermato|cirurg|advoca|advogad|arquitet|interiores|imobili|construtora|incorporadora|hotel|pousada|resort|\bspa\b|joalheri|buffet|eventos|casamento|fot[oó]graf|concession[aá]ria|seminovos|m[oó]veis planejados|decora[cç]/i;
+  /* usuário, 12/12: Premium só para empresas grandes e ramos de alto valor; negócio pequeno é Standard (igual bot/src/plano.js) */
+  const CAT_PREMIUM = /log[ií]stic|transportador|transporte de cargas|frete|armaz[eé]m|distribuidor|atacad|ind[uú]stria|agro|agr[ií]col|agr[oô]nom|fazenda|cooperativa|m[aá]quinas agr|contabil|cont[aá]bil|contador|auditoria|advoca|advogad|construtora|incorporadora|imobili|arquitet|engenharia|hotel|resort|concession[aá]ria|joalheri|cl[ií]nica m[eé]dica|hospital|cirurg|odonto|dentist|dermato|harmoniza/i;
+  const PEQUENO = /hamb[uú]rg|burger|pizz|barbear|lanch|a[cç]a[ií]|sorvet|padaria|confeit|doceri|pastel|salgad|cabeleir|sal[aã]o|manicure|unha|pet ?shop|cafeteria|\bbar\b|espetinho|marmit|food ?truck/i;
+  const RESTAURANTE = /restaurante|churrascaria|steak|bistr|gastronom|frutos do mar|cozinha|trattoria|ristorante/i;
   function planoDe(l) {
     if (!l) return 'standard';
     if (mercadoDe(l) !== 'br') return 'premium'; // internacional: só Premium
@@ -25,10 +29,10 @@
     if (esc === 'premium' || esc === 'standard') return esc;
     /* Premium Brasil fechado (Configurações › Disponibilidade): sugestão automática fica no Standard */
     if (window.Disp && !Disp.ativo('br', 'premium')) return 'standard';
-    const nota = Number(l.rating) || 0, aval = Number(l.reviews) || 0;
-    if (CAT_PREMIUM.test(l.categoria || '')) return 'premium';
-    if (nota >= 4.7 && aval >= 250) return 'premium';
-    if ((l.sx?.lg || l.sx?.bm) && aval >= 80) return 'premium';
+    const cat = `${l.categoria || ''} ${l.tipoGoogle || ''}`, aval = Number(l.reviews) || 0;
+    if (PEQUENO.test(cat)) return 'standard';
+    if (CAT_PREMIUM.test(cat)) return 'premium';
+    if (RESTAURANTE.test(cat) && aval >= 1000) return 'premium';
     return 'standard';
   }
   const planosDoMercado = (m) => (m === 'br' ? ['standard', 'premium'] : ['premium']);

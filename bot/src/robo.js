@@ -7,7 +7,7 @@ import { modoSemIA } from './ai.js';
 import * as F from './funil.js';
 import fs from 'node:fs';
 import { conectado, enviar, enviarAudio, jidDoNumero, onMensagem, onMinhaMensagem } from './wa.js';
-import { planoDe } from './plano.js';
+import { planoDe, precoPlano } from './plano.js';
 
 const DIA = 864e5;
 const dias = (iso) => (iso ? (Date.now() - new Date(iso)) / DIA : 0);
@@ -225,7 +225,7 @@ async function processarResposta(id) {
       if (r.tipo === 'outro' && texto.includes('?')) return passarParaDono(id, `Pergunta sobre a proposta: "${curto}"`);
       if (r.tipo === 'objecao') return passarParaDono(id, `Objeção ao preço: "${curto}"`);
       await etapa(id, 'materiais', F.materiais(l)); DB.upsert({ id, aguardaSite: true, precoEm: l.precoEm || new Date().toISOString() });
-      return avisar(`📸 *${l.nome}* aceitou a prévia (${planoDe(l) === 'premium' ? 'Premium R$ 1.127' : 'Standard R$ 500'}). Vai mandar os materiais. Monte a prévia e envie pelo app. Conversa: ${linkChat(l)}`);
+      return avisar(`📸 *${l.nome}* aceitou a prévia (${planoDe(l) === 'premium' ? 'Premium' : 'Standard'} R$ ${precoPlano(l)}). Vai mandar os materiais. Monte a prévia e envie pelo app. Conversa: ${linkChat(l)}`);
     }
     if (l.etapa === 'materiais') return avisar(`📎 *${l.nome}* escreveu: "${curto}"\nConversa: ${linkChat(l)}`);
     if (l.etapa === 'valor') {

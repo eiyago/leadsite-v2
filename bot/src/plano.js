@@ -6,17 +6,25 @@
 export const PRECO_PLANO = { standard: 500, premium: 1127 };
 
 /* ramos em que a apresentação visual pesa na decisão do cliente e o ticket costuma ser maior */
-const CAT_PREMIUM = /cl[ií]nica|est[eé]tica(?! automotiva)|odonto|dentist|harmoniza|dermato|cirurg|advoca|advogad|arquitet|interiores|imobili|construtora|incorporadora|hotel|pousada|resort|\bspa\b|joalheri|buffet|eventos|casamento|fot[oó]graf|concession[aá]ria|seminovos|m[oó]veis planejados|decora[cç]/i;
+/* usuário, 12/12: R$ 1.127 é ticket alto no Brasil — só empresas grandes e ramos de alto valor
+   (logística, agro, contabilidade, indústria, construção, alto padrão) e restaurantes grandes.
+   Negócio pequeno (hamburgueria, pizzaria, barbearia, lanchonete…) é sempre Standard. */
+const CAT_PREMIUM = /log[ií]stic|transportador|transporte de cargas|frete|armaz[eé]m|distribuidor|atacad|ind[uú]stria|agro|agr[ií]col|agr[oô]nom|fazenda|cooperativa|m[aá]quinas agr|contabil|cont[aá]bil|contador|auditoria|advoca|advogad|construtora|incorporadora|imobili|arquitet|engenharia|hotel|resort|concession[aá]ria|joalheri|cl[ií]nica m[eé]dica|hospital|cirurg|odonto|dentist|dermato|harmoniza/i;
+const PEQUENO = /hamb[uú]rg|burger|pizz|barbear|lanch|a[cç]a[ií]|sorvet|padaria|confeit|doceri|pastel|salgad|cabeleir|sal[aã]o|manicure|unha|pet ?shop|cafeteria|\bbar\b|espetinho|marmit|food ?truck/i;
+const RESTAURANTE = /restaurante|churrascaria|steak|bistr|gastronom|frutos do mar|cozinha|trattoria|ristorante/i;
+/* promoção do Standard pedida pelo usuário (12/12): Natal e Ano Novo, R$ 499 até 31/12/2026 */
+export const PROMO = { standard: 499, ate: '2026-12-31', nome: 'promoção de Natal e Ano Novo' };
+export const promoAtiva = (d = new Date()) => new Date(d.getTime() - 3 * 36e5).toISOString().slice(0, 10) <= PROMO.ate;
 
 export function planoDe(l) {
   if (!l) return 'standard';
   if (l.plano === 'premium' || l.plano === 'standard') return l.plano; // escolhido à mão ou já fixado na abordagem
   if (l.mercado && l.mercado !== 'br') return 'premium';
-  const nota = Number(l.rating) || 0, aval = Number(l.reviews) || 0;
-  if (CAT_PREMIUM.test(l.categoria || '')) return 'premium';
-  if (nota >= 4.7 && aval >= 250) return 'premium'; // marca grande e bem avaliada
-  if ((l.sx?.lg || l.sx?.bm) && aval >= 80) return 'premium'; // identidade visual própria (logo / manual da marca)
+  const cat = `${l.categoria || ''} ${l.tipoGoogle || ''}`, aval = Number(l.reviews) || 0;
+  if (PEQUENO.test(cat)) return 'standard';
+  if (CAT_PREMIUM.test(cat)) return 'premium';
+  if (RESTAURANTE.test(cat) && aval >= 1000) return 'premium'; // restaurante grande
   return 'standard';
 }
-export const precoPlano = (l) => PRECO_PLANO[planoDe(l)];
+export const precoPlano = (l) => (planoDe(l) === 'standard' && promoAtiva() ? PROMO.standard : PRECO_PLANO[planoDe(l)]);
 export const nomePlano = (l) => (planoDe(l) === 'premium' ? 'Premium' : 'Standard');

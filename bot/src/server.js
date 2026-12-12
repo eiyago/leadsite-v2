@@ -69,6 +69,15 @@ export function iniciarServidor() {
     if (req.method === 'POST' && url.pathname === '/abordar-agora') {
       return abordarAgora().then((r) => send({ ok: true, ...r })).catch((e) => send({ ok: false, erro: e.message }, 400));
     }
+    /* troca o plano do lead à mão (standard | premium); o preço das próximas mensagens segue o plano */
+    if (req.method === 'POST' && /^\/lead\/[^/]+\/plano$/.test(url.pathname)) {
+      let body = ''; req.on('data', (c) => { body += c; if (body.length > 2e3) req.destroy(); });
+      req.on('end', () => { let d = {}; try { d = JSON.parse(body || '{}'); } catch { /* inválido */ } const id = decodeURIComponent(url.pathname.split('/')[2]), l = DB.lead(id);
+        if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
+        if (!['standard', 'premium'].includes(d.plano)) return send({ ok: false, erro: 'plano deve ser standard ou premium' }, 400);
+        DB.upsert({ id, plano: d.plano }); send({ ok: true, plano: d.plano }); });
+      return;
+    }
     if (req.method === 'POST' && url.pathname === '/lead') {
       let body = '';
       req.on('data', (c) => (body += c));

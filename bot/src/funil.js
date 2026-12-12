@@ -3,7 +3,7 @@
    Follow-up 1 (2 dias): quem ainda não ouviu o preço recebe o lembrete sem desconto; quem já ouviu, R$250 · Follow-up 2: mais 2 dias, "quanto caberia no seu bolso?".
    Regras dos textos: uma pergunta por mensagem, sem escassez inventada, sem afirmar perda de cliente nem prometer resultado. */
 import { CFG } from './config.js';
-import { planoDe, precoPlano } from './plano.js';
+import { planoDe, precoPlano, promoAtiva, PROMO } from './plano.js';
 
 /* sorteio sem repetir: evita as variações usadas por último em cada lista (mensagens sempre diferentes) */
 const usados = new WeakMap();
@@ -57,7 +57,7 @@ ${pick(G_DETALHE)(l)}`;
 /* ===== FUNIL 2 (usuário, 11/12): 6 mensagens, preço pelo plano do lead (Standard R$ 500 · Premium R$ 1.127) =====
    1 primeiro contato → 2 problema + pergunta → 3 o que inclui + preço → 4 aceitou: materiais + preço → 5 prévia + pagamento → 6 acompanhamento.
    Sem números inventados: o "até 30% das oportunidades" do rascunho ficou de fora (não temos fonte para esse dado). */
-export const precoTxt = (l) => money(precoPlano(l));
+export const precoTxt = (l) => money(precoPlano(l)) + (planoDe(l) === 'standard' && promoAtiva() ? ` (${PROMO.nome}, até 31/12)` : '');
 const M1_ELOGIO = [
   (l) => `Olá! Encontrei o perfil ${da(l)} *${l.nome}* e gostei muito do trabalho que vocês realizam.`,
   () => 'Olá! Encontrei o perfil de vocês e gostei muito do trabalho que realizam.',
