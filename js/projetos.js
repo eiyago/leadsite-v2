@@ -8,7 +8,6 @@
     en: { nome: 'Nexo English', curto: 'English', home: 'en', desc: 'Sites em inglês americano · só Premium', abas: ['en', 'gerar', 'config'] },
     es: { nome: 'Nexo Español', curto: 'Español', home: 'es', desc: 'Sites em espanhol · só Premium', abas: ['es', 'gerar', 'config'] },
   };
-  const COMUNS = ['gerar', 'config', 'projetos'];
   const DONO = { visao: 'br', metas: 'br', buscar: 'br', pipeline: 'br', insta: 'br', en: 'en', es: 'es' };
   let atual = localStorage.getItem('lv2_proj'); if (!PROJ[atual]) atual = 'br';
   const flag = (m) => window.Studio?.FL?.[m] || '';
@@ -55,7 +54,8 @@
       const b = e.target.closest('[data-proj]'); if (!b) return;
       definir(b.dataset.proj);
       const v = (location.hash.match(/#\/(\w+)/) || [])[1] || 'visao';
-      if (!COMUNS.includes(v)) location.hash = '#/' + PROJ[b.dataset.proj].home; else if (v === 'gerar') window.Studio?.render();
+      /* clicou na bandeira: abre o projeto na hora (no Website Studio fica no Studio, já no mercado novo) */
+      if (v === 'gerar') window.Studio?.render(); else location.hash = '#/' + PROJ[b.dataset.proj].home;
     });
     document.addEventListener('click', (e) => { const a = e.target.closest('[data-proj-ir]'); if (a) definir(a.dataset.projIr); });
     pintar();
