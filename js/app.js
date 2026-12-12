@@ -81,6 +81,8 @@ async function doSearch(e) {
     }
     S.ctx = ctx;
     S.results = places.map((p) => LV.normalize(p, ctx)).sort((a, b) => b.score - a.score);
+    /* busca feita no projeto English/Español: os leads entram no CRM como desse mercado */
+    const mk = window.Projetos?.atual?.(); if (mk && mk !== 'br') S.results.forEach((l) => { l.mercado = mk; });
     S.sel.clear(); S.filter = 'all';
     $$('#filters button').forEach((b) => b.classList.toggle('on', b.dataset.f === 'all'));
     LV.saveLast({ ctx, results: S.results });
