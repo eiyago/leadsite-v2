@@ -28,11 +28,19 @@
     organic: { nome: 'Organic Modern', dir: 'acolhedor', hl2: 'center', desc: 'Natural, acolhedor e elegante' },
   };
   const CATS = {
+    motion: '★ Pro Motion',
     beauty: 'Barbershop & Beauty', health: 'Healthcare & Dentistry', food: 'Restaurants & Gastronomy', auto: 'Automotive & Detailing', realestate: 'Real Estate', arch: 'Architecture & Interiors',
     pro: 'Professional Services', fitness: 'Fitness & Wellness', hotel: 'Hotels & Travel', fashion: 'Fashion & Luxury', tech: 'Technology & SaaS', home: 'Home Services',
   };
   /* templates: ponto de partida (direção + fonte + cor + nicho de exemplo). Fonte = índice de LS_FONTS. */
   const TPL = [
+    /* Pro Motion (padrão MotionSites): layout próprio de cinema por segmento (js/site-pro.js); o conteúdo continua sendo o do cliente */
+    ['pro-sorriso', 'Sorriso Pro', 'motion', 'luxury', 0, '#7fe3d0', 'odonto', 'Clínica odontológica', 'pro', 'dental'],
+    ['pro-brasa', 'Brasa Pro', 'motion', 'dark', 0, '#ff4d1f', 'hamburgueria', 'Hamburgueria', 'pro', 'burger'],
+    ['pro-motor', 'Motor Pro', 'motion', 'cinematic', 0, '#e8463a', 'oficina', 'Oficina mecânica', 'pro', 'auto'],
+    ['pro-gloss', 'Gloss Pro', 'motion', 'dark', 0, '#3fd4ff', 'oficina', 'Estética automotiva', 'pro', 'detail'],
+    ['pro-navalha', 'Navalha Pro', 'motion', 'cinematic', 0, '#d6a656', 'barbearia', 'Barbearia', 'pro', 'barber'],
+    ['pro-pulse', 'Pulse Pro', 'motion', 'dark', 0, '#d4ff3a', 'academia', 'Academia', 'pro', 'fitness'],
     ['noir-barber', 'Noir Barber', 'beauty', 'cinematic', 1, '#c9a44c', 'barbearia', 'Barbearia', 'ms-janela'],
     ['maison-belle', 'Maison Belle', 'beauty', 'luxury', 10, '#d3a99a', 'salao', 'Salão de beleza', 'ms-arco'],
     ['soft-studio', 'Soft Studio', 'beauty', 'organic', 4, '#c0587a', 'unhas', 'Studio de unhas', 'ms-palavra'],
@@ -63,9 +71,9 @@
     ['cabin', 'Cabin', 'realestate', 'cinematic', 5, '#c9a45a', 'imobiliaria', 'Casas de campo', 'ms-janela'],
     ['aero', 'Aero', 'fashion', 'contemporary', 0, '#ff6a3d', 'loja', 'Loja de tênis', 'ms-palavra'],
     ['casa-viva', 'Casa Viva', 'home', 'organic', 4, '#7fa35b', 'obras', 'Serviços para casa', 'ms-janela'],
-  ].map(([id, nome, cat, d, f, ac, k, ex, h]) => ({ id, nome, cat, d, f, ac, k, ex, h }));
+  ].map(([id, nome, cat, d, f, ac, k, ex, h, p]) => ({ id, nome, cat, d, f, ac, k, ex, h, p }));
   /* aberturas premium (modeladas no MotionSites); as clássicas continuam valendo */
-  const ABERTURA = { 'ms-poster': 'Pôster editorial', 'ms-palavra': 'Palavra gigante', 'ms-janela': 'Moldura com vidro', 'ms-arco': 'Arco central', 'ms-landing': 'Landing limpa', full: 'Foto inteira (clássica)', center: 'Centralizada (clássica)', editorial: 'Nome em destaque (clássica)' };
+  const ABERTURA = { pro: 'Pro Motion: abertura animada, parallax, faixa corrida, cards 3D', 'ms-poster': 'Pôster editorial', 'ms-palavra': 'Palavra gigante', 'ms-janela': 'Moldura com vidro', 'ms-arco': 'Arco central', 'ms-landing': 'Landing limpa', full: 'Foto inteira (clássica)', center: 'Centralizada (clássica)', editorial: 'Nome em destaque (clássica)' };
   /* segmento do negócio de exemplo no idioma do mercado */
   const EX_LG = {
     en: { 'Barbearia': 'Barbershop', 'Salão de beleza': 'Hair salon', 'Studio de unhas': 'Nail studio', 'Clínica odontológica': 'Dental clinic', 'Clínica de estética': 'Aesthetic clinic', 'Clínica médica': 'Medical clinic', 'Hamburgueria': 'Burger bar', 'Restaurante': 'Restaurant', 'Bistrô': 'Bistro', 'Oficina mecânica': 'Auto repair', 'Estética automotiva': 'Auto detailing', 'Imobiliária': 'Real estate agency', 'Imóveis de alto padrão': 'Luxury real estate', 'Arquitetura': 'Architecture studio', 'Interiores': 'Interior design', 'Advocacia': 'Law firm', 'Contabilidade': 'Accounting firm', 'Academia': 'Gym', 'Studio de pilates': 'Pilates studio', 'Pousada': 'Inn', 'Hotel boutique': 'Boutique hotel', 'Boutique': 'Boutique', 'Loja de moda': 'Fashion store', 'Empresa de tecnologia': 'Tech company', 'Software': 'Software', 'Reformas': 'Remodeling', 'Serviços para casa': 'Home services' },
@@ -127,6 +135,7 @@
     if (w.produto === 'standard') { w.produto = 'premium'; toast('Template é do Premium: o rascunho passou para Premium'); }
     w.tpl = id; w.sx.dir = D.dir; w.sx.hl2 = T.h || D.hl2; w.sx.f = T.f;
     w.sx.ac = l.sx?.ac || T.ac; delete w.sx.p; w.sujo = true;
+    if (T.p) w.sx.pro = T.p; else delete w.sx.pro;
     if (!silencioso) toast(`Template ${T.nome} aplicado em ${l.nome} (ainda é só rascunho)`);
   }
   /* lead temporário com o rascunho, para desenhar a prévia sem tocar no CRM */
@@ -268,9 +277,10 @@
   /* ---------- templates ---------- */
   function dadosTpl(T) {
     const w = W();
-    if (w) { const d = dadosRascunho({ ...w, sx: { ...w.sx, dir: DIR[T.d].dir, hl2: T.h || DIR[T.d].hl2, f: T.f, ac: S.crm[w.id].sx?.ac || T.ac } }); delete d.p; return d; }
+    if (w) { const d = dadosRascunho({ ...w, sx: { ...w.sx, dir: DIR[T.d].dir, hl2: T.h || DIR[T.d].hl2, f: T.f, ac: S.crm[w.id].sx?.ac || T.ac, pro: T.p || '' } }); delete d.p; if (!T.p) delete d.pro; return d; }
     const d = { n: /studio|lab|atelier/i.test(T.nome) ? T.nome : T.nome + (WS.mk === 'br' ? ' Studio' : ' Studio'), c: WS.mk === 'br' ? T.ex : EX_LG[WS.mk][T.ex] || T.ex, ci: WS.mk === 'en' ? 'Austin, TX' : WS.mk === 'es' ? 'Madrid' : 'São Paulo, SP', k: T.k, dir: DIR[T.d].dir, hl2: T.h || DIR[T.d].hl2, f: T.f, ac: T.ac };
     if (WS.mk !== 'br') d.li = WS.mk;
+    if (T.p) d.pro = T.p;
     return d;
   }
   let thumbIO = null;
@@ -278,7 +288,7 @@
     $('#wsCats').innerHTML = `<button class="ws-chip ${WS.cat ? '' : 'on'}" data-cat="">Todos</button>` + Object.entries(CATS).map(([k, v]) => `<button class="ws-chip ${WS.cat === k ? 'on' : ''}" data-cat="${k}">${esc(v)}</button>`).join('');
     const w = W(), lista = TPL.filter((T) => !WS.cat || T.cat === WS.cat);
     $('#wsTpls').innerHTML = (w ? `<div class="ws-aviso" style="grid-column:1/-1">As miniaturas usam os dados reais de <b>${esc(S.crm[w.id].nome)}</b>. Selecionar aplica o estilo só no rascunho.</div>` : `<div class="ws-aviso" style="grid-column:1/-1">Sem cliente aberto: as miniaturas usam um negócio de exemplo com fotos de banco. Abra um cliente para ver o template com os dados dele.</div>`) +
-      lista.map((T) => `<article class="ws-tpl ${w?.tpl === T.id ? 'sel' : ''}"><div class="ws-thumb" data-th="${T.id}"></div><div class="b"><span class="m">${esc(CATS[T.cat])} · ${esc(DIR[T.d].nome)}</span><h4>${esc(T.nome)}</h4><p>${esc(ABERTURA[T.h] || '')} · ${esc(DIR[T.d].desc)}. Fonte ${esc(LS_FONTS[T.f].d)}, cor de destaque própria; serve de base para ${esc(T.ex.toLowerCase())}.</p>
+      lista.map((T) => `<article class="ws-tpl ${w?.tpl === T.id ? 'sel' : ''}"><div class="ws-thumb" data-th="${T.id}"></div><div class="b"><span class="m">${esc(CATS[T.cat])} · ${esc(DIR[T.d].nome)}</span><h4>${esc(T.nome)}</h4><p>${T.p ? `Layout próprio de cinema para ${esc(T.ex.toLowerCase())}: abertura animada, parallax, faixa corrida, cards 3D e chamada final grande. Usa a marca, fotos e serviços do cliente.` : `${esc(ABERTURA[T.h] || '')} · ${esc(DIR[T.d].desc)}. Fonte ${esc(LS_FONTS[T.f].d)}, cor de destaque própria; serve de base para ${esc(T.ex.toLowerCase())}.`}</p>
         <div class="row"><button class="btn" data-ver="${T.id}">Visualizar</button><button class="btn primary" data-sel="${T.id}">${w?.tpl === T.id ? 'Selecionado' : 'Selecionar'}</button></div></div></article>`).join('');
     thumbIO?.disconnect();
     thumbIO = new IntersectionObserver((es) => es.forEach((e) => {

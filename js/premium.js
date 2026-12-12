@@ -214,7 +214,7 @@
     ok('Moeda', moedaOk, MK[mk].moeda);
     const mob = await new Promise((res) => {
       const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:375px;height:740px;border:0'; f.srcdoc = html;
-      f.onload = () => setTimeout(() => { try { const doc = f.contentDocument; const sw = doc.documentElement.scrollWidth; const links = [...doc.querySelectorAll('a[href]')].filter((a) => !a.getAttribute('href') || (a.getAttribute('href') === '#' && !a.classList.contains('logo'))).length; /* o logo leva ao topo */ res({ ok: sw <= 380, sw, links }); } catch { res({ ok: false, sw: 0, links: 0 }); } f.remove(); }, 900);
+      f.onload = () => setTimeout(() => { try { const doc = f.contentDocument; const sw = doc.documentElement.scrollWidth; f.contentWindow.scrollTo(9999, 0); const rola = f.contentWindow.scrollX > 0; /* conta só rolagem lateral de verdade (faixas animadas cortadas não contam) */ const links = [...doc.querySelectorAll('a[href]')].filter((a) => !a.getAttribute('href') || (a.getAttribute('href') === '#' && !a.classList.contains('logo') && !a.classList.contains('plogo'))).length; /* o logo leva ao topo */ res({ ok: sw <= 380 || !rola, sw, links }); } catch { res({ ok: false, sw: 0, links: 0 }); } f.remove(); }, 900);
       document.body.appendChild(f);
     });
     ok('Layout no celular (375 px)', mob.ok, mob.ok ? 'sem rolagem lateral' : `largura ${mob.sw}px`);
