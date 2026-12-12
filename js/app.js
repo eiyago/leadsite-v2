@@ -47,6 +47,7 @@ function renderKpis() {
 /* ---------------- rotas ---------------- */
 function route() {
   const v = (location.hash.match(/#\/(\w+)/) || [])[1] || 'visao';
+  window.Projetos?.aoRotear(v); // painel dividido em projetos (js/projetos.js)
   S.mercado = v === 'en' || v === 'es' ? v : 'br';
   const tela = S.mercado !== 'br' ? 'pipeline' : v;
   $$('.view').forEach((s) => (s.hidden = s.id !== 'view-' + tela));
@@ -55,7 +56,7 @@ function route() {
   if (v === 'metas') renderMetas();
   if (v === 'insta') renderInsta();
   if (v === 'gerar') window.Studio?.render(); // Website Studio (js/studio.js)
-  if (tela === 'pipeline') { renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
+  if (tela === 'pipeline') { if (S.roboTxt) $('#roboStatus').textContent = S.roboTxt[S.mercado] || ''; renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
   if (v === 'config') renderConfig();
   if (v === 'buscar') $('#demoBanner').hidden = !!S.cfg.apiKey || !S.results.length;
 }
@@ -225,8 +226,9 @@ async function syncRobo(silencioso) {
     } catch { st[m] = null; }
   }));
   saveCRM();
-  const m = S.mercado || 'br', s0 = st[m];
-  $('#roboStatus').textContent = s0 ? `🤖 ${s0.conectado ? 'online' : 'WhatsApp desconectado'}${s0.pausado ? ' · pausado' : ''} · hoje ${s0.hoje}/${s0.cota} · ${s0.responderam} responderam · ${s0.prontos} p/ fechar` : `🤖 robô ${Cambio.MERCADOS[m].nome} offline`;
+  const txt = (mm) => { const s0 = st[mm]; return s0 ? `🤖 ${s0.conectado ? 'online' : 'WhatsApp desconectado'}${s0.pausado ? ' · pausado' : ''} · hoje ${s0.hoje}/${s0.cota} · ${s0.responderam} responderam · ${s0.prontos} p/ fechar` : `🤖 robô ${Cambio.MERCADOS[mm].nome} offline`; };
+  S.roboTxt = { ...S.roboTxt, ...Object.fromEntries(Object.keys(st).map((mm) => [mm, txt(mm)])) }; // status de cada mercado: a troca de projeto mostra o certo
+  $('#roboStatus').textContent = S.roboTxt[S.mercado || 'br'] || '';
   if (!$('#view-pipeline').hidden) renderPipeline();
   if (!silencioso || novos || atual) toast(st.br || st.en || st.es ? `Robôs: ${novos} novos, ${atual} atualizados` : 'Robô não encontrado. Ele está ligado neste computador?');
 }
@@ -863,7 +865,7 @@ function bindResults() {
     f.elements.categoria.value = last.ctx.categoria || ''; f.elements.cidade.value = last.ctx.cidade || ''; f.elements.bairro.value = last.ctx.bairro || '';
     $('#emptySearch').hidden = true; renderResults();
   }
-  bindResults(); bindKanban(); bindDrawer(); bindQueue(); bindConfig(); bindMetas(); bindGerar(); bindInsta(); window.Studio?.bind();
+  bindResults(); bindKanban(); bindDrawer(); bindQueue(); bindConfig(); bindMetas(); bindGerar(); bindInsta(); window.Studio?.bind(); window.Projetos?.bind();
   renderKpis();
   window.addEventListener('hashchange', route); route();
   /* nuvem: outro aparelho mudou algo → recarrega o que está na memória e redesenha a tela */

@@ -106,7 +106,7 @@
   function abrir(id, irPara = 'studio') {
     const l = S.crm[id]; if (!l) return toast('Cliente não está no CRM');
     const mk = mercadoDe(l);
-    if (mk !== WS.mk) { WS.mk = mk; localStorage.setItem('lv2_ws_mk', mk); }
+    if (mk !== WS.mk) { WS.mk = mk; localStorage.setItem('lv2_ws_mk', mk); window.Projetos?.definir(mk); }
     const st = l.studio || {}, r = st.rascunho;
     const sx = clone(r?.sx || l.sx || {});
     if (mk !== 'br') { sx.li = mk; if (!sx.tw && l.wa) sx.tw = String(l.wa).replace(/\D/g, ''); } else { delete sx.li; }
@@ -400,7 +400,7 @@
   /* ---------- eventos ---------- */
   function bind() {
     if (WS.bound || !$('#ws')) return; WS.bound = true;
-    $('#wsMk').addEventListener('click', (e) => { const b = e.target.closest('[data-mk]'); if (!b) return; WS.mk = b.dataset.mk; localStorage.setItem('lv2_ws_mk', WS.mk); WS.sitesMk = undefined; render(); });
+    $('#wsMk').addEventListener('click', (e) => { const b = e.target.closest('[data-mk]'); if (!b) return; WS.mk = b.dataset.mk; localStorage.setItem('lv2_ws_mk', WS.mk); WS.sitesMk = undefined; window.Projetos?.definir(WS.mk); render(); });
     $('#wsNav').addEventListener('click', (e) => { const b = e.target.closest('[data-ws]'); if (b) ir(b.dataset.ws); });
     ['#wsBusca', '#wsNicho', '#wsPais', '#wsEstado'].forEach((s) => $(s).addEventListener('input', renderClientes));
     $('#wsNovo').onclick = () => { const b = $('#wsNovoBox'); b.hidden = !b.hidden; if (!b.hidden) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -417,7 +417,7 @@
       const t = e.target.closest('button,a'); if (!t) return;
       const ds = t.dataset;
       if (ds.go) return ir(ds.go);
-      if (ds.mkgo) { WS.mk = ds.mkgo; localStorage.setItem('lv2_ws_mk', WS.mk); return ir('clientes'); }
+      if (ds.mkgo) { WS.mk = ds.mkgo; localStorage.setItem('lv2_ws_mk', WS.mk); window.Projetos?.definir(WS.mk); return ir('clientes'); }
       if (ds.abrir) return abrir(ds.abrir);
       if (ds.ficha) { S.drawer.tab = 'site'; return openDrawer(ds.ficha); }
       if (ds.cat !== undefined && t.classList.contains('ws-chip') && t.closest('#wsCats')) { WS.cat = ds.cat; return renderTemplates(); }
@@ -468,5 +468,7 @@
   }
   /* chamado pelo route() ao entrar na aba e quando a nuvem traz dados novos: não refaz o editor aberto (não perde o que está sendo digitado) */
   function aoEntrar() { bind(); if (WS.aba === 'studio' && $('#wsEd')) { renderCtx(); return; } render(); }
-  window.Studio = { bind, render: aoEntrar, abrir, TPL, DIR };
+  /* o projeto do painel (js/projetos.js) escolhe o mercado do Studio */
+  function mercado(m) { if (!MK[m] || m === WS.mk) return; WS.mk = m; localStorage.setItem('lv2_ws_mk', m); WS.sitesMk = undefined; if ($('#ws') && WS.bound) render(); }
+  window.Studio = { bind, render: aoEntrar, abrir, mercado, FL, TPL, DIR };
 })();

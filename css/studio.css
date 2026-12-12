@@ -125,3 +125,12 @@
 .ws-std label:has([name=dirArt]),.ws-std .ws-grid2{display:none}
 @media (max-width:640px){.ws-prod{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.ws-proj{animation:none}}
+/* seletor de projeto no menu lateral (igual ao TXT) */
+.proj-sel{display:flex;flex-direction:column;gap:2px;padding:0 0 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.proj-sel button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:11px;color:var(--mut);font-weight:500;font-size:14px;transition:background .25s,color .25s}
+.proj-sel button:hover{color:var(--ink2);background:rgba(210,220,235,.05)}.proj-sel button:focus-visible{outline:2px solid var(--line2);outline-offset:2px}
+.proj-sel button[aria-pressed=true]{color:var(--ink);background:rgba(210,222,238,.08);box-shadow:0 0 0 1px var(--line2) inset}
+.proj-sel .pf{display:flex}.proj-sel .flg{width:20px;height:14px}
+a.ws-proj{color:inherit;text-decoration:none}
+@media (max-width:1100px){.proj-sel .lbl{display:none}.proj-sel button{justify-content:center;padding:9px 0}}
+@media (max-width:760px){.proj-sel{flex-direction:row;border:0;margin:0;padding:0 6px 0 0}.proj-sel button{padding:8px}}
