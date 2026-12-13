@@ -134,7 +134,9 @@
   function previa() {
     const f = $('.cel iframe'); if (!f) return; let y = 0; try { y = f.contentWindow.scrollY; } catch { /* ok */ }
     f.onload = () => { try { f.contentWindow.scrollTo(0, y); f.contentDocument.addEventListener('click', (e) => { const a = e.target.closest('a'); if (a && !/^#/.test(a.getAttribute('href') || '')) e.preventDefault(); }, true); } catch { /* ok */ } };
-    f.srcdoc = LSite.page(Object.assign({}, D, B.limpa(dados(), D)), { exported: true }).replace('</head>', '<style>.intro,.fwa,.pv,.pv2,.cur,.cur2{display:none!important}html{scrollbar-width:none}</style></head>');
+    /* site Signature (vídeo/animação) aparece como ele é, não como o modelo Pro do ramo */
+    var dd = Object.assign({}, D, B.limpa(dados(), D)), sg = dd.pro && window.NX_BIB && NX_BIB.B[dd.pro] && NX_BIB.B[dd.pro].sig && window.NX_SIG;
+    f.srcdoc = (sg ? NX_SIG.page(dd.pro, dd) : LSite.page(dd, { exported: true })).replace('</head>', '<style>.intro,.fwa,.pv,.pv2,.cur,.cur2,.nxm-cv{display:none!important}html{scrollbar-width:none}</style></head>');
   }
   /* foto: reduz no aparelho, pede um caminho ao banco com a senha e envia */
   async function envia(arq, logo) {

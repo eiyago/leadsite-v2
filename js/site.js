@@ -632,7 +632,8 @@ var LSite = (function () {
       (ig ? '<div class="it">' + ICON.ig + '<p><a href="https://instagram.com/' + esc(ig) + '"' + ext + '>@' + esc(ig) + '</a></p></div>' : '') + '</div></div>' +
       '<div class="map" data-r="clip"><iframe loading="lazy" title="' + t('Mapa de ') + esc(d.n) + '" src="https://www.google.com/maps?q=' + mapsQ + '&output=embed"></iframe></div></div></div></section>';
 
-    var cr = (opts.exported && d.s && d.cr !== 0) ? '<small>' + t('Site por ') + (d.w ? '<a href="https://wa.me/' + esc(d.w) + '"' + ext + '>' + esc(d.s) + '</a>' : esc(d.s)) + '</small>' : '';
+    /* assinatura em todo site (usuário, 13/12): "Developed by" + logo da Nexo no fim da página; d.cr = 0 desliga */
+    var cr = d.cr !== 0 ? '<a class="nxby" href="https://instagram.com/nexo.digitallco" target="_blank" rel="noopener" aria-label="Developed by Nexo Digital" style="display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:inherit;text-decoration:none;opacity:.85"><span>Developed by</span><img src="https://eiyago.github.io/leadsite-v2/nexo/nexo-by.webp" width="63" height="22" alt="Nexo Digital" loading="lazy" style="height:22px;width:auto;background:#3628f9;padding:5px 9px;border-radius:7px;box-sizing:content-box;display:block"></a>' : '';
     var footer = '<footer><div class="wrap ft"><div class="f-seal">' + (bm.s ? sim(1) : seal(P, d)) + '</div><div style="flex:1;min-width:150px"><div class="big">' + (wmk(d.n) || esc(d.n)) + '</div><small>' + esc(d.c || '') + (P.ci ? t(' em ') + esc(P.ci) : '') + ' · ' + new Date().getFullYear() + '</small></div>' + cr + '</div></footer>';
     var temPv = !opts.exported && (d.s || d.w || d.qi);
     var querUrl = d.qi ? 'https://ig.me/m/' + esc(String(d.qi).replace(/^@/, '')) : d.w ? 'https://wa.me/' + esc(d.w) + '?text=' + encodeURIComponent(t('Oi! Vi a prévia do site da {n} e quero colocar no ar.', { n: d.n })) : '';
@@ -818,5 +819,82 @@ var LSite = (function () {
     });
   }
 
-  return { page: page, boot: boot, plan: plan, validar: validar, corDaLogo: corDaLogo, DIRS: DIRS, NICHE_DIRS: NICHE_DIRS, nicheOf: nicheOf, images: images, NICHES: LS_NICHES };
+
+  /* NEXO SIGNATURE MOTION (usuário, 13/12): assinatura de movimento de todo site da Nexo.
+     Leve (Standard): cortina de abertura com o nome, títulos que sobem palavra por palavra, fotos que se revelam,
+     números que contam até o valor REAL, botões com micro-resposta. Completa (Premium/Pro/Signature): + parallax nas
+     fotos e fechamento de seção com profundidade. Não mexe no que já anima (cada modelo tem a sua entrada),
+     só transform/opacity/clip-path, desligada em "reduzir movimento". */
+  function nxMotion() {
+    if (window.__nxm) return; window.__nxm = 1;
+    var B = document.body, R = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var full = B.classList.contains('prem') || B.dataset.nxm === 'completo' || !!document.querySelector('.nxf,.pft');
+    B.classList.add('nxm', full ? 'nxm-c' : 'nxm-l');
+    if (R || !('IntersectionObserver' in window)) return;
+    var quieto = function (el) { // já tem animação própria? então não mexe
+      if (el.closest('.intro,.nxw,nav,.nav,.fwa,.pv,.pv2,.nxm-cv') || el.matches('[data-r],.rv,.rvl,.rvr,[data-a],[data-tilt],.reveal')) return false; // o bloco pode entrar pelo modelo; a palavra/foto ganha o detalhe Nexo
+      var cs = getComputedStyle(el); return +cs.opacity === 1 && cs.transform === 'none' && cs.animationName === 'none' && !/clip|mask/.test(el.className || '');
+    };
+    var vis = function (el) { var r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; var t = e.target; io.unobserve(t); t.classList.add('nxm-in'); if (t._conta) t._conta(); }); }, { rootMargin: '0px 0px -8% 0px' });
+    /* 1. cortina de abertura (só se o modelo não tem a sua, só na 1ª visita da sessão) */
+    var ch = 'nxm' + location.pathname + location.search, ja = false; try { ja = sessionStorage.getItem(ch); sessionStorage.setItem(ch, 1); } catch (e) { /* sem storage */ }
+    if (!ja && !document.querySelector('.intro,#intro,.loader,.preloader') && scrollY < 50) {
+      var nome = ((document.querySelector('meta[property="og:site_name"]') || {}).content || document.title.split(/[—|·-]/)[0] || '').trim().slice(0, 40);
+      var cv = document.createElement('div'); cv.className = 'nxm-cv'; cv.setAttribute('aria-hidden', 'true'); cv.innerHTML = '<span></span><i></i>'; cv.firstChild.textContent = nome; B.appendChild(cv);
+      setTimeout(function () { cv.remove(); }, 1500);
+    }
+    /* 2. títulos: palavra por palavra (só texto simples; título com destaque interno sobe inteiro) */
+    [].forEach.call(document.querySelectorAll('h2,h3.nxm-t,section h1'), function (h, n) {
+      if (!quieto(h) || vis(h) && n === 0) return;
+      var simples = [].every.call(h.childNodes, function (x) { return x.nodeType === 3 || x.nodeName === 'BR'; });
+      if (simples && h.textContent.trim().split(/\s+/).length <= 14) {
+        var i = 0; h.innerHTML = [].map.call(h.childNodes, function (x) { return x.nodeName === 'BR' ? '<br>' : x.textContent.split(/(\s+)/).map(function (w) { return /^\s+$/.test(w) || !w ? w : '<span class="nxm-w"><span style="transition-delay:' + (i++ * 55) + 'ms">' + w.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }) + '</span></span>'; }).join(''); }).join('');
+        h.classList.add('nxm-h');
+      } else h.classList.add('nxm-h1');
+      io.observe(h);
+    });
+    /* 3. fotos: revelação de baixo para cima, com a foto assentando (escala) */
+    [].forEach.call(document.querySelectorAll('main img,section img,figure img'), function (im) {
+      var box = im.parentElement; if (!box || im.width < 120 || !quieto(im) || !quieto(box) || vis(im)) return;
+      im.classList.add('nxm-img'); io.observe(im);
+    });
+    /* 4. grupos de cartões: entram em cascata */
+    [].forEach.call(document.querySelectorAll('ul,ol,.grid,.cards,[class*="grid"]'), function (g) {
+      var k = [].filter.call(g.children, function (c) { return /^(LI|ARTICLE|DIV|FIGURE|A)$/.test(c.nodeName) && c.offsetHeight > 60; });
+      if (k.length < 3 || k.length > 12 || !quieto(g) || vis(g)) return;
+      k.forEach(function (c, i) { if (!quieto(c)) return; c.classList.add('nxm-card'); c.style.transitionDelay = (i % 4) * 80 + 'ms'; io.observe(c); });
+    });
+    /* 5. números de destaque contam até o valor real (o texto final é exatamente o original) */
+    [].forEach.call(document.querySelectorAll('b,strong,span,div,p,dt,dd,em'), function (el) {
+      if (el.children.length) return; var t = el.textContent.trim(), m = t.match(/^(\D{0,3}?)(\d{1,3}(?:[.,]\d{3})*|\d+)([.,]\d{1,2})?(\D{0,6})$/);
+      if (!m || parseFloat(getComputedStyle(el).fontSize) < 26 || vis(el)) return;
+      var sep = m[3] ? m[3][0] : '', dec = m[3] ? m[3].length - 1 : 0, mil = /[.,]/.test(m[2]) ? m[2].replace(/\d/g, '')[0] : '', alvo = parseFloat(m[2].replace(/[.,]/g, '') + (m[3] ? '.' + m[3].slice(1) : ''));
+      if (!(alvo > 0)) return;
+      el._conta = function () { var t0 = performance.now(), D = 1300; (function f(now) { var p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3), v = alvo * e, s = v.toFixed(dec).split('.'); var int = s[0]; if (mil) int = int.replace(/\B(?=(\d{3})+(?!\d))/g, mil); el.textContent = p < 1 ? m[1] + int + (dec ? sep + s[1] : '') + m[4] : t; if (p < 1) requestAnimationFrame(f); })(t0); };
+      io.observe(el);
+    });
+    if (!full) return;
+    /* 6. completa: parallax suave nas fotos grandes e seção que "fecha" com profundidade ao sair */
+    var px = [].filter.call(document.querySelectorAll('section img,figure img'), function (im) { var b = im.parentElement; return im.offsetHeight > 220 && b && getComputedStyle(b).overflow === 'hidden' && quieto(im); });
+    px.forEach(function (im) { im.classList.add('nxm-px'); });
+    var secs = [].filter.call(document.querySelectorAll('body > section, main > section'), function (s) { return s.offsetHeight > innerHeight * .6 && !s.querySelector('.fwa,.nav,[style*="fixed"]') && quieto(s); }).slice(0, 12);
+    var tk = 0; function fr() { tk = 0; var H = innerHeight;
+      px.forEach(function (im) { var r = im.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return; var p = (r.top + r.height / 2 - H / 2) / H; im.style.setProperty('--nxp', (p * -7).toFixed(2) + '%'); });
+      secs.forEach(function (s) { var r = s.getBoundingClientRect(), p = r.bottom < H * .55 ? Math.min(1, (H * .55 - r.bottom) / (H * .55)) : 0; s.style.transform = p ? 'scale(' + (1 - p * .045).toFixed(4) + ')' : ''; s.style.opacity = p ? (1 - p * .35).toFixed(3) : ''; });
+    }
+    addEventListener('scroll', function () { if (!tk) tk = requestAnimationFrame(fr); }, { passive: true }); fr();
+  }
+  var NXM_CSS = '.nxm-cv{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0b0b0d;color:#f2f0ea;pointer-events:none;animation:nxmCv .75s .62s cubic-bezier(.76,0,.24,1) forwards}.nxm-cv span{font:500 clamp(22px,4vw,44px)/1 inherit;letter-spacing:-.02em;opacity:0;transform:translateY(14px);animation:nxmUp .5s .05s cubic-bezier(.16,1,.3,1) forwards}.nxm-cv i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#3628f9;transform-origin:left;transform:scaleX(0);animation:nxmLn .6s cubic-bezier(.65,0,.35,1) forwards}' +
+    '@keyframes nxmCv{to{transform:translateY(-100%)}}@keyframes nxmUp{to{opacity:1;transform:none}}@keyframes nxmLn{to{transform:scaleX(1)}}' +
+    '.nxm-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}.nxm-w>span{display:inline-block;transform:translateY(105%);transition:transform .9s cubic-bezier(.16,1,.3,1)}.nxm-h.nxm-in .nxm-w>span{transform:none}' +
+    '.nxm-h1{opacity:0;transform:translateY(22px);transition:opacity .8s,transform .9s cubic-bezier(.16,1,.3,1)}.nxm-h1.nxm-in{opacity:1;transform:none}' +
+    '.nxm-img{clip-path:inset(14% 0 0 0);transform:scale(1.08);transition:clip-path 1.1s cubic-bezier(.65,0,.35,1),transform 1.4s cubic-bezier(.16,1,.3,1)}.nxm-img.nxm-in{clip-path:inset(0);transform:scale(1)}' +
+    '.nxm-px.nxm-in,.nxm-px:not(.nxm-img){transform:translateY(var(--nxp,0)) scale(1.1);transition:clip-path 1.1s cubic-bezier(.65,0,.35,1)}' +
+    '.nxm-card{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}.nxm-card.nxm-in{opacity:1;transform:none}' +
+    '.nxm a[href*="wa.me"],.nxm button,.nxm .btn{transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}.nxm a[href*="wa.me"]:active,.nxm button:active,.nxm .btn:active{transform:scale(.97)}' +
+    '.nxm-c section{transform-origin:50% 100%;will-change:auto}' +
+    '@media(prefers-reduced-motion:reduce){.nxm-cv{display:none}.nxm-w>span,.nxm-h1,.nxm-img,.nxm-card{transform:none!important;opacity:1!important;clip-path:none!important}}';
+  function comMotion(h) { if (!h || h.indexOf('__nxm') >= 0) return h; var i = h.lastIndexOf('</body>'), b = '<style>' + NXM_CSS + '</style><script>(' + nxMotion.toString() + ')()</script>'; return i < 0 ? h + b : h.slice(0, i) + b + h.slice(i); }
+  return { page: function (d, o) { return comMotion(page(d, o)); }, motion: nxMotion, comMotion: comMotion, boot: boot, plan: plan, validar: validar, corDaLogo: corDaLogo, DIRS: DIRS, NICHE_DIRS: NICHE_DIRS, nicheOf: nicheOf, images: images, NICHES: LS_NICHES };
 })();

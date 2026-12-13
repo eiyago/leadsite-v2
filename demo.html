@@ -20,12 +20,12 @@
 <p style="color:#999;font:14px system-ui;text-align:center;padding-top:45vh;margin:0">Carregando prévia…</p>
 <script src="js/niches.js?v=1216"></script>
 <script src="js/niches-en.js?v=1216"></script>
-<script src="js/site.js?v=1218"></script>
+<script src="js/site.js?v=1233"></script>
 <script src="js/site-pro.js?v=1218"></script>
 <script src="js/signature.js?v=1229"></script>
 <script src="js/signature2.js?v=1229"></script>
 <script src="js/signature3.js?v=1229"></script>
-<script src="js/signature4.js?v=1231"></script>
+<script src="js/signature4.js?v=1233"></script>
 <script src="js/signature5.js?v=1229"></script>
 <script src="js/biblioteca.js?v=1229"></script>
 <script src="js/config-publica.js?v=1216"></script>
@@ -64,7 +64,7 @@
   document.documentElement.replaceChild(document.importNode(doc.body, true), document.body);
   document.title = doc.title;
   if (doc.documentElement.lang) document.documentElement.lang = doc.documentElement.lang;
-  if (!sig) LSite.boot(); else document.querySelectorAll('script').forEach(function (o) { if (o.src || o.type === 'application/ld+json') return; const n = document.createElement('script'); n.textContent = o.textContent; o.replaceWith(n); }); /* scripts da página Signature rodam ao trocar o corpo */
+  if (!sig) { LSite.boot(); if (LSite.motion) LSite.motion(); } else document.querySelectorAll('script').forEach(function (o) { if (o.src || o.type === 'application/ld+json') return; const n = document.createElement('script'); n.textContent = o.textContent; o.replaceWith(n); }); /* scripts da página Signature rodam ao trocar o corpo */
   if (window.NexoRastreio) window.NexoRastreio(d);
   if (window.NexoDono) window.NexoDono(d);  /* cadeado no rodapé → painel.html */
   /* #vitrine: modo de exibição dentro do site da Nexo (sem intro, tudo visível, sem botões flutuantes, topo com altura fixa) */
