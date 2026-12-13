@@ -41,3 +41,21 @@ O código dos modelos do motionsites.ai é pago (acesso vitalício, uso pessoal 
 - [ ] WhatsApp e localização a um toque. Telefone e horários conferidos.
 - [ ] Testado no celular: sem rolagem lateral, vídeo leve, texto legível sobre o vídeo.
 - [ ] Movimento reduzido respeitado.
+
+## Personalizar o produto do cliente (depois do pagamento confirmado)
+
+Os modelos de produto (Berry, Blendy, Pint, Nocturne, Fuel Bar, Gelato, Cocoveil, Croissant, Parfait, Jasmim, Ember)
+usam fotos e vídeos de demonstração com marca fictícia. Depois do pagamento, troca-se tudo pelo produto do cliente:
+
+1. **Foto do produto com o logo do cliente.** Gerar a embalagem (lata, garrafa, pote, barra, caixa de chá…)
+   em modelo de imagem que aceita referência (ex.: GPT Image no Higgsfield, ~1 crédito), mandando o **logo real**
+   do cliente e, se houver, a foto real da embalagem. Pedir fundo transparente/branco, mesmo ângulo das demos.
+   Nunca inventar rótulo, selo, prêmio ou informação nutricional.
+2. **Vídeo do topo/faixa.** Usar a foto do passo 1 como quadro inicial em modelo de vídeo (Seedance 2.5, 4 s,
+   720p, sem áudio, ~28 créditos) e depois Topaz 1080p (~3 créditos). Movimento lento; sem objetos novos.
+   Alternativa gratuita/barata: qualquer image-to-video que aceite quadro inicial (o site só precisa de um .mp4).
+3. **Ligar no site** pelos dados do cliente (sem mexer no código do modelo):
+   - `pimg`: lista de URLs das fotos do produto, na ordem dos sabores/itens do modelo (vazio = mantém a demo);
+   - `vid`: `{ hd: '…1080p.mp4', sd: '…720p.mp4', poster: '…quadro.webp' }` para a faixa de vídeo
+     (Cocoveil, Ember; Jasmim usa o mesmo formato).
+4. QA: celular e computador, nos 3 idiomas, sem rolagem lateral e sem imagem quebrada.
