@@ -5,7 +5,7 @@
 var LS_NICHES_EN, LS_NICHE_ORDER_EN;
 (function () {
   var EN = {
-    barbearia: { re: /barb/i, svcT: 'Services', cta: 'Text us to book', ctaW: 'Book on WhatsApp', short: 'Book', wa: 'Hi! I found you on your website and I\'d like to book an appointment.',
+    barbearia: { re: /barb(?!ecue|eque)|fade|grooming lounge/i, svcT: 'Services', cta: 'Text us to book', ctaW: 'Book on WhatsApp', short: 'Book', wa: 'Hi! I found you on your website and I\'d like to book an appointment.',
       heads: ['Classic cuts, modern edge', 'Your style, down to the detail', 'Beard work done right', 'The cut that speaks for you'],
       svc: [['Haircut', 'Scissors or clippers, finished with a straight razor.'], ['Beard trim', 'Hot towel, razor line-up and balm.'], ['Cut + beard', 'The full combo.'], ['Skin fade', 'Clean, precise transitions.'], ['Line-up', 'Sharp edges, razor finish.'], ['Kids cut', 'Patient and quick.']] },
     unhas: { re: /nail|manicure|pedicure|acrylic|gel x/i, svcT: 'Services', cta: 'Text us to book', ctaW: 'Book on WhatsApp', short: 'Book', wa: 'Hi! I found you on your website and I\'d like to book a nail appointment.',
@@ -26,7 +26,7 @@ var LS_NICHES_EN, LS_NICHE_ORDER_EN;
     cafe: { re: /caf[eé]|coffee|espresso|bakery|bake|donut|doughnut|cake|cupcake|dessert|ice cream|gelato|tea house|boba|juice|smoothie|patisser|pastry/i, svcT: 'Menu', cta: 'Text us to order', ctaW: 'Order on WhatsApp', short: 'Order', wa: 'Hi! I found you on your website and I\'d like to place an order.',
       heads: ['Baked fresh every morning', 'Your new favorite spot', 'Made with love, served warm'],
       svc: [['Coffee and espresso', 'Brewed fresh.'], ['Fresh bread', 'Out of the oven daily.'], ['Cakes and pastries', 'Sweet treats.'], ['Breakfast', 'Start the day right.'], ['Custom orders', 'Birthdays and events.'], ['Catering', 'Trays for any occasion.']] },
-    restaurante: { re: /restaur|taco|taquer|mexican|tex.?mex|bbq|barbecue|grill|diner|kitchen|bistro|eatery|sushi|thai|vietnam|pho|ramen|chinese|indian|seafood|soul food|cajun|creole|catering|bar\b|pub|tavern|brewery|food/i, svcT: 'Menu', cta: 'Text us to order', ctaW: 'Order on WhatsApp', short: 'Order', wa: 'Hi! I found you on your website and I\'d like to place an order.',
+    restaurante: { re: /restaur|cater|food court|taco|taquer|mexican|tex.?mex|bbq|barbecue|grill|diner|kitchen|bistro|eatery|sushi|thai|vietnam|pho|ramen|chinese|indian|seafood|soul food|cajun|creole|catering|bar\b|pub|tavern|brewery|food/i, svcT: 'Menu', cta: 'Text us to order', ctaW: 'Order on WhatsApp', short: 'Order', wa: 'Hi! I found you on your website and I\'d like to place an order.',
       heads: ['Real food, real flavor', 'Made from scratch', 'Come hungry, leave happy'],
       svc: [['House specials', 'What everyone orders.'], ['Plates', 'Generous portions.'], ['Sides', 'The perfect match.'], ['Desserts', 'Save room.'], ['Takeout', 'Order ahead and skip the wait.'], ['Catering', 'Events of any size.']] },
     academia: { re: /gym|fitness|personal trainer|trainer|crossfit|pilates|yoga|boxing|martial|jiu|karate|mma|dance|bootcamp|training/i, svcT: 'Programs', cta: 'Text us to get started', ctaW: 'Get started on WhatsApp', short: 'Contact', wa: 'Hi! I found you on your website and I\'d like to get started.',
