@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexo Digital — Sitios web profesionales para pequeñas empresas</title>
+<meta name="description" content="Un sitio web profesional para tu negocio: tus fotos, tus servicios, reseñas de Google y botón de WhatsApp. Pago único, sin mensualidad. Vista previa gratis.">
+<meta property="og:title" content="Nexo Digital — Sitios web profesionales para pequeñas empresas">
+<meta property="og:description" content="Un sitio web profesional para tu negocio: tus fotos, tus servicios, reseñas de Google y botón de WhatsApp. Pago único, sin mensualidad. Vista previa gratis.">
+<meta name="theme-color" content="#3628f9"><meta property="og:image" content="https://eiyago.github.io/leadsite-v2/nexo/nexo-simbolo.png">
+<link rel="icon" type="image/png" href="../nexo/nexo-simbolo.png"><link rel="apple-touch-icon" href="../nexo/nexo-simbolo.png">
+<link rel="alternate" hreflang="pt-BR" href="https://eiyago.github.io/leadsite-v2/nexo/"><link rel="alternate" hreflang="en" href="https://eiyago.github.io/leadsite-v2/en/"><link rel="alternate" hreflang="es" href="https://eiyago.github.io/leadsite-v2/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#f4f4f7;--paper:#06060a;--mut:#9b9ca6;--line:rgba(255,255,255,.1);--card:#101018;--lime:#3628f9;--brand:#3628f9;--brand2:#2a1fd1;--tint:rgba(54,40,249,.55);--brandL:#8c84ff;--wa:#12803f;--r:18px;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}img{max-width:100%;display:block}
+.wrap{width:min(1160px,calc(100% - 40px));margin-inline:auto}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0}
+.eyb{font:600 12px/1 Manrope;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;font-weight:700;text-decoration:none;transition:transform .3s var(--ease),background .3s,color .3s}
+.btn svg{width:20px;height:20px}
+.btn-wa{background:var(--wa);color:#fff}.btn-wa:hover{transform:translateY(-2px);background:#0e6b34}
+.btn-gh{border:1.5px solid var(--ink)}.btn-gh:hover{background:var(--brand);border-color:var(--brand);color:#fff}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(6,6,10,.72);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:18px}
+.logo img{width:34px;height:34px;border-radius:9px}
+.logo i svg{width:18px;height:18px}
+nav .links{display:flex;gap:28px;font-size:15px}nav .links a{text-decoration:none;color:var(--mut)}nav .links a:hover{color:var(--ink)}
+nav .btn{padding:11px 18px;font-size:14px}
+/* hero */
+.hero{position:relative;padding:72px 0 40px;overflow:hidden}.hero .wrap{position:relative;z-index:1}.aur{position:absolute;inset:-20% -10% auto;height:120%;pointer-events:none;filter:blur(80px);opacity:.75}.aur b{position:absolute;border-radius:50%;background:#3628f9;width:42vw;height:42vw;left:45%;top:-10%;animation:au 16s ease-in-out infinite alternate}.aur b+b{background:#7b2ff7;width:30vw;height:30vw;left:5%;top:30%;opacity:.55;animation-duration:21s}.aur b+b+b{background:#1fb6ff;width:22vw;height:22vw;left:70%;top:50%;opacity:.35;animation-duration:25s}@keyframes au{to{transform:translate(-12vw,10vh) scale(1.15)}}@keyframes flt{0%,100%{transform:translateY(0) rotate(2.5deg)}50%{transform:translateY(-14px) rotate(1deg)}}.spot{position:relative;overflow:hidden}.spot:before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(140,132,255,.18),transparent 45%);opacity:0;transition:opacity .4s;pointer-events:none}.spot:hover:before{opacity:1}h1,h2{text-wrap:balance}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(42px,6.2vw,80px)}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--brandL);background:linear-gradient(transparent 64%,var(--tint) 64%,var(--tint) 94%,transparent 94%)}
+.hero p.lead{font-size:20px;color:var(--mut);max-width:34ch;margin:22px 0 32px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero .note{margin-top:18px;font-size:14px;color:var(--mut)}
+.phone{position:relative;justify-self:center;width:min(330px,80vw);aspect-ratio:9/19;border-radius:44px;background:#1a1a22;padding:12px;border:1px solid rgba(255,255,255,.14);box-shadow:0 60px 120px -40px rgba(54,40,249,.7);animation:flt 7s ease-in-out infinite}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden}
+.phone .tag{position:absolute;left:-26px;bottom:60px;background:var(--brand);color:#fff;font-weight:700;font-size:13px;padding:10px 14px;border-radius:12px;transform:rotate(-6deg);box-shadow:0 10px 24px -12px rgba(0,0,0,.4)}
+/* faixa */
+.strip{border-block:1px solid var(--line);padding:18px 0;overflow:hidden;white-space:nowrap}
+.strip .tr{display:inline-flex;gap:48px;animation:mq 34s linear infinite;font-family:Fraunces,serif;font-size:22px}
+.strip span:after{content:"✦";margin-left:48px;color:var(--mut)}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{padding:96px 0}
+.sh{max-width:720px;margin-bottom:48px}.sh h2{font-size:clamp(34px,4.6vw,56px);margin-top:14px}.sh p{color:var(--mut);font-size:18px;margin:16px 0 0}
+/* problema */
+.prob{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--ink)}
+.prob div{padding:28px 28px 8px 0}.prob div+div{padding-left:28px;border-left:1px solid var(--line)}
+.prob b{font-family:Fraunces,serif;font-size:44px;display:block;line-height:1}.prob h3{font-size:24px;margin:18px 0 10px}.prob p{color:var(--mut);margin:0}
+/* exemplos */
+.dark{background:radial-gradient(120% 80% at 50% 0%,#1d1590 0%,#0b0930 55%,#06060a 100%);color:#fff}.dark .eyb,.dark .sh p{color:#d8d5ff}
+.demos{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.demo{display:block;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid rgba(255,255,255,.1);transition:transform .5s var(--ease),border-color .4s}.demo:hover{border-color:rgba(140,132,255,.7)}
+.demo:hover{transform:translateY(-6px)}
+.demo .fr{aspect-ratio:3/4;position:relative;overflow:hidden;background:#fff}
+.demo iframe,.phone iframe{position:absolute;top:0;left:0;width:390px;height:900px;transform-origin:0 0;border:0;pointer-events:none;background:#111}.vit{position:absolute;inset:0;overflow:hidden;border-radius:inherit}.vit .mv{position:absolute;inset:0;will-change:transform}.demo .fr:after,.phone:after{content:"";position:absolute;inset:0;z-index:2}
+.demo .bd{padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
+.demo b{font-family:Fraunces,serif;font-size:20px}.demo span{font-size:13px;color:#d8d5ff;white-space:nowrap}
+.so-cel{display:none}@media (max-width:900px){.so-cel{display:inline}}.disc{margin-top:22px;font-size:13px;color:#d8d5ff}
+/* inclui */
+.inc{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}
+.inc li{list-style:none;padding:20px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:28px 1fr;gap:14px}
+.inc li:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--brandL);margin-top:8px;box-shadow:0 0 0 4px var(--tint)}
+.inc h3{font-size:20px;font-family:Manrope,sans-serif;font-weight:700;letter-spacing:0}.inc p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.inc ul{margin:0;padding:0}
+/* passos */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s}
+.step{border:1px solid var(--line);border-radius:var(--r);padding:30px;background:var(--card);transition:border-color .4s,transform .5s var(--ease)}.step:hover{border-color:rgba(140,132,255,.6);transform:translateY(-4px)}
+.step:before{counter-increment:s;content:"0" counter(s);font-family:Fraunces,serif;font-size:56px;line-height:1;display:block;margin-bottom:22px}
+.step h3{font-size:24px}.step p{color:var(--mut);margin:10px 0 0}
+/* preço */
+.price{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.card{position:relative;overflow:hidden;border-radius:28px;background:var(--brand);color:#fff;padding:44px}
+.card .v{font-family:Fraunces,serif;font-size:96px;line-height:1;margin:14px 0 6px}.card .v small{font-size:32px;vertical-align:top;margin-right:6px}
+.card .v-s{color:#d8d5ff}.card ul{padding:0;margin:28px 0;list-style:none}.card li{padding:10px 0;border-top:1px solid rgba(255,255,255,.18)}.card li:before{content:"✓";color:#fff;margin-right:12px;font-weight:700}
+.card .btn{width:100%;justify-content:center}
+/* faq */
+.faq details{border-bottom:1px solid var(--line);padding:22px 0}.faq summary{cursor:pointer;font-weight:700;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:20px}
+.faq summary:after{content:"+";font-size:26px;line-height:1;transition:transform .3s}.faq details[open] summary:after{transform:rotate(45deg)}
+.faq p{color:var(--mut);margin:12px 0 0;max-width:70ch}
+/* final */
+.final{text-align:center}.final h2{font-size:clamp(40px,6vw,76px);max-width:16ch;margin:0 auto 26px}.final p{color:#d8d5ff;margin:0 0 34px;font-size:18px}.final .masc{display:block;width:min(240px,52vw);aspect-ratio:960/996;margin:0 auto 18px;mix-blend-mode:lighten;pointer-events:none}
+.final .lg{width:min(260px,60vw);margin:0 auto 34px}
+footer{padding:34px 0;font-size:14px;color:var(--mut)}footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.fwa{position:fixed;right:18px;bottom:18px;z-index:30;width:60px;height:60px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 12px 28px -10px rgba(0,0,0,.45)}
+.fwa svg{width:30px;height:30px}
+/* CTA com preço */
+.ctab{padding:40px 0}.ctab-in{display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap;padding:34px 40px;border-radius:26px;background:linear-gradient(120deg,#3628f9,#1d1590);box-shadow:0 30px 80px -40px rgba(54,40,249,.8)}.ctab .eyb{color:#d8d5ff}.ctab-p{font-family:Fraunces,serif;font-size:64px;line-height:1;margin:10px 0 14px;color:#fff}.ctab-p small{font-size:26px;vertical-align:top;margin-right:4px}.ctab-p em{font:600 15px Manrope,sans-serif;color:#d8d5ff;font-style:normal;margin-left:8px}.ctab ul{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none;color:#fff;font-size:15px}.ctab li:before{content:"✓";margin-right:7px;font-weight:700}.btn.big{padding:20px 30px;font-size:17px;animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(31,170,89,.55)}60%{box-shadow:0 0 0 14px rgba(31,170,89,0)}}
+.barra{display:none}
+@media (max-width:900px){.demos{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:-20px;padding:0 20px 8px;scrollbar-width:none}.demos::-webkit-scrollbar{display:none}.demos .demo{flex:0 0 74vw;scroll-snap-align:center}}
+@media (max-width:900px){.barra{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:40;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 10px 18px;border-radius:18px;background:rgba(16,16,24,.92);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12)}.barra b{display:block;font-size:20px;color:#fff}.barra span{font-size:12px;color:#b7b8c2}.barra .btn{padding:12px 18px}.fwa{display:none}body{padding-bottom:84px}.ctab-in{padding:28px 24px}.ctab-p{font-size:52px}.btn.big{width:100%;justify-content:center}}
+/* entrada */
+[data-r]{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+[data-r].in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){[data-r]{opacity:1;transform:none}.strip .tr,.aur b,.phone{animation:none}}
+@media (max-width:900px){
+ .hero .wrap,.price,.inc{grid-template-columns:1fr}.hero{padding-top:44px}.phone{transform:none;margin-top:10px}.phone .tag{left:-8px}
+ .prob,.demos,.steps{grid-template-columns:1fr}.prob div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+ nav .links{display:none}section{padding:72px 0}.card{padding:32px}.card .v{font-size:76px}
+}
+</style>
+<style>html,body{overflow-x:clip}.card .v.txt{font-size:clamp(44px,6vw,64px)}</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#"><img src="../nexo/nexo-simbolo.png" alt="">Nexo Digital</a>
+  <div class="links"><a href="#exemplos">Ejemplos</a><a href="#como">Cómo funciona</a><a href="#preco">Precio</a><a href="#duvidas">Preguntas</a></div>
+  <a class="btn btn-wa" href="https://wa.me/554588147585?text=%C2%A1Hola!%20Vi%20el%20sitio%20de%20Nexo%20Digital%20y%20quiero%20ver%20la%20vista%20previa%20gratis%20del%20sitio%20de%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>Vista previa</a>
+</div></nav>
+
+<header class="hero"><div class="aur" aria-hidden="true"><b></b><b></b><b></b></div><div class="wrap">
+  <div>
+    <span class="eyb" data-r>Sitios web para pequeñas empresas</span>
+    <h1 data-r style="--d:.08s;margin-top:18px">Quien te busca en Google tiene que <em>encontrarte</em>.</h1>
+    <p class="lead" data-r style="--d:.16s">Armamos el sitio de tu negocio con tus fotos, tus servicios, tus reseñas de Google y un botón directo a WhatsApp. Ves la vista previa antes de pagar nada.</p>
+    <div class="cta" data-r style="--d:.24s"><a class="btn btn-wa" href="https://wa.me/554588147585?text=%C2%A1Hola!%20Vi%20el%20sitio%20de%20Nexo%20Digital%20y%20quiero%20ver%20la%20vista%20previa%20gratis%20del%20sitio%20de%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>Quiero ver la vista previa de mi sitio</a><a class="btn btn-gh" href="#exemplos">Ver ejemplos</a></div>
+    <p class="note" data-r style="--d:.3s">Pago único · sin mensualidad · vista previa gratis</p>
+  </div>
+  <div class="phone" data-r style="--d:.2s" aria-hidden="true"><div class="scr vit"><div class="mv"><iframe src="../demo-es.html?s=zXZDNasMwEIRfZZmzKAnYtNEtpIVe0kspPZgc1tYSC2RJSEoaWvowpY-SFytyKP25LbMfM7P7Bg-NR3bnz0DbYMQFKAw_mhHqxckrV9lCAwoFGjfNatW0y2ZxvYQCXxYZGg9yCnRr97awg8ILNNr2L21sgoYYW0KyMxWhFwqjg8bdSabo5uBsi1TXQ1_72CJkZAo-l8TFHgMZpt9pFDkx5X-9r6rDEbrrsOH-ct8mpCKKhpBIqLrxJL7UDXaqw5MfOUNhy94OhyQkFMXM4zey3os39Sf3IZ0_kg2ZorhAzyOXvI5x5nbvXw#vitrine" scrolling="no" inert tabindex="-1" title="Sitio de ejemplo" loading="lazy"></iframe></div></div><span class="tag">Ejemplo de nuestro estándar</span></div>
+</div></header>
+
+<div class="strip" aria-hidden="true"><div class="tr"><span>Barberías</span><span>Salones</span><span>Clínicas y estética</span><span>Restaurantes</span><span>Hamburgueserías</span><span>Inmobiliarias</span><span>Gimnasios</span><span>Pet shops</span><span>Talleres</span><span>Barberías</span><span>Salones</span><span>Clínicas y estética</span><span>Restaurantes</span><span>Hamburgueserías</span><span>Inmobiliarias</span><span>Gimnasios</span><span>Pet shops</span><span>Talleres</span></div></div>
+
+<section><div class="wrap">
+  <div class="sh" data-r><span class="eyb">El problema</span><h2>Sin sitio web, el cliente que te busca se va con la competencia.</h2></div>
+  <div class="prob">
+    <div data-r><b>01</b><h3>No te encuentran</h3><p>Quien busca tu servicio en tu ciudad encuentra primero a quien tiene sitio, fotos e información clara.</p></div>
+    <div data-r style="--d:.1s"><b>02</b><h3>No confían</h3><p>Solo Instagram no muestra precios, dirección y horario de forma fácil. El cliente se rinde antes de escribirte.</p></div>
+    <div data-r style="--d:.2s"><b>03</b><h3>No te escriben</h3><p>Cada paso extra hasta WhatsApp es un cliente menos. En nuestro sitio, es un toque.</p></div>
+  </div>
+</div></section>
+
+<section class="dark" id="exemplos"><div class="wrap">
+  <div class="sh" data-r><span class="eyb">Ejemplos</span><h2>6 negocios, 6 sitios distintos.</h2><p>Nada de plantilla igual para todos: colores, tipografías y diseño cambian según tu rubro y tu marca.</p></div>
+  <div class="demos">
+    <div class="demo spot" data-r style="--d:0s"><div class="fr"><div class="vit"><div class="mv"><iframe src="../demo-es.html?s=zVU_LasMwEPyVZc6iJGDTRre0ybG9NNCDyWFdLbFA1jqy7AZKP6bf0h8rcgmkx5mdnccnIiweObXCyTM9q5OgMHi_pQv2sIBBhsVDtdlU9bpa3a9hwH-HERYvclHa-ZPPHGDwAYu6_q92PsEiap5SLDkD7MqgC7DYX6QfgpITGn2W4jm1sHj1WchJr3HMibOflRzTbRYNnJjaa9278jrDNg2eNC1OBxl1SkxC_c_3efKxbMLRNMvIAg7KoWM6TxKzkFDkuRBX2fYk0XEvMZfWO58kK0Wlt47zuB2GRXf8-gU#vitrine" scrolling="no" inert tabindex="-1" loading="lazy" title="Sitio de ejemplo"></iframe></div></div></div><div class="bd"><b>Barbería</b><span>Neón nocturno</span></div></div>
+    <div class="demo spot" data-r style="--d:0.1s"><div class="fr"><div class="vit"><div class="mv"><iframe src="../demo-es.html?s=zXZDNasMwEIRfZZmzKAnYtNEtpIVe0kspPZgc1tYSC2RJSEoaWvowpY-SFytyKP25LbMfM7P7Bg-NR3bnz0DbYMQFKAw_mhHqxckrV9lCAwoFGjfNatW0y2ZxvYQCXxYZGg9yCnRr97awg8ILNNr2L21sgoYYW0KyMxWhFwqjg8bdSabo5uBsi1TXQ1_72CJkZAo-l8TFHgMZpt9pFDkx5X-9r6rDEbrrsOH-ct8mpCKKhpBIqLrxJL7UDXaqw5MfOUNhy94OhyQkFMXM4zey3os39Sf3IZ0_kg2ZorhAzyOXvI5x5nbvXw#vitrine" scrolling="no" inert tabindex="-1" loading="lazy" title="Sitio de ejemplo"></iframe></div></div></div><div class="bd"><b>Salón de belleza</b><span>Editorial de lujo</span></div></div>
+    <div class="demo spot" data-r style="--d:0.2s"><div class="fr"><div class="vit"><div class="mv"><iframe src="../demo-es.html?s=zbZDBakIxFER_5TLrUBSU1uzEurQIXXQhLm6TW72Ql8SXPCuUfk0XpYt-xfux8iyChW5nhjPDvCHCYhH676iOaZW8hAQDd616ISm1_6rqePAUFjCosLibzGaT6Xgyuh3DgH-NAosHOSW6151WDjB4hcV0-jfttYWFC8IRBhl2ZLAPsFiepMkhDb1FqwzE7hkWj1qFvDQpltpy1WMiz3TdRJlbJvff8JsBc4TdbLBukxOvjcSaCgwW7Jm6hlxqyEtxrfaf_cdwA7Zmg_mRg_JFmu8keqEsIdHTnmuZ53xJLg-d5mHvuk0vWoqmyFpIztjKh07Oye37Dw#vitrine" scrolling="no" inert tabindex="-1" loading="lazy" title="Sitio de ejemplo"></iframe></div></div></div><div class="bd"><b>Clínica de estética</b><span>Moderno y limpio</span></div></div>
+    <div class="demo spot" data-r style="--d:0s"><div class="fr"><div class="vit"><div class="mv"><iframe src="../demo-es.html?s=zVY_BSsNQEEV_Zbjrh7SQon27aoUuVAQXLkoXk2RIHiSZx-QlVsSP6coPyY9JWoS6nTnnztwvdPC4H6wSo2ctpVE4FPDYcZsPVg1igedRgAccEjzusvU6Wy2zxe0SDnxZ9PB4kaPSNlQhcQOHD3isVv_pMhg8chsuSIRfONQNPB6P0sZGqRTqQ5I5csjh8RaSUCmtdn0yTmFUKpmuT1FkY6qvHr6Z7RF-v8cDWzmdYph7PXFX1NKTUKFtrj0ccHB7bKUJo9gnHF5l-mGK0ii915z6TYx_1E5tOlk4a5tcLClxpcaOOqZajc_g4fsX#vitrine" scrolling="no" inert tabindex="-1" loading="lazy" title="Sitio de ejemplo"></iframe></div></div></div><div class="bd"><b>Hamburguesería</b><span>Brutalista</span></div></div>
+    <div class="demo spot" data-r style="--d:0.1s"><div class="fr"><div class="vit"><div class="mv"><iframe src="../demo-es.html?s=zVY9NSgNBEIWvUrx1Iwlk0PRO_AFB3Qhuhiwq04Up6JkaunvGgHgYceEBPMJcTCZCjNtXX9X76g0dPO7a6XsUzfRgQaLBoTmkttWo00dSniOFBxwKPC5W6_WqWq4W50s48O8gw-NR9kbX-qKFIxxe4VFV_-mgCR550GYu6uEXDrsIj5u9tH00CkJZi8wXhy08nrQIBWmtyyVx0dEoMJ02Uc-JSU98z-btEb6u8SxdmP2PT2aJ0qh1HCzDARtX494anr6mz1npijNnEuKeU-FWuvLHXY4c9UjechRqrKWhpcZSkmLpQG7efwA#vitrine" scrolling="no" inert tabindex="-1" loading="lazy" title="Sitio de ejemplo"></iframe></div></div></div><div class="bd"><b>Inmobiliaria</b><span>Suizo minimalista</span></div></div>
+    <div class="demo spot" data-r style="--d:0.2s"><div class="fr"><div class="vit"><div class="mv"><iframe src="../demo-es.html?s=zVY47TsNAEIavMvrrFUqkWJDteHWAIigorBQT7yheyfasdjcmAnEaCg7AEXwxtE4KKOeb__WBARYbyfSoTjqFQXMGqdVQTg8LGGRYXK3W61W1XC0ulzDg0yPB4kmOSnd-7zN3MHiDRVX9VzsfYRElx1ISYBcGbQeL-6P0oVNyQslnKYmHHSxefBZy0uuQcuTsRyXH9LeJAkemcN56UZwjbF3jhodWSShrYhjcak-tRqaeY8OuIGxNjU1Ud8iaYPDM0_f0VTzcSErTT_Qzn3UPMnJJi_x-Stv5QShIp_Tack7XIczS7ecv#vitrine" scrolling="no" inert tabindex="-1" loading="lazy" title="Sitio de ejemplo"></iframe></div></div></div><div class="bd"><b>Pet shop</b><span>Retro sellado</span></div></div>
+  </div>
+  <p class="disc" data-r><span class="so-cel">Desliza para ver los 6 → </span>Sitios de demostración con negocios ficticios. En el tuyo van tu logo, tus fotos y tus servicios.</p>
+</div></section>
+
+<section class="ctab"><div class="wrap"><div class="ctab-in" data-r><div><span class="eyb">¿Te gustó? El tuyo queda así</span><div class="ctab-p" style="font-size:clamp(40px,6vw,64px)"><small>Pago</small> único <em>sin mensualidad</em></div><ul><li>Vista previa gratis antes de pagar</li><li>Sin mensualidad</li><li>Listo en pocos días</li><li>Botón de WhatsApp en toda la página</li></ul></div><a class="btn btn-wa big" href="https://wa.me/554588147585?text=%C2%A1Hola!%20Vi%20el%20sitio%20de%20Nexo%20Digital%20y%20quiero%20ver%20la%20vista%20previa%20gratis%20del%20sitio%20de%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>Quiero mi sitio</a></div></div></section>
+
+<section><div class="wrap">
+  <div class="sh" data-r><span class="eyb">Qué incluye</span><h2>Todo lo que el cliente necesita para decidir y escribirte.</h2></div>
+  <div class="inc"><ul>
+    <li data-r><div><h3>Tu logo y tus fotos</h3><p>De tu Instagram y de Google, con la identidad de tu marca.</p></div></li>
+    <li data-r><div><h3>Servicios y precios</h3><p>Ordenados y fáciles de leer, como tú trabajas.</p></div></li>
+    <li data-r><div><h3>Reseñas de Google</h3><p>Tu calificación y los comentarios reales de tus clientes.</p></div></li>
+  </ul><ul>
+    <li data-r><div><h3>Botón de WhatsApp</h3><p>En toda la página. El cliente te escribe con un toque.</p></div></li>
+    <li data-r><div><h3>Mapa y horarios</h3><p>Dirección, cómo llegar y "abierto ahora" calculado al momento.</p></div></li>
+    <li data-r><div><h3>Hecho para celular</h3><p>Rápido y bonito en el teléfono que usa tu cliente.</p></div></li>
+  </ul></div>
+</div></section>
+
+<section class="ctab"><div class="wrap"><div class="ctab-in" data-r><div><span class="eyb">Todo esto con un solo pago</span><div class="ctab-p" style="font-size:clamp(40px,6vw,64px)"><small>Pago</small> único <em>sin mensualidad</em></div><ul><li>Vista previa gratis antes de pagar</li><li>Sin mensualidad</li><li>Listo en pocos días</li><li>Botón de WhatsApp en toda la página</li></ul></div><a class="btn btn-wa big" href="https://wa.me/554588147585?text=%C2%A1Hola!%20Vi%20el%20sitio%20de%20Nexo%20Digital%20y%20quiero%20ver%20la%20vista%20previa%20gratis%20del%20sitio%20de%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>Quiero mi sitio</a></div></div></section>
+
+<section id="como" style="padding-top:0"><div class="wrap">
+  <div class="sh" data-r><span class="eyb">Cómo funciona</span><h2>Lo ves listo antes de pagar.</h2></div>
+  <div class="steps">
+    <div class="step spot" data-r><h3>Envía tu @ o tu nombre</h3><p>Por WhatsApp, envía tu Instagram o el nombre de tu negocio en Google.</p></div>
+    <div class="step spot" data-r style="--d:.1s"><h3>Recibe la vista previa gratis</h3><p>Armamos el sitio con tu material y te enviamos el enlace para verlo en el celular.</p></div>
+    <div class="step spot" data-r style="--d:.2s"><h3>Lo apruebas y sale al aire</h3><p>Ajustamos lo que quieras y lo publicamos. Pagas solo después de aprobar.</p></div>
+  </div>
+</div></section>
+
+<section id="preco" style="padding-top:0"><div class="wrap price">
+  <div data-r><span class="eyb">Precio</span><h2 style="font-size:clamp(34px,4.6vw,56px);margin-top:14px">Un solo pago. Sin mensualidad.</h2><p style="color:var(--mut);font-size:18px;max-width:40ch">Pagas una vez y el sitio es tuyo. Sin cargos ocultos ni contrato de permanencia.</p></div>
+  <div class="card" data-r style="--d:.1s">
+    <span class="eyb" style="color:#d8d5ff">Sitio profesional</span>
+    <div class="v txt">Pago único</div><div class="v-s">el precio depende de tu país</div>
+    <ul><li>En moneda local de Latinoamérica: el equivalente a R$ 500</li><li>En España: € 360</li><li>En dólares: US$ 420</li><li>Vista previa gratis antes de pagar</li><li>Reseñas de Google, mapa y botón de WhatsApp</li><li>Pago seguro con tarjeta (Stripe)</li></ul>
+    <a class="btn btn-wa" href="https://wa.me/554588147585?text=%C2%A1Hola!%20Vi%20el%20sitio%20de%20Nexo%20Digital%20y%20quiero%20ver%20la%20vista%20previa%20gratis%20del%20sitio%20de%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>Quiero mi vista previa</a>
+  </div>
+</div></section>
+
+<section id="duvidas" style="padding-top:0"><div class="wrap faq">
+  <div class="sh" data-r><span class="eyb">Preguntas</span><h2>Preguntas frecuentes</h2></div>
+  <details data-r open><summary>¿Tengo que pagar para ver la vista previa?</summary><p>No. La vista previa es gratis y sin compromiso. Solo pagas si te gusta y quieres publicarlo.</p></details>
+  <details data-r><summary>¿Tiene mensualidad?</summary><p>No. Es un pago único: en moneda local de Latinoamérica, el equivalente a R$ 500; en España € 360; en dólares US$ 420.</p></details>
+  <details data-r><summary>¿Cómo pago?</summary><p>Con tarjeta, por un enlace de pago seguro de Stripe, solo después de aprobar el sitio.</p></details>
+  <details data-r><summary>¿Cuánto tarda?</summary><p>La vista previa suele estar lista el mismo día. Después de aprobarla, el sitio sale al aire rápido.</p></details>
+  <details data-r><summary>¿Y si quiero cambiar algo?</summary><p>Antes de publicar, ajustamos textos, fotos, servicios y colores contigo.</p></details>
+  <details data-r><summary>Ya tengo Instagram. ¿Necesito un sitio?</summary><p>Instagram es ideal para mostrar el día a día. El sitio es lo que aparece cuando alguien busca tu servicio en Google, con precios, dirección, horario y WhatsApp en un solo lugar.</p></details>
+</div></section>
+
+<section class="dark final"><div class="wrap">
+  <video class="masc" data-r muted loop playsinline preload="none" aria-hidden="true" data-src="../nexo/nexo-mascara.mp4"></video>
+  <img class="lg" data-r src="../nexo/nexo-logotipo-branco.png" alt="Nexo Digital">
+  <h2 data-r>Mira hoy cómo quedaría el sitio de tu negocio.</h2>
+  <p data-r>Envía el @ de tu Instagram por WhatsApp. La vista previa es gratis.</p>
+  <a class="btn btn-wa" data-r href="https://wa.me/554588147585?text=%C2%A1Hola!%20Vi%20el%20sitio%20de%20Nexo%20Digital%20y%20quiero%20ver%20la%20vista%20previa%20gratis%20del%20sitio%20de%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>Escribir por WhatsApp</a>
+</div></section>
+
+<footer><div class="wrap"><span>© <span id="ano"></span> Nexo Digital · 100% en línea</span><a href="https://instagram.com/nexo.digitallco" target="_blank" rel="noopener">@nexo.digitallco</a></div></footer>
+<div class="barra"><div><b>Pago único</b><span>sin mensualidad · vista previa gratis</span></div><a class="btn btn-wa" href="https://wa.me/554588147585?text=%C2%A1Hola!%20Vi%20el%20sitio%20de%20Nexo%20Digital%20y%20quiero%20ver%20la%20vista%20previa%20gratis%20del%20sitio%20de%20mi%20negocio." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>WhatsApp</a></div>
+<a class="fwa" href="https://wa.me/554588147585?text=%C2%A1Hola!%20Vi%20el%20sitio%20de%20Nexo%20Digital%20y%20quiero%20ver%20la%20vista%20previa%20gratis%20del%20sitio%20de%20mi%20negocio." target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg></a>
+
+<script>
+document.getElementById('ano').textContent = new Date().getFullYear();
+(function () {
+  var els = [].slice.call(document.querySelectorAll('[data-r]'));
+  if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+  els.forEach(function (e) { io.observe(e); });
+})();
+(function () {
+  var reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (function () { var m = document.querySelector('.masc'); if (!m) return;
+    var liga = function () { if (!m.src) { m.src = m.dataset.src; m.preload = 'auto'; } if (!reduz) m.play().catch(function () {}); };
+    if (!('IntersectionObserver' in window)) return liga();
+    new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) liga(); else if (m.src) m.pause(); }); }, { rootMargin: '200px' }).observe(m); })();
+  [].slice.call(document.querySelectorAll(".spot")).forEach(function (c) { c.addEventListener("pointermove", function (e) { var r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); }); });
+  /* vitrine: o site de exemplo fica travado (sem clique, sem rolagem própria) e a vitrine inteira desliza por animação */
+  [].slice.call(document.querySelectorAll('.vit')).forEach(function (v, i) {
+    var mv = v.querySelector('.mv'), f = v.querySelector('iframe'), anim = null;
+    function montar() {
+      var alto = 900; try { alto = Math.max(900, f.contentDocument.documentElement.scrollHeight); } catch (e) { /* sem acesso */ }
+      f.style.height = alto + 'px';
+      var k = v.clientWidth / 390; f.style.transform = 'scale(' + k + ')';
+      var dist = Math.max(0, alto * k - v.clientHeight);
+      if (anim) anim.cancel();
+      if (reduz || !dist) return;
+      anim = mv.animate([{ transform: 'translateY(0)', offset: 0 }, { transform: 'translateY(0)', offset: .08 }, { transform: 'translateY(-' + dist + 'px)', offset: .92 }, { transform: 'translateY(-' + dist + 'px)', offset: 1 }],
+        { duration: Math.max(14000, dist * 9), direction: 'alternate', iterations: Infinity, easing: 'ease-in-out', delay: i * 600 });
+    }
+    f.addEventListener('load', function () { setTimeout(montar, 900); setTimeout(montar, 3000); });
+    addEventListener('resize', montar);
+    montar();
+  });
+})();
+</script>
+</body>
+</html>
