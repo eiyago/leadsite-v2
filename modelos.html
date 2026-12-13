@@ -66,7 +66,7 @@
       if (ct !== catAnt) { catAnt = ct; var hc = document.createElement('h3'); hc.className = 'cat' + (M[k].sig ? ' cat-sig' : ''); hc.textContent = (M[k].sig ? '★ ' : '') + ct; g.appendChild(hc); }
       var a = document.createElement('article'); a.className = 'card';
       if (M[k].sig) a.classList.add('sig');
-      a.innerHTML = (M[k].sig ? '<span class="selo">★ Signature</span>' : '') + '<div class="th"></div><div class="b"><div><h2>' + M[k].vit + '</h2><span>' + esc((M[k][lg] || M[k].pt).c) + '</span></div><a class="bt" href="modelos.html?m=' + k + lgQ + '">' + TXT.ver + '</a></div>';
+      a.innerHTML = (M[k].sig ? '<span class="selo">★ Premium · Signature</span>' : '') + '<div class="th"></div><div class="b"><div><h2>' + M[k].vit + '</h2><span>' + esc((M[k][lg] || M[k].pt).c) + '</span></div><a class="bt" href="modelos.html?m=' + k + lgQ + '">' + TXT.ver + '</a></div>';
       g.appendChild(a);
       var th = a.querySelector('.th'), f = document.createElement('iframe');
       f.setAttribute('loading', 'lazy'); f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.title = M[k].vit;

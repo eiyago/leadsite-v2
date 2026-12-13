@@ -137,7 +137,9 @@ var NX_BIB = (function () {
   function sugerir(l) {
     var txt = [l && l.categoria, l && l.nome].filter(Boolean).join(' ');
     var ks = Object.keys(B);
-    for (var i = 0; i < ks.length; i++) if (B[ks[i]].re.test(txt)) return ks[i];
+    /* usuário, 12/12: Signature é linha Premium; lead do Standard recebe só os modelos Pro */
+    var std = typeof window !== "undefined" && window.Cambio && window.Cambio.planoDe(l) === "standard";
+    for (var i = 0; i < ks.length; i++) if (!(std && B[ks[i]].sig) && B[ks[i]].re.test(txt)) return ks[i];
     return null;
   }
   /* categorias da vitrine (Signature agrupado por segmento; o resto fica em "Sites Pro") */
