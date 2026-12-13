@@ -243,7 +243,7 @@ function renderMercHead(lista) {
   const M = Cambio.MERCADOS[m]; const ganhos = lista.filter((l) => l.stage === 'convertido');
   const porMoeda = {}; for (const l of ganhos) { const c = Cambio.moedaDe(l); porMoeda[c] = (porMoeda[c] || 0) + Number(l.valor || 0); }
   const fech = Object.entries(porMoeda).map(([c, v]) => Cambio.fmt(v, c)).join(' + ') || '—';
-  const preco = m === 'en' ? 'US$ 420 · € 360 · outra moeda = R$ 600' : '€ 360 na Espanha · US$ 420 · outra moeda = R$ 600';
+  const preco = m === 'en' ? 'US$ 420 · € 360 · outra moeda = R$ 600' : 'Premium: € 360 na Espanha · US$ 420 em países que usam dólar · Standard: moeda local da América Latina = R$ 500';
   el.innerHTML = `<div><h2>${esc(M.nome)}</h2><p class="muted small">${lista.length} leads · ${ganhos.length} vendas · fechado ${esc(fech)}</p></div><p class="muted small">Preço: ${preco}</p>`;
 }
 
@@ -578,7 +578,7 @@ const TABS = {
 
   venda: (l) => `
     <div class="panel kv">
-      <span>Produto</span><div class="seg" data-seg="produto">${Cambio.planosDoMercado(Cambio.mercadoDe(l)).map((p) => `<button data-v="${p}" class="${Cambio.planoDe(l) === p ? 'on' : ''}" title="${esc(Cambio.PLANOS[p].desc)}">${Cambio.PLANOS[p].nome}${Cambio.mercadoDe(l) === 'br' ? ' · ' + Cambio.fmt(Cambio.PLANOS[p].brl, 'BRL').replace(',00', '') : ''}</button>`).join('')}</div>
+      <span>Produto</span><div class="seg" data-seg="produto">${Cambio.planosDoMercado(Cambio.mercadoDe(l), l).map((p) => `<button data-v="${p}" class="${Cambio.planoDe(l) === p ? 'on' : ''}" title="${esc(Cambio.PLANOS[p].desc)}">${Cambio.PLANOS[p].nome}${Cambio.mercadoDe(l) === 'br' ? ' · ' + Cambio.fmt(Cambio.PLANOS[p].brl, 'BRL').replace(',00', '') : ''}</button>`).join('')}</div>
       <span>Valor do site (R$)</span><div><input type="number" data-field="valor" value="${esc(l.valor ?? S.cfg.preco)}"></div>
       <span>Mensalidade (R$)</span><div><input type="number" data-field="mensal" value="${esc(l.mensal ?? S.cfg.mensalidade)}"></div>
       <span>Plano</span><div class="seg" data-seg="plano">${['Site Essencial', 'Site + Google', 'Site + Tráfego'].map((p) => `<button data-v="${p}" class="${l.plano === p ? 'on' : ''}">${p}</button>`).join('')}</div>

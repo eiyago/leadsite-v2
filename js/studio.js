@@ -120,7 +120,7 @@
     if (mk !== 'br') { sx.li = mk; if (!sx.tw && l.wa) sx.tw = String(l.wa).replace(/\D/g, ''); } else { delete sx.li; }
     WS.w[mk] = {
       id, sx, tpl: r?.tpl || st.tpl || null, regiao: r?.regiao || st.regiao || (mk === 'es' && Cambio.moedaDe(l) !== 'EUR' ? 'latam' : 'es'),
-      produto: r?.produto || l.produto || (mk === 'br' ? Cambio.planoDe(l) : 'premium'),
+      produto: r?.produto || l.produto || (mk === 'en' ? 'premium' : Cambio.planoDe(l)),
       campos: clone(r?.campos || { telefone: l.telefone || '', endereco: l.endereco || '', cidade: l.cidade || '' }), sujo: false,
     };
     if (opt.premium && WS.w[mk].produto === 'standard') { if (podeMod(l, 'premium')) WS.w[mk].produto = 'premium'; else toast(Disp.pode(l, 'premium').msg); } // botão "Site Premium" do lead
