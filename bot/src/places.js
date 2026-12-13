@@ -37,7 +37,14 @@ export async function buscarNegocio(texto, cidade) {
 
 export { phoneInfo as telefoneInfo, siteTipo as tipoDeSite, score as pontuar };
 
+/* cota diária do Google (SearchTextRequest per day) zera à meia-noite do Pacífico = 5h em Brasília (dezembro).
+   Esgotou: o robô para de buscar até lá, em vez de insistir a cada rodada. */
+let cotaAte = 0;
+const proximas5h = () => { const d = new Date(); d.setUTCHours(8, 5, 0, 0); if (d <= new Date()) d.setUTCDate(d.getUTCDate() + 1); return d.getTime(); };
+export const cotaPlaces = () => (Date.now() < cotaAte ? new Date(cotaAte).toISOString() : null);
+
 export async function buscar(categoria, cidade, max = 60, consulta) {
+  if (Date.now() < cotaAte) throw new Error('Cota diária do Google esgotada; volta às 5h (Brasília)');
   const out = []; let pageToken;
   while (out.length < max) {
     const body = { textQuery: consulta || `${categoria} em ${cidade}`, languageCode: 'pt-BR', regionCode: 'BR', pageSize: Math.min(20, max) };
@@ -48,7 +55,11 @@ export async function buscar(categoria, cidade, max = 60, consulta) {
       body: JSON.stringify(body),
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error?.message || `Places HTTP ${r.status}`);
+    if (!r.ok) {
+      const m = j.error?.message || `Places HTTP ${r.status}`;
+      if (r.status === 429 || /quota|RESOURCE_EXHAUSTED/i.test(m)) { cotaAte = proximas5h(); throw new Error('Cota diária do Google esgotada; volta às 5h (Brasília)'); }
+      throw new Error(m);
+    }
     out.push(...(j.places || []).filter((p) => p.businessStatus !== 'CLOSED_PERMANENTLY'));
     pageToken = j.nextPageToken; if (!pageToken) break;
     await new Promise((res) => setTimeout(res, 400));

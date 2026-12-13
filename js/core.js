@@ -202,7 +202,25 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
     'places.regularOpeningHours.weekdayDescriptions', 'nextPageToken',
   ].join(',');
 
-  async function searchPlaces({ apiKey, query, max = 20, onPage }) {
+  /* cota diária do Google (SearchTextRequest per day): zera à meia-noite do Pacífico = 5h em Brasília (dezembro).
+     Busca repetida em até 3 dias sai do cache e não gasta cota. */
+  const COTA_MSG = 'A cota diária de buscas do Google acabou.';
+  const ehCota = (m) => /quota|RESOURCE_EXHAUSTED|rate limit/i.test(m || '');
+  const cacheKey = (q, max) => 'lv_busca_' + hashStr(q.toLowerCase().trim() + '|' + max);
+  async function searchPlaces(opts) {
+    const k = cacheKey(opts.query, opts.max || 20);
+    try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c && Date.now() - c.em < 3 * 864e5) { opts.onPage && opts.onPage(c.p.length); return c.p; } } catch (e) {}
+    try {
+      const p = await searchPlacesApi(opts);
+      try { localStorage.setItem(k, JSON.stringify({ em: Date.now(), p })); } catch (e) {}
+      return p;
+    } catch (e) {
+      if (ehCota(e.message)) { const err = new Error(COTA_MSG); err.cota = true; err.detalhe = e.message; throw err; }
+      throw e;
+    }
+  }
+
+  async function searchPlacesApi({ apiKey, query, max = 20, onPage }) {
     const out = []; let pageToken;
     while (out.length < max) {
       const body = { textQuery: query, languageCode: 'pt-BR', regionCode: 'BR', pageSize: 20 };

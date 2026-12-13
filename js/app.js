@@ -91,7 +91,9 @@ async function doSearch(e) {
     renderResults();
     $('#demoBanner').hidden = !!S.cfg.apiKey;
   } catch (err) {
-    $('#results').innerHTML = `<div class="loading">❌ ${esc(err.message)}<br><small>Confira a chave e se a "Places API (New)" está ativada no Google Cloud.</small></div>`;
+    $('#results').innerHTML = err.cota
+      ? `<div class="loading">⏳ ${esc(err.message)}<br><small>Volta sozinha às 5h (horário de Brasília). Buscas já feitas nos últimos 3 dias continuam abrindo sem gastar cota.<br>Para aumentar o limite: Google Cloud → APIs e serviços → Places API (New) → Cotas → "SearchTextRequest per day".</small></div>`
+      : `<div class="loading">❌ ${esc(err.message)}<br><small>Confira a chave e se a "Places API (New)" está ativada no Google Cloud.</small></div>`;
   } finally {
     btn.disabled = false; btn.textContent = 'Buscar';
   }
