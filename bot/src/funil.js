@@ -3,7 +3,9 @@
    Follow-up 1 (2 dias): quem ainda não ouviu o preço recebe o lembrete sem desconto; quem já ouviu, R$250 · Follow-up 2: mais 2 dias, "quanto caberia no seu bolso?".
    Regras dos textos: uma pergunta por mensagem, sem escassez inventada, sem afirmar perda de cliente nem prometer resultado. */
 import { CFG } from './config.js';
-import { planoDe, precoPlano, promoAtiva, PROMO } from './plano.js';
+import { planoDe, precoPlano, promoAtiva, PROMO, PRECO_PLANO } from './plano.js';
+/* link Stripe do plano (bot/.env): só quando o valor combinado é exatamente o que o link cobra (Standard R$ 500, Premium R$ 1.127) */
+const linkCartao = (l, valor) => { const p = planoDe(l), link = process.env['LINK_PAGAMENTO_' + p.toUpperCase()]; return link && Number(valor || precoPlano(l)) === PRECO_PLANO[p] ? link : ''; };
 
 /* sorteio sem repetir: evita as variações usadas por último em cada lista (mensagens sempre diferentes) */
 const usados = new WeakMap();
@@ -137,7 +139,7 @@ Tudo bem para vocês?`;
 
 /* pagamento: link do plano (LINK_PAGAMENTO_STANDARD / LINK_PAGAMENTO_PREMIUM no .env) ou o Pix exatamente como está no .env */
 function pagamento(l) {
-  const link = process.env['LINK_PAGAMENTO_' + planoDe(l).toUpperCase()];
+  const link = linkCartao(l);
   if (link) return `Se gostarem do resultado e quiserem avançar com a publicação, segue o link de pagamento seguro:\n\n🔗 ${link}`;
   if (process.env.PIX_CHAVE) return `Se gostarem do resultado e quiserem avançar com a publicação, o pagamento é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nAntes de confirmar, confira se aparece esse nome no favorecido. Se preferir cartão, te mando um link.`;
   return 'Se gostarem do resultado e quiserem avançar com a publicação, me avisem que envio a forma de pagamento.';
@@ -379,9 +381,11 @@ const CONFIRMA_PAINEL = [
 export const confirma = (l, v) => pick(painelAparte(l) && temPainel(l) ? CONFIRMA_PAINEL : CONFIRMA)(l, v);
 /* fechamento: cliente aceitou → site efetivado + login do painel + pagamento (Pix do .env; cartão = link sob pedido) */
 export function fechamento(l, a = {}, valor) {
-  const pix = process.env.PIX_CHAVE ? `\n\nDepois de conferir e aprovar, o pagamento${valor ? ` de R$ ${valor}` : ''} é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nAntes de confirmar, confira se aparece esse nome no favorecido, e me avise quando enviar.\nSe preferir cartão, te mando um link de pagamento.` : '';
+  let pix = process.env.PIX_CHAVE ? `\n\nDepois de conferir e aprovar, o pagamento${valor ? ` de R$ ${valor}` : ''} é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nAntes de confirmar, confira se aparece esse nome no favorecido, e me avise quando enviar.\nSe preferir cartão, te mando um link de pagamento.` : '';
   const painel = a.senha ? `\n\nSeu painel (visitas, cliques no WhatsApp e editar o site): toque no cadeado 🔒 no fim do site. Senha inicial: ${a.senha} (troque pela sua em "Senha")` : '';
-  return `Pronto! O site ${da(l)} *${l.nome}* está no ar ✅\n${a.site || ''}${painel}${pix}`;
+  const lk = linkCartao(l, valor); if (lk) pix = pix.replace(/\n?Se preferir cartão, te mando um link de pagamento\.?/, '');
+  const cartao = lk ? `\n\n${pix ? 'Prefere cartão? ' : ''}Pagamento seguro com cartão pelo link:\n🔗 ${lk}` : '';
+  return `Pronto! O site ${da(l)} *${l.nome}* está no ar ✅\n${a.site || ''}${painel}${pix}${cartao}`;
 }
 
 /* 4 — preço (regra do usuário, 28/11 à noite): valor cheio R$250 primeiro; R$150 só no follow-up/objeção. Paga depois de aprovar. */
