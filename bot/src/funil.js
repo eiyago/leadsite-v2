@@ -138,7 +138,7 @@ Se gostarem da proposta e decidirem avançar, envio o pagamento para iniciar a p
 Tudo bem para vocês?`;
 
 /* pagamento: link do plano (LINK_PAGAMENTO_STANDARD / LINK_PAGAMENTO_PREMIUM no .env) ou o Pix exatamente como está no .env */
-function pagamento(l) {
+export function pagamento(l) {
   const link = linkCartao(l);
   if (link) return `Se gostarem do resultado e quiserem avançar com a publicação, segue o link de pagamento seguro:\n\n🔗 ${link}`;
   if (process.env.PIX_CHAVE) return `Se gostarem do resultado e quiserem avançar com a publicação, o pagamento é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nAntes de confirmar, confira se aparece esse nome no favorecido. Se preferir cartão, te mando um link.`;

@@ -5,6 +5,7 @@ import { buscar, enriquecer, buscarNegocio, telefoneInfo, pontuar } from './plac
 import { linkPrevia } from './site-link.js';
 import { modoSemIA } from './ai.js';
 import * as F from './funil.js';
+import * as AB from './ab.js';
 import fs from 'node:fs';
 import { conectado, enviar, enviarAudio, jidDoNumero, onMensagem, onMinhaMensagem } from './wa.js';
 import { planoDe, precoPlano } from './plano.js';
@@ -124,9 +125,10 @@ function proximoNovo() {
 async function abordar(l) {
   const jid = await jidDoNumero(l.wa);
   if (!jid) { DB.upsert({ id: l.id, ...(temInsta(l) ? { etapa: 'ig_fila', canal: 'instagram' } : { etapa: 'sem_whatsapp' }) }); log(`   ${l.nome}: sem WhatsApp, pulando`); return false; }
-  const msg = l.textoWpp || F.abertura(l); // o site só é montado quando a pessoa responde
+  const teste = l.textoWpp || l.ab ? {} : AB.sortear(l); // teste A/B: modelo sorteado, roteiro pelo ramo e plano
+  const msg = l.textoWpp || (teste.ab ? AB.msg({ ...l, ...teste }, 1) : '') || F.abertura(l); // o site só é montado quando a pessoa responde
   const jidReal = await enviar(jid, msg);
-  DB.upsert({ ...l, jid: jidReal, jids: [...new Set([jid, jidReal])], canal: 'whatsapp', etapa: 'oi', fu: 0, abordadoEm: new Date().toISOString(), plano: planoDe(l), funil2: !l.textoWpp });
+  DB.upsert({ ...l, ...teste, jid: jidReal, jids: [...new Set([jid, jidReal])], canal: 'whatsapp', etapa: 'oi', fu: 0, abordadoEm: new Date().toISOString(), plano: planoDe(l), funil2: !l.textoWpp });
   DB.log(l.id, 'eu', msg);
   log(`👋 Oi enviado: ${l.nome} (${l.temp}, ${l.categoria})`);
   return true;
@@ -172,7 +174,8 @@ async function mandarValor(id) {
   try { await enriquecer(l); } catch { /* segue sem fotos extras */ }
   const link = await linkPrevia(l);
   DB.upsert({ ...l, linkPrevia: link });
-  await etapa(id, 'valor', F.valor(DB.lead(id), link));
+  const atual = DB.lead(id);
+  await etapa(id, 'valor', AB.modelo(atual) === 'B' ? AB.msg(atual, 3, { link }) : F.valor(atual, link));
 }
 async function passarParaDono(id, resumo) {
   const l = DB.lead(id);
@@ -211,6 +214,35 @@ async function processarResposta(id) {
     return passarParaDono(id, `Respondeu: "${curto}"`);
   }
   /* funil 2: 1 contato → 2 problema → 3 inclui + preço → 4 materiais → (você monta a prévia) → 5 prévia + pagamento */
+  /* teste A/B (playbook 13/12): A = dor → solução → materiais + preço; B = dor → solução + materiais → prévia + preço + pagamento → fechamento */
+  if (l.ab && F.funil2(l)) {
+    const B = AB.modelo(l) === 'B';
+    const aceitou = async () => {
+      const m = B ? 'Perfeito! Pode me mandar o logo e as fotos por aqui, ou só confirmar que posso pegar do Instagram de vocês. Assim que a prévia ficar pronta, te envio.' : 'Perfeito! Pode me mandar o logo e as fotos por aqui, ou só confirmar que posso pegar do Instagram de vocês. Assim que a prévia ficar pronta, te envio para avaliar.';
+      await etapa(id, 'materiais', m); DB.upsert({ id, aguardaSite: true });
+      return avisar(`📸 *${l.nome}* aceitou a prévia (funil ${l.ab}, ${planoDe(l) === 'premium' ? 'Premium' : 'Standard'} R$ ${precoPlano(l)}). Monte a prévia e envie pelo app. Conversa: ${linkChat(l)}`);
+    };
+    if (l.etapa === 'oi') {
+      if (!B && r.tipo === 'preco') { await etapa(id, 'oferta', AB.msg(l, 3)); return DB.upsert({ id, precoEm: l.precoEm || new Date().toISOString() }); }
+      return etapa(id, 'dor', AB.msg(l, 2));
+    }
+    if (l.etapa === 'dor') {
+      if (r.tipo === 'objecao') return passarParaDono(id, `Objeção (funil ${l.ab}): "${curto}"`);
+      if (B) return aceitou();
+      await etapa(id, 'oferta', AB.msg(l, 3)); return DB.upsert({ id, precoEm: l.precoEm || new Date().toISOString() });
+    }
+    if (l.etapa === 'oferta') {
+      if (r.tipo === 'objecao' && !l.objecaoFeita) { const m = F.objecao(l); await enviar(l.jid, m); DB.log(id, 'eu', m); DB.upsert({ id, objecaoFeita: true }); return; }
+      if (r.tipo === 'objecao' || (r.tipo === 'outro' && texto.includes('?'))) return passarParaDono(id, `Respondeu ao preço (funil ${l.ab}): "${curto}"`);
+      return aceitou();
+    }
+    if (l.etapa === 'materiais') return avisar(`📎 *${l.nome}* escreveu: "${curto}"\nConversa: ${linkChat(l)}`);
+    if (l.etapa === 'valor') {
+      if (B && !l.abFecho && r.tipo !== 'fechar' && r.tipo !== 'objecao' && !texto.includes('?')) { const m = AB.msg(l, 4); await enviar(l.jid, m); DB.log(id, 'eu', m); DB.upsert({ id, abFecho: true, precoEm: l.precoEm || new Date().toISOString() }); return; }
+      if (r.tipo === 'fechar') await fechado();
+      return passarParaDono(id, `${r.tipo === 'fechar' ? 'QUER FECHAR' : 'Respondeu à prévia'} (funil ${l.ab}): "${curto}"`);
+    }
+  }
   if (F.funil2(l)) {
     if (l.etapa === 'oi') {
       if (r.tipo === 'preco') return etapa(id, 'oferta', F.oferta(l));

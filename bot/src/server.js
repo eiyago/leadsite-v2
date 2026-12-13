@@ -5,6 +5,7 @@ import { DB } from './db.js';
 import QRCode from 'qrcode';
 import { conectado, qrAtual, enviar, jidDoNumero } from './wa.js';
 import * as F from './funil.js';
+import { placar as placarAB, MIN as MIN_AB } from './ab.js';
 import { enriquecer } from './places.js';
 import { linkPrevia } from './site-link.js';
 import { salvarMidia } from './midia.js';
@@ -267,6 +268,8 @@ export function iniciarServidor() {
     }
     /* TXT: {wa, nome, onde, fase, valor} passa o cliente; /txt-retorno recebe o resultado do conector; /aprendizado resume */
     if (url.pathname === '/aprendizado') return send(aprendizado());
+    /* teste A/B dos funis (playbook 13/12): números reais por país/plano e modelo; até MIN abordagens por modelo o sorteio é 50/50 */
+    if (url.pathname === '/ab') return send({ minimoPorModelo: MIN_AB, criterio: 'aceitou montar a prévia ou virou cliente', grupos: placarAB() });
     if (req.method === 'POST' && (url.pathname === '/txt-licoes' || /^\/lead\/[^/]+\/txt(-retorno)?$/.test(url.pathname))) {
       let body = ''; req.on('data', (c) => { body += c; if (body.length > 2e5) req.destroy(); });
       req.on('end', async () => {
