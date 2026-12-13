@@ -10,7 +10,7 @@
     es: { id: 'es', nome: 'Nexo Español', curto: 'ES', moeda: '', porta: 3212, cfg: 'roboUrlEs' }, // a moeda vem de cada lead (MXN, COP, ARS, EUR…)
   };
   /* preços definidos pelo usuário em 11/12: English US$ 420 / € 360 / outra moeda = R$ 600; Español: EUR € 360 e USD US$ 420 (Premium), moeda local = R$ 500 (Standard, 12/12 noite). Brasil R$ 500 (preço das Configurações) */
-  const PRECO = { en: { USD: 420, EUR: 360, outraBRL: 600 }, es: { USD: 420, EUR: 360, outraBRL: 500 } };
+  const PRECO = { en: { USD: 420, EUR: 360, outraBRL: 600 }, es: { USD: 420, EUR: 360, outraBRL: 500, premiumBRL: 1127 } };
   /* usuário, 12/12 noite: no Español, moeda local da América Latina paga o STANDARD de R$ 500 (link Stripe Standard);
      Espanha (EUR) e países em dólar (USD) seguem no Premium. English não muda. */
   const esPremium = (l) => /^(EUR|USD)$/.test(moedaDe(l));
@@ -28,7 +28,7 @@
   function planoDe(l) {
     if (!l) return 'standard';
     if (mercadoDe(l) === 'en') return 'premium'; // English: só Premium
-    if (mercadoDe(l) === 'es') return esPremium(l) ? 'premium' : 'standard'; // Español: EUR/USD Premium, moeda local Standard
+    if (mercadoDe(l) === 'es') { if (esPremium(l)) return 'premium'; const e = l.produto || l.planoRobo; return e === 'premium' ? 'premium' : 'standard'; } // Español: EUR/USD Premium; moeda local Standard R$ 500 ou, se escolhido, Premium R$ 1.127
     const esc = l.produto || l.planoRobo; // escolha manual no painel, ou o plano que o robô fixou na abordagem
     if (esc === 'premium' || esc === 'standard') return esc;
     /* Premium Brasil fechado (Configurações › Disponibilidade): sugestão automática fica no Standard */
@@ -39,7 +39,7 @@
     if (RESTAURANTE.test(cat) && aval >= 1000) return 'premium';
     return 'standard';
   }
-  const planosDoMercado = (m, l) => (m === 'br' ? ['standard', 'premium'] : m === 'es' && l ? [esPremium(l) ? 'premium' : 'standard'] : m === 'es' ? ['standard', 'premium'] : ['premium']);
+  const planosDoMercado = (m, l) => (m === 'br' ? ['standard', 'premium'] : m === 'es' && l && esPremium(l) ? ['premium'] : m === 'es' ? ['standard', 'premium'] : ['premium']);
   /* modelo visual do site: quem foi abordado antes de 12/12 ouviu "design com animações" e continua no Premium */
   const CORTE_FUNIL2 = '2026-12-12T00:00:00Z';
   function modeloSite(l) {
@@ -63,7 +63,8 @@
     const m = mercadoDe(l), code = moedaDe(l);
     if (m === 'br') { const ini = l.igInicio || l.abordadoEm; return !l.produto && ini && ini < CORTE_FUNIL2 ? Number(precoBR || 500) : PLANOS[planoDe(l)].brl; } // abordado antes de 12/12: ouviu R$ 500
     const p = PRECO[m]; if (p[code]) return p[code];
-    const t = taxas()[code]; return t ? Math.round(p.outraBRL / t) : null;
+    const alvo = m === 'es' && planoDe(l) === 'premium' ? p.premiumBRL : p.outraBRL; // ES moeda local: Standard R$ 500 ou Premium R$ 1.127 (links Stripe em reais)
+    const t = taxas()[code]; return t ? Math.round(alvo / t) : null;
   }
   async function atualizar(codes = []) {
     const want = [...new Set(['USD', 'EUR', ...codes.map((c) => String(c).toUpperCase())])].filter((c) => c && c !== 'BRL' && /^[A-Z]{3}$/.test(c));
