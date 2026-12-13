@@ -879,7 +879,15 @@ var LSite = (function () {
     var px = [].filter.call(document.querySelectorAll('section img,figure img'), function (im) { var b = im.parentElement; return im.offsetHeight > 220 && b && getComputedStyle(b).overflow === 'hidden' && quieto(im); });
     px.forEach(function (im) { im.classList.add('nxm-px'); });
     var secs = [].filter.call(document.querySelectorAll('body > section, main > section'), function (s) { return s.offsetHeight > innerHeight * .6 && !s.querySelector('.fwa,.nav,[style*="fixed"]') && quieto(s); }).slice(0, 12);
+    /* 7. "Como funciona": uma linha que se desenha com a rolagem e um ponto que percorre os passos (padrão "drawn path", Scrolltide, MIT) */
+    var rotas = [].filter.call(document.querySelectorAll('.sp ol:not(.svl),[data-nxm-path]'), function (ol) { return ol.children.length >= 2; }).map(function (ol) {
+      var li = ol.children, cor = getComputedStyle(li[0], '::before').color || 'currentColor', vert = li[1].getBoundingClientRect().top > li[0].getBoundingClientRect().top + 10;
+      if (getComputedStyle(ol).position === 'static') ol.style.position = 'relative';
+      var w = document.createElement('div'); w.className = 'nxm-path' + (vert ? ' v' : ''); w.setAttribute('aria-hidden', 'true'); w.style.color = cor; w.innerHTML = '<i></i><b></b>'; ol.appendChild(w);
+      return { ol: ol, w: w, v: vert, n: li.length - 1 };
+    });
     var tk = 0; function fr() { tk = 0; var H = innerHeight;
+      rotas.forEach(function (r) { var b = r.ol.getBoundingClientRect(); if (b.bottom < -50 || b.top > H + 50) return; var p = Math.max(0, Math.min(1, (H * .8 - b.top) / (b.height + H * .35))); r.w.style.setProperty('--p', p.toFixed(4)); [].forEach.call(r.ol.children, function (li, i) { if (li !== r.w) li.classList.toggle('nxm-on', p * r.n >= i - .02); }); });
       px.forEach(function (im) { var r = im.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return; var p = (r.top + r.height / 2 - H / 2) / H; im.style.setProperty('--nxp', (p * -7).toFixed(2) + '%'); });
       secs.forEach(function (s) { var r = s.getBoundingClientRect(), p = r.bottom < H * .55 ? Math.min(1, (H * .55 - r.bottom) / (H * .55)) : 0; s.style.transform = p ? 'scale(' + (1 - p * .045).toFixed(4) + ')' : ''; s.style.opacity = p ? (1 - p * .35).toFixed(3) : ''; });
     }
@@ -894,6 +902,8 @@ var LSite = (function () {
     '.nxm-card{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}.nxm-card.nxm-in{opacity:1;transform:none}' +
     '.nxm a[href*="wa.me"],.nxm button,.nxm .btn{transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}.nxm a[href*="wa.me"]:active,.nxm button:active,.nxm .btn:active{transform:scale(.97)}' +
     '.nxm-c section{transform-origin:50% 100%;will-change:auto}' +
+    '.nxm-path{position:absolute;left:0;right:0;top:-1px;height:2px;pointer-events:none}.nxm-path i{position:absolute;inset:0;background:currentColor;transform-origin:left;transform:scaleX(var(--p,0))}.nxm-path b{position:absolute;top:50%;left:calc(var(--p,0) * 100%);width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:currentColor;box-shadow:0 0 0 6px color-mix(in srgb,currentColor 22%,transparent)}' +
+    '.nxm-path.v{right:auto;top:0;bottom:0;left:-1px;width:2px;height:auto}.nxm-path.v i{transform-origin:top;transform:scaleY(var(--p,0))}.nxm-path.v b{top:calc(var(--p,0) * 100%);left:50%}.nxm-c .sp li::after{display:none}.nxm-c .sp ol:not(.svl) li{transition:opacity .5s}.nxm-c .sp ol:not(.svl) li:not(.nxm-on){opacity:.45}' +
     '@media(prefers-reduced-motion:reduce){.nxm-cv{display:none}.nxm-w>span,.nxm-h1,.nxm-img,.nxm-card{transform:none!important;opacity:1!important;clip-path:none!important}}';
   function comMotion(h) { if (!h || h.indexOf('__nxm') >= 0) return h; var i = h.lastIndexOf('</body>'), b = '<style>' + NXM_CSS + '</style><script>(' + nxMotion.toString() + ')()</script>'; return i < 0 ? h + b : h.slice(0, i) + b + h.slice(i); }
   return { page: function (d, o) { return comMotion(page(d, o)); }, motion: nxMotion, comMotion: comMotion, boot: boot, plan: plan, validar: validar, corDaLogo: corDaLogo, DIRS: DIRS, NICHE_DIRS: NICHE_DIRS, nicheOf: nicheOf, images: images, NICHES: LS_NICHES };
