@@ -262,9 +262,11 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
   const b64url = (obj) => b64u(new TextEncoder().encode(JSON.stringify(obj)));
   const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 
-  function demoBase(cfg) {
-    if (cfg.demoBase) return cfg.demoBase.replace(/\/?$/, '/') + 'demo.html';
-    return new URL('demo.html', location.href).href.split('#')[0].split('?')[0];
+  /* página da prévia no idioma do lead: o cartão do link (título/descrição) é lido sem JS pelo WhatsApp/Instagram */
+  function demoBase(cfg, l) {
+    const m = l && window.Cambio ? window.Cambio.mercadoDe(l) : 'br', f = m === 'es' ? 'demo-es.html' : m === 'en' ? 'demo-en.html' : 'demo.html';
+    if (cfg.demoBase) return cfg.demoBase.replace(/\/?$/, '/') + f;
+    return new URL(f, location.href).href.split('#')[0].split('?')[0];
   }
 
   /* dados que o site do lead usa (prévia e site efetivado) */
@@ -285,16 +287,16 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
   const siteKey = (cfg, l) => hashStr(JSON.stringify(siteData(cfg, l)));
 
   // link longo síncrono (usado no iframe e como reserva)
-  const demoLink = (cfg, l) => `${demoBase(cfg)}?d=${b64url(siteData(cfg, l))}`;
+  const demoLink = (cfg, l) => `${demoBase(cfg, l)}?d=${b64url(siteData(cfg, l))}`;
 
   // link compactado (deflate) — bem menor, ideal para encurtar
   async function packedLink(cfg, l, extra) {
     const json = JSON.stringify({ ...siteData(cfg, l), ...(extra || {}) });
     if (window.CompressionStream) {
       const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-      return `${demoBase(cfg)}?s=z${b64u(new Uint8Array(await new Response(stream).arrayBuffer()))}`;
+      return `${demoBase(cfg, l)}?s=z${b64u(new Uint8Array(await new Response(stream).arrayBuffer()))}`;
     }
-    return `${demoBase(cfg)}?s=j${b64u(new TextEncoder().encode(json))}`;
+    return `${demoBase(cfg, l)}?s=j${b64u(new TextEncoder().encode(json))}`;
   }
 
   function jsonp(url) {
