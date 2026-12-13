@@ -10,6 +10,7 @@ Regra: recriar ideias com identidade própria. Nada de copiar site, imagem, íco
 | Cartões, avaliações, galeria e serviços que inclinam de leve com o cursor (só mouse; desligado em "reduzir movimento") | pedido do usuário ("elementos que reagem ao visitante") + galerias de motion | `js/signature4.js` → `[data-tilt]` |
 | Bloco padrão em todo site: serviços reais, nota e avaliações reais do Google, como funciona, perguntas, contato com Google Maps | padrão obrigatório da Nexo | `js/signature4.js` → `.nxc` |
 | Elementos surgem ao rolar e barra de progresso | já existia; mantido | `XJS` |
+| Rodapé completo (navegar, contato, horários, redes, voltar ao topo, cadeado do painel) em 3 estilos: institucional (nome em caixa alta), editorial (itálico) e vibrante (cor da marca) | footer.design (categorias "Typographic", "Grid", "Small type") | `js/signature4.js` → `.nxf`; cadeado em `js/dono.js` |
 
 ## Gratuito, para usar nos próximos modelos
 - **fontinlogo.com**: mostra que marcas conhecidas usam fontes gratuitas do Google Fonts. Combinações por ramo:
@@ -34,4 +35,5 @@ Regra: recriar ideias com identidade própria. Nada de copiar site, imagem, íco
 - **motionin.com**: o domínio está à venda; não há mais galeria.
 - **theinternet.design**: o endereço não existe.
 - **land-book.com**: abriu, mas com aviso de cookies; não aceitei. Dá para ver depois recusando os cookies.
-- **3d.site.recordmee.com** e **skill.lounchpad.com**: ainda não visitados.
+- **skill.lounchpad.com**: o site está com erro ("Application error") ao abrir.
+- **3d.site.recordmee.com**: abriu. Ideia anotada (não copiada): produto flutuando na frente de uma palavra gigante com o nome da marca. Já é parecido com os modelos de produto (Berry, Blendy…). Os prompts são pagos.

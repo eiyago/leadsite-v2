@@ -70,7 +70,7 @@
     if (/^#(painel|dono)$/.test(location.hash)) { location.replace(url.href); return; }
     window.addEventListener('hashchange', function () { if (/^#(painel|dono)$/.test(location.hash)) location.href = url.href; });
     /* cadeado no fim do site */
-    var ft = document.querySelector('footer .ft') || document.querySelector('footer');
+    var ft = document.querySelector('.nxf .by') || document.querySelector('footer .ft') || document.querySelector('footer'); // rodapé padrão Nexo primeiro
     if (ft && !document.getElementById('nxd-cad')) {
       var b = document.createElement('a'); b.id = 'nxd-cad'; b.href = url.href; b.title = 'Área do dono'; b.rel = 'nofollow'; b.setAttribute('aria-label', 'Abrir o painel do dono');
       b.style.cssText = 'width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid currentColor;border-radius:50%;color:inherit;opacity:.6';
