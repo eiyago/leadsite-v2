@@ -196,7 +196,7 @@ var NX_BIB = (function () {
   /* dados da prévia genérica para o LSite.page (d.vit = vitrine: o botão chama a Nexo, nada de nota/avaliação) */
   function dados(key, lg, cheio, tw) {
     var m = B[key], t = m[lg] || m.pt;
-    if (m.sig) return { n: t.n, c: t.c, tw: tw, li: lg !== 'pt' ? lg : undefined, sig: key, demo: true };
+    if (m.sig) return { n: t.n, c: t.c, ci: CI[lg] || CI.pt, tw: tw, li: lg !== 'pt' ? lg : undefined, sig: key, demo: true }; // cidade de demonstração: mostra o mapa no modelo
     var d = { n: t.n, c: t.c, ci: CI[lg] || CI.pt, k: m.k, pro: key, vit: m.vit, tw: tw, ph: m.ph.map(U), hb: U(m.ph[0]) };
     if (lg !== 'pt') d.li = lg;
     ['hl', 'sub', 'ab', 'svT'].forEach(function (f) { if (t[f]) d[f] = t[f]; });
@@ -209,9 +209,8 @@ var NX_BIB = (function () {
   function sugerir(l) {
     var txt = [l && l.categoria, l && l.nome].filter(Boolean).join(' ');
     var ks = Object.keys(B);
-    /* usuário, 12/12: Signature é linha Premium; lead do Standard recebe só os modelos Pro */
-    var std = typeof window !== "undefined" && window.Cambio && window.Cambio.planoDe(l) === "standard";
-    for (var i = 0; i < ks.length; i++) if (!(std && B[ks[i]].sig) && B[ks[i]].re.test(txt)) return ks[i];
+    /* usuário, 13/12: os modelos Pro e Signature também podem ser oferecidos no Standard (antes: só Premium) */
+    for (var i = 0; i < ks.length; i++) if (B[ks[i]].re.test(txt)) return ks[i];
     return null;
   }
   /* categorias da vitrine (Signature agrupado por segmento; o resto fica em "Sites Pro") */

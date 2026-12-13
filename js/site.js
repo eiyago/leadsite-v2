@@ -658,7 +658,7 @@ var LSite = (function () {
     if (d.r && d.u) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: d.r, reviewCount: d.u };
 
     /* modelo Pro Motion (js/site-pro.js): mesmo conteúdo, mesmos links (rastreio e painel do proprietário iguais), outro layout */
-    if (d.pro && !STD && typeof LS_PRO !== 'undefined') return LS_PRO.render({ d: d, P: P, N: N, LG: LG, esc: esc, opts: opts, wa: wa, waTxt: waTxt, telHref: telHref, mapsUrl: mapsUrl, mapsQ: mapsQ, ig: ig, ICW: ICW, SMS: SMS, temWa: temWa, ICON: ICON, iniciais: iniciais(d), pv: pv, selo: selo, cr: cr, title: title, desc: desc, ld: JSON.stringify(ld).replace(/</g, '\\u003c'), favicon: favicon(P, d) });
+    if (d.pro && typeof LS_PRO !== 'undefined') /* usuário, 13/12: o modelo Pro também vale no Standard */ return LS_PRO.render({ d: d, P: P, N: N, LG: LG, esc: esc, opts: opts, wa: wa, waTxt: waTxt, telHref: telHref, mapsUrl: mapsUrl, mapsQ: mapsQ, ig: ig, ICW: ICW, SMS: SMS, temWa: temWa, ICON: ICON, iniciais: iniciais(d), pv: pv, selo: selo, cr: cr, title: title, desc: desc, ld: JSON.stringify(ld).replace(/</g, '\\u003c'), favicon: favicon(P, d) });
     return '<!doctype html><html lang="' + ({ pt: 'pt-BR', es: 'es', en: 'en' })[LG] + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
       '<title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '">' + (opts.exported ? '' : '<meta name="robots" content="noindex">') +
       '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:image" content="' + esc(HP) + '"><meta name="theme-color" content="' + P.pal.bg + '">' + favicon(P, d) +
