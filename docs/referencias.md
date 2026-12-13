@@ -1,5 +1,7 @@
 # Referências de design (pesquisa de 13/12/2026)
 
+**Status: lista encerrada por enquanto (usuário, 13/12).** O grátis foi aplicado; o pago fica aqui para quando houver decisão de compra.
+
 Usuário: "extraia tudo que der de gratuito; o que não der, salve e utilize depois".
 Regra: recriar ideias com identidade própria. Nada de copiar site, imagem, ícone ou fonte paga.
 
@@ -11,15 +13,17 @@ Regra: recriar ideias com identidade própria. Nada de copiar site, imagem, íco
 | Bloco padrão em todo site: serviços reais, nota e avaliações reais do Google, como funciona, perguntas, contato com Google Maps | padrão obrigatório da Nexo | `js/signature4.js` → `.nxc` |
 | Elementos surgem ao rolar e barra de progresso | já existia; mantido | `XJS` |
 | Rodapé completo (navegar, contato, horários, redes, voltar ao topo, cadeado do painel) em 3 estilos: institucional (nome em caixa alta), editorial (itálico) e vibrante (cor da marca) | footer.design (categorias "Typographic", "Grid", "Small type") | `js/signature4.js` → `.nxf`; cadeado em `js/dono.js` |
+| Nome gigante do rodapé com fonte gratuita do Google por ramo: Anton (automotivo, academia, tatuagem, barbearia), Cinzel (advocacia, contabilidade, ótica, joias, bar noturno), Pacifico (gelato, chocolate, confeitaria, açaí), Orbitron (tecnologia), Bangers (pet shop, lanchonete, cervejaria). Só as letras do nome são baixadas | fontinlogo.com | `js/signature4.js` → `FT` |
+| Nexo Signature Motion (leve no Standard, completa no Premium) e "Developed by" + logo da Nexo em todo rodapé | galerias de motion + pedido do usuário | `js/site.js` → `nxMotion` |
 
-## Gratuito, para usar nos próximos modelos
-- **fontinlogo.com**: mostra que marcas conhecidas usam fontes gratuitas do Google Fonts. Combinações por ramo:
+## Gratuito, já aproveitado (fica como consulta)
+- **fontinlogo.com**: marcas conhecidas usam fontes gratuitas do Google Fonts. Combinações por ramo (aplicadas no rodapé):
   - Anton: automotivo, academia, tatuagem (já em uso no estilo "bold").
   - Cinzel / Cinzel Decorative: advocacia, joalheria, vinhos.
   - Pacifico: açaí, sorveteria, confeitaria.
   - Orbitron: tecnologia, games, assistência técnica.
   - Bangers: lanchonete divertida, pet shop.
-- **footer.design**: categorias de rodapé (tipográfico, tipo pequeno, ilustrado, em grade). Próximo passo: variar o rodapé por estilo (grade de links nos sites institucionais, ilustrado nos infantis/pet).
+- **footer.design**: categorias de rodapé (tipográfico, tipo pequeno, ilustrado, em grade). Aplicado: rodapé em 3 estilos por ramo.
 - **landdding.com** e **inspora.design**: galerias gratuitas para consultar. Tendências do dia: fontes sem serifa grandes, sites de serviço com foto real no topo.
 - **recordmee.com**: galeria por ramo (Food & Drink, Health & Wellness, Real Estate, Hotel & Travel, Industry) para tirar ideias de composição. Os prompts 3D são pagos ("Get Lifetime Access").
 
