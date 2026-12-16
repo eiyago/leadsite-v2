@@ -11,7 +11,7 @@ const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 const sem = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MERC = window.Cambio?.MERCADOS || { br: { id: 'br', nome: 'Brasil', curto: 'BR', moeda: 'BRL', porta: 3210, cfg: 'roboUrl' } };
-const roboBase = (m = 'br') => { const M = MERC[m]; try { return (window.LV?.loadConfig?.()[M.cfg] || 'http://localhost:' + M.porta).replace(/\/$/, ''); } catch { return 'http://localhost:' + M.porta; } };
+const roboBase = (m = 'br') => { const M = MERC[m]; try { return (LV?.loadConfig?.()[M.cfg] || 'http://localhost:' + M.porta).replace(/\/$/, ''); } catch { return 'http://localhost:' + M.porta; } };
 
 /* posição das cidades (latitude, longitude). Cidade nova sem posição aparece só nas listas, nunca num ponto inventado */
 const CIDADES = {
@@ -69,7 +69,8 @@ const my = (lat) => (1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * (lat * Math.PI
 const lonLat = (lng, lat) => new THREE.Vector3(lng * K, my(lat) * K, 0);
 const PERIODOS = [[7, 'Últimos 7 dias'], [30, 'Últimos 30 dias'], [90, 'Últimos 90 dias'], [0, 'Todo o período']];
 
-const V = { dados: null, erro: '', regiao: 'mundo', camada: 'encontradas', metrica: 'encontradas', faixa: 30, periodo: 30, sel: null, lista: 'regioes', montado: false, visivel: false, timer: 0 };
+const VENDIDO = [[7, '7D', 'Últimos 7 dias'], [30, '30D', 'Últimos 30 dias'], [90, '90D', 'Últimos 90 dias'], [0, 'Total', 'Desde o começo']];
+const V = { vendido: (() => { const n = Number(localStorage.getItem('lv2_vendido_periodo') || 0); return VENDIDO.some(([d]) => d === n) ? n : 0; })(), dados: null, erro: '', regiao: 'mundo', camada: 'encontradas', metrica: 'encontradas', faixa: 30, periodo: 30, sel: null, lista: 'regioes', montado: false, visivel: false, timer: 0 };
 window.VX = V;
 
 /* ------------------------------------------------------------ estrutura da página */
@@ -82,7 +83,9 @@ function montar() {
     <button class="vx-balao" id="vxBalao" hidden></button>
     <header class="vx-head"><p class="vx-marca"><i></i>Nexo Digital</p>
       <h1>Novas oportunidades <br>em todo o mundo.</h1>
-      <p class="vx-lead" id="vxLead">Encontre, conecte e converta <br>seus próximos clientes.</p></header>
+      <p class="vx-lead" id="vxLead">Encontre, conecte e converta <br>seus próximos clientes.</p>
+      <section class="vx-vend" aria-label="Dinheiro vendido"><div class="vx-vtop"><h2>Total vendido</h2><div class="vx-seg" id="vxVendSeg" role="group" aria-label="Período das vendas">${VENDIDO.map(([d, n, t]) => `<button data-v="${d}" title="${t}">${n}</button>`).join('')}</div></div>
+        <b id="vxVend" aria-live="polite">—</b><p id="vxVendSub"></p></section></header>
     <div class="vx-chips vx-glass" id="vxRegioes" role="tablist" aria-label="Região do mapa"></div>
     <div class="vx-kpis" id="vxKpis"></div>
     <div class="vx-livre" id="vxLivre"><div class="vx-empty" id="vxRegEmpty" hidden></div>
@@ -117,6 +120,7 @@ function montar() {
     if (b.dataset.c) { V.camada = b.dataset.c; pintarDist(); marcar(); Mapa.marcadores(); }
     if (b.dataset.m) { V.metrica = b.dataset.m; pintarGrafico(); marcar(); }
     if (b.dataset.f) { V.faixa = Number(b.dataset.f); pintarGrafico(); marcar(); }
+    if (b.dataset.v) { V.vendido = Number(b.dataset.v); try { localStorage.setItem('lv2_vendido_periodo', V.vendido); } catch { /* sem espaço */ } pintarVendido(); }
     if (b.dataset.z) Mapa.zoom(Number(b.dataset.z));
     if (b.dataset.cid) irCidade(b.dataset.cid);
     if (b.dataset.fechar) { V.sel = null; pintarDetalhe(); }
@@ -179,7 +183,7 @@ function serieDias(n) {
 
 /* ------------------------------------------------------------ pintura das seções */
 function pintar() {
-  if (!V.montado) return; marcar();
+  if (!V.montado) return; marcar(); pintarVendido();
   const d = V.dados;
   if (!d) {
     $('#vxLead').innerHTML = V.erro ? `${esc(V.erro)}. Ligue o robô neste computador para ver os números reais.` : 'Carregando os números <br>dos robôs…';
@@ -191,6 +195,28 @@ function pintar() {
   pintarKpis(); pintarMercados(); pintarDist(); pintarGrafico(); pintarFeed(); pintarCampanhas(); pintarOpps(); pintarSistema(); pintarDetalhe(); pintarVazio(); Mapa.balao();
   document.dispatchEvent(new CustomEvent('lv:mapa'));
 }
+/* dinheiro vendido: vendas marcadas como Convertido no CRM, pela data em que foram marcadas, em reais pela cotação do dia. Nunca estima valor que falta. */
+function pintarVendido() {
+  const C = window.Cambio, el = $('#vxVend'); if (!C || !el) return;
+  const n = V.vendido, ini = new Date(); ini.setHours(0, 0, 0, 0); ini.setDate(ini.getDate() - (n - 1));
+  const dentro = (iso) => !n || (iso && new Date(iso) >= ini);
+  const crm = Object.values(LV?.loadCRM?.() || {}), ganhos = crm.filter((l) => l.stage === 'convertido');
+  const dataDe = (l) => (l.hist || []).filter((h) => h.stage === 'convertido').at(-1)?.at || l.pagoEm;
+  const faltam = [...new Set(crm.filter((l) => l.stage === 'convertido' || l.pagamento === 'confirmado').map((l) => C.moedaDe(l)))].filter((m) => m !== 'BRL' && !C.taxas()[m]);
+  if (faltam.length && !V.cotVend) { V.cotVend = 1; Promise.resolve(C.atualizar(faltam)).then(pintarVendido, () => {}); }
+  let vendido = 0, recebido = 0, semValor = 0, semCot = 0;
+  const noPeriodo = ganhos.filter((l) => dentro(dataDe(l)));
+  for (const l of noPeriodo) { const v = Number(l.valor ?? l.valorPago ?? 0); if (!v) { semValor++; continue; } const x = C.brl(v, C.moedaDe(l)); if (x == null) semCot++; else vendido += x; }
+  for (const l of crm) if (l.pagamento === 'confirmado' && dentro(l.pagoEm)) recebido += C.brl(Number(l.valorPago ?? l.valor ?? 0), C.moedaDe(l)) || 0;
+  const semData = n ? ganhos.filter((l) => !dataDe(l)).length : 0, robo = n ? 0 : Math.max(0, (V.dados?.totais.vendas || 0) - ganhos.length);
+  el.textContent = C.fmt(vendido, 'BRL');
+  const vendas = (q) => q + (q === 1 ? ' venda' : ' vendas'), notas = [];
+  if (semValor) notas.push(vendas(semValor) + ' sem valor no CRM'); if (semCot) notas.push(vendas(semCot) + ' aguardando cotação');
+  if (semData) notas.push(vendas(semData) + ' sem data, só no Total'); if (robo) notas.push(vendas(robo) + ' no robô sem valor neste aparelho');
+  $('#vxVendSub').innerHTML = `<em>${vendas(noPeriodo.length)}</em> · recebido ${C.fmt(recebido, 'BRL')}${notas.length ? `<small>${esc(notas.join(' · '))}</small>` : ''}`;
+  for (const b of $('#vxVendSeg').children) { const on = Number(b.dataset.v) === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+}
+window.addEventListener('lv:sync', () => { if (V.montado) pintarVendido(); });
 /* soma do período escolhido no topo; variação contra o período anterior do mesmo tamanho (sem histórico anterior, mostra o ganho dos últimos 7 dias) */
 function doPeriodo(k) {
   const d = V.dados, n = V.periodo, soma = (a) => a.reduce((x, y) => x + (y[k] || 0), 0), s7 = soma(serieDias(7));
@@ -282,7 +308,7 @@ function abrirSistema() {
 }
 /* resultados por mercado: contatos e respostas vêm dos robôs; fechado e recebido vêm do CRM do app, na moeda de cada venda, com total em R$ */
 function pintarMercados() {
-  const crm = Object.values((window.LV?.loadCRM?.()) || {}); const C = window.Cambio; if (!C) return;
+  const crm = Object.values((LV?.loadCRM?.()) || {}); const C = window.Cambio; if (!C) return;
   const moedas = [...new Set(crm.map((l) => C.moedaDe(l)))]; if (moedas.some((m) => m !== 'BRL' && !C.taxas()[m])) C.atualizar(moedas).then(() => pintarMercados());
   let totF = 0, totR = 0, falta = new Set();
   const cards = Object.values(MERC).map((M) => {
