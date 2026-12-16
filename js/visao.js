@@ -1,6 +1,7 @@
 /* LeadSite V2 — Visão geral: mapa-múndi 3D da operação com os números reais dos robôs (GET /mapa).
    Nada aqui é inventado: sem robô ligado, o painel mostra que está sem dados.
    Desenho do mapa: js/dados/mundo.json (Natural Earth, domínio público). A luz azul só acende onde há dado da operação. */
+   Desenho do mapa: js/dados/mundo.json (Natural Earth, domínio público). A luz azul só acende onde há dado da operação. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -32,7 +33,6 @@ const CIDADES = {
   sevilla: [37.3891, -5.9845, 'EU'], malaga: [36.7213, -4.4214, 'EU'], roma: [41.9028, 12.4964, 'EU'], 'ciudad de mexico': [19.4326, -99.1332, 'XX'], guadalajara: [20.6597, -103.3496, 'XX'],
   monterrey: [25.6866, -100.3161, 'XX'], bogota: [4.711, -74.0721, 'XX'], medellin: [6.2442, -75.5812, 'XX'], 'buenos aires': [-34.6037, -58.3816, 'XX'], cordoba: [-31.4201, -64.1888, 'XX'],
   santiago: [-33.4489, -70.6693, 'XX'], lima: [-12.0464, -77.0428, 'XX'], montevideo: [-34.9011, -56.1645, 'XX'], quito: [-0.1807, -78.4678, 'XX'], guayaquil: [-2.1709, -79.9224, 'XX'], lisboa: [38.7223, -9.1393, 'EU'], porto: [41.1579, -8.6291, 'EU'], madrid: [40.4168, -3.7038, 'EU'], londres: [51.5072, -0.1276, 'EU'],
-};
 const globo = () => '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>';
 const bandeira = (id) => {
   const s = (c) => `<svg class="vx-flag" viewBox="0 0 24 16" aria-hidden="true">${c}</svg>`;
@@ -139,6 +139,31 @@ function marcar() {
   m('#vxMetricas button', (b) => b.dataset.m === V.metrica); m('#vxFaixas button', (b) => Number(b.dataset.f) === V.faixa);
 }
 
+    if (b.dataset.c) { V.camada = b.dataset.c; pintarDist(); marcar(); Mapa.marcadores(); }
+    if (b.dataset.m) { V.metrica = b.dataset.m; pintarGrafico(); marcar(); }
+    if (b.dataset.f) { V.faixa = Number(b.dataset.f); pintarGrafico(); marcar(); }
+    if (b.dataset.z) Mapa.zoom(Number(b.dataset.z));
+    if (b.dataset.cid) irCidade(b.dataset.cid);
+    if (b.dataset.fechar) { V.sel = null; pintarDetalhe(); }
+    if (b.dataset.detalhes) abrirSistema();
+    if (b.dataset.fim) $('#vxDlg').close();
+    if (b.id === 'vxVerMais') { V.lista = V.lista === 'regioes' ? 'cidades' : 'regioes'; pintarDist(); }
+    if (b.id === 'vxBalao' && b.dataset.reg) irRegiao(b.dataset.reg);
+  });
+  $('#vxDlg').addEventListener('click', (e) => { if (e.target.id === 'vxDlg') e.target.close(); });
+  V.montado = true; marcar();
+  Mapa.iniciar($('#vxCanvas')).catch((e) => { const m = $('#vxMapMsg'); if (m) m.innerHTML = 'Não deu para desenhar o mapa 3D neste navegador (' + esc(e.message) + '). Os números continuam na tela.'; });
+}
+function irRegiao(id) { V.regiao = id; V.sel = null; pintarDist(); pintarDetalhe(); pintarVazio(); marcar(); Mapa.voar(id); }
+function irCidade(nome) { V.sel = nome; pintarDetalhe(); Mapa.focarCidade(nome); }
+Object.assign(V, { irCidade, irRegiao, REGIOES, PERIODOS });
+V.definirPeriodo = (n) => { V.periodo = n; V.faixa = n || 365; if (V.montado) { pintarKpis(); pintarGrafico(); marcar(); } };
+function marcar() {
+  const m = (sel, f, at) => document.querySelectorAll(sel).forEach((b) => { if (at) b.setAttribute(at, f(b)); else { b.classList.toggle('on', f(b)); b.setAttribute('aria-pressed', f(b)); } });
+  m('#vxRegioes button', (b) => b.dataset.r === V.regiao, 'aria-selected'); m('#vxCamadas button', (b) => b.dataset.c === V.camada);
+  m('#vxMetricas button', (b) => b.dataset.m === V.metrica); m('#vxFaixas button', (b) => Number(b.dataset.f) === V.faixa);
+}
+
 /* ------------------------------------------------------------ dados */
 async function carregar() {
   const res = await Promise.all(Object.keys(MERC).map(async (m) => { try { const r = await fetch(roboBase(m) + '/mapa', { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json(); try { localStorage.setItem('lv2_mapa_' + m, JSON.stringify(j)); } catch { /* sem espaço */ } return [m, j]; } catch { return [m, null]; } }));
@@ -151,39 +176,16 @@ async function carregar() {
   const d = { geradoEm: base.geradoEm, hoje: base.hoje, sistema: base.sistema, totais: { encontradas: 0, qualificadas: 0, mensagens: 0, respostas: 0, vendas: 0 }, cidades: [], canais: {}, serie: [], atividade: [], oportunidades: [], porMercado: {}, seriePor: {} };
   const serie = new Map();
   for (const [m, x] of ok) {
-    d.porMercado[m] = x.totais; d.seriePor[m] = x.serie;
-    for (const k in d.totais) d.totais[k] += x.totais[k] || 0;
-    for (const c of x.cidades) {
-      const p = c.lat != null && c.lng != null ? [c.lat, c.lng, c.pais || (m === 'br' ? 'BR' : 'XX')] : CIDADES[sem(c.cidade)];
-      d.cidades.push({ ...c, mercado: m, pos: p ? [p[0], p[1]] : null, pais: p ? p[2] : m === 'br' ? 'BR' : 'XX' });
-    }
-    for (const [k, v] of Object.entries(x.canais || {})) { const key = m === 'br' ? k : m + ':' + k; if (m !== 'br' && !v.mensagens) continue; d.canais[key] = v; }
-    for (const p of x.serie) { const s0 = serie.get(p.dia) || { dia: p.dia, encontradas: 0, mensagens: 0, respostas: 0, vendas: 0 }; for (const k of ['encontradas', 'mensagens', 'respostas', 'vendas']) s0[k] += p[k] || 0; serie.set(p.dia, s0); }
-    d.atividade.push(...x.atividade.map((e) => ({ ...e, mercado: m })));
-    d.oportunidades.push(...x.oportunidades.map((o) => ({ ...o, mercado: m })));
-  }
-  d.cidades.sort((a, b) => b.encontradas - a.encontradas);
-  d.serie = [...serie.values()].sort((a, b) => a.dia.localeCompare(b.dia));
-  d.atividade.sort((a, b) => String(b.em).localeCompare(String(a.em)));
-  d.oportunidades.sort((a, b) => String(b.em).localeCompare(String(a.em))); d.oportunidades = d.oportunidades.slice(0, 8);
-  V.dados = d; V.erro = '';
-  pintar(); Mapa.marcadores();
-}
-const naRegiao = (c) => V.regiao === 'mundo' || (V.regiao === 'XX' ? !['BR', 'PY', 'US', 'EU'].includes(c.pais) : c.pais === V.regiao);
-function serieDias(n) {
-  const d = V.dados; if (!d) return [];
-  const mapa = new Map(d.serie.map((s) => [s.dia, s])); const fim = new Date(d.hoje + 'T12:00:00'); const out = [];
-  for (let i = n - 1; i >= 0; i--) { const t = new Date(fim); t.setDate(t.getDate() - i); const k = t.toISOString().slice(0, 10); out.push({ dia: k, ...{ encontradas: 0, mensagens: 0, respostas: 0, vendas: 0 }, ...(mapa.get(k) || {}) }); }
-  return out;
-}
-
+    d.porMercado[m] = x.totais; d.seriePor[m] = x.serie; d.seriePor[m] = x.serie;
 /* ------------------------------------------------------------ pintura das seções */
 function pintar() {
   if (!V.montado) return; marcar();
   const d = V.dados;
   if (!d) {
     $('#vxLead').innerHTML = V.erro ? `${esc(V.erro)}. Ligue o robô neste computador para ver os números reais.` : 'Carregando os números <br>dos robôs…';
-    pintarKpis(); pintarSistema(); Mapa.balao(); return;
+    pintarKpis(); pintarSistema(); Mapa.balao();
+    const aviso = V.erro ? 'Sem dados agora. Confira se o robô está ligado e, se o navegador perguntar, permita o acesso à rede local.' : 'Carregando…';
+    $('#vxDist').innerHTML = $('#vxChart').innerHTML = $('#vxFeed').innerHTML = $('#vxOpps').innerHTML = $('#vxCamp').innerHTML = `<p class="vx-none">${aviso}</p>`; return;
   }
   $('#vxLead').innerHTML = 'Encontre, conecte e converta <br>seus próximos clientes.';
   pintarKpis(); pintarMercados(); pintarDist(); pintarGrafico(); pintarFeed(); pintarCampanhas(); pintarOpps(); pintarSistema(); pintarDetalhe(); pintarVazio(); Mapa.balao();
@@ -278,6 +280,53 @@ function abrirSistema() {
   g.innerHTML = `<button class="vx-x" data-fim="1" aria-label="Fechar">×</button><h2 id="vxDlgT">Detalhes do sistema</h2><dl class="vx-dls">${linhasSistema().map(([k, v, bom]) => `<div><dt>${esc(k)}</dt><dd class="${bom ? '' : 'bad'}">${esc(v)}</dd></div>`).join('')}</dl><p class="vx-sub">Os números se atualizam sozinhos a cada 30 segundos enquanto esta tela está aberta.</p>`;
   if (!g.open) g.showModal();
 }
+}
+
+/* ------------------------------------------------------------ pintura das seções */
+function pintar() {
+  if (!V.montado) return; marcar();
+  const d = V.dados;
+  if (!d) {
+    $('#vxLead').innerHTML = V.erro ? `${esc(V.erro)}. Ligue o robô neste computador para ver os números reais.` : 'Carregando os números <br>dos robôs…';
+    pintarKpis(); pintarSistema(); Mapa.balao(); return;
+  }
+  $('#vxLead').innerHTML = 'Encontre, conecte e converta <br>seus próximos clientes.';
+  pintarKpis(); pintarMercados(); pintarDist(); pintarGrafico(); pintarFeed(); pintarCampanhas(); pintarOpps(); pintarSistema(); pintarDetalhe(); pintarVazio(); Mapa.balao();
+  document.dispatchEvent(new CustomEvent('lv:mapa'));
+}
+/* soma do período escolhido no topo; variação contra o período anterior do mesmo tamanho (sem histórico anterior, mostra o ganho dos últimos 7 dias) */
+function doPeriodo(k) {
+  const d = V.dados, n = V.periodo, soma = (a) => a.reduce((x, y) => x + (y[k] || 0), 0), s7 = soma(serieDias(7));
+  if (!n) return { v: d.totais[k], em7: s7 };
+  const dois = serieDias(n * 2), v = soma(dois.slice(n)), antes = soma(dois.slice(0, n));
+  return { v, em7: s7, var: antes ? Math.round(((v - antes) / antes) * 100) : null };
+}
+function pintarKpis() {
+  const d = V.dados, faixa = PERIODOS.find(([n]) => n === V.periodo)?.[1].toLowerCase();
+  const card = (o) => `<article class="vx-kpi vx-glass${d ? '' : ' is-off'}"><span class="vx-ic${o.mascara ? ' mascara' : ''}">${o.mascara ? '<img src="img/mascara.webp" alt="" width="46" height="46">' : `<svg viewBox="0 0 24 24" aria-hidden="true">${o.ic}</svg>`}</span><div><p>${o.nome}</p><b>${o.v}</b>${o.d || ''}</div>${o.s || ''}</article>`;
+  const N = [['encontradas', 'Leads Encontrados', IC.sobe], ['mensagens', 'Mensagens Enviadas', IC.aviao]];
+  if (!d) { $('#vxKpis').innerHTML = N.map(([, nome, ic]) => card({ nome, ic, v: '—' })).join('') + card({ nome: 'Conversões', mascara: 1, v: '—' }); $('#vxDuo').innerHTML = card({ nome: 'Empresas Qualificadas', ic: IC.selo, v: '—' }) + card({ nome: 'Respostas Recebidas', ic: IC.fala, v: '—' }); return; }
+    <g class="ax">${colunas.map((i) => `<text x="${X(i)}" y="${H - 4}" text-anchor="${i ? 'middle' : 'start'}">${dm(pto[i].ate)}</text>`).join('')}</g>
+    <path class="area" mask="url(#vxM)" d="${curva} L${X(pto.length - 1)} ${H - pb} L${X(0)} ${H - pb}Z" fill="url(#vxArea)"/><path class="ln brilho" d="${curva}"/><path class="ln" d="${curva}"/>
+    ${pts.map((p, i) => (pto[i].n ? `<circle class="no" cx="${p[0]}" cy="${p[1]}" r="2"/>` : '')).join('')}<line class="cross" y2="${H - pb}"/><circle class="dot" r="5.5"/></svg><div class="vx-ctip"></div>`;
+  const svg = el.querySelector('svg'), tip = el.querySelector('.vx-ctip'), cr = svg.querySelector('.cross'), dot = svg.querySelector('.dot');
+  const marca = (i) => {
+    const [x, y] = pts[i], p = pto[i]; cr.setAttribute('x1', x); cr.setAttribute('x2', x); cr.setAttribute('y1', y); dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+    tip.innerHTML = `<i></i><b>+${num(p.n)}</b><small>${p.de === p.ate ? dm(p.ate) : dm(p.de) + ' a ' + dm(p.ate)} · total ${num(p.ac)}</small>`;
+    const m = tip.offsetWidth / 2 + 2; tip.style.left = Math.min(W - m, Math.max(m, x)) + 'px'; tip.style.top = y + 'px'; tip.classList.toggle('baixo', y < 44);
+  };
+  const padrao = total ? melhor : pto.length - 1; marca(padrao);
+  svg.addEventListener('pointermove', (e) => { const r = svg.getBoundingClientRect(); marca(Math.max(0, Math.min(pto.length - 1, Math.round(((e.clientX - r.left) / r.width) * (pto.length - 1))))); });
+  svg.addEventListener('pointerleave', () => marca(padrao));
+}
+function linhasSistema() {
+  const d = V.dados, s = d?.sistema; if (!d || V.erro) return [['Robôs', 'sem resposta', false]];
+  return [['Robô Brasil', V.robos?.br ? 'ligado' : 'desligado', !!V.robos?.br], ['WhatsApp 01', s.conectado ? (s.pausado ? 'pausado' : 'conectado') : 'desconectado', s.conectado && !s.pausado], ...Object.keys(MERC).filter((m) => m !== 'br').map((m) => [MERC[m].nome, V.robos?.[m] ? 'ligado' : 'desligado', !!V.robos?.[m]]), ['Envios hoje pelo WhatsApp 01', num(s.enviadosHoje), true], ['Último envio', s.ultimoEnvio ? quando(s.ultimoEnvio) : '—', true]];
+}
+function pintarSistema() {
+  const d = V.dados, s = d?.sistema, vivo = Object.values(V.robos || {}).filter(Boolean).length, ok = !!d && !V.erro && vivo > 0, bem = ok && s.conectado && !s.pausado;
+  const t = !d && !V.erro ? 'Conectando' : bem ? 'Sistema Ativo' : ok ? 'Sistema com pendência' : 'Sistema offline';
+  const txt = !d && !V.erro ? 'Buscando os robôs neste computador.' : ok ? `${vivo} ${vivo === 1 ? 'robô ligado' : 'robôs ligados'}. Números das ${new Date(d.geradoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.` : d ? 'Mostrando os últimos números salvos.' : 'Ligue o robô para ver os dados reais.';
 /* resultados por mercado: contatos e respostas vêm dos robôs; fechado e recebido vêm do CRM do app, na moeda de cada venda, com total em R$ */
 function pintarMercados() {
   const crm = Object.values((window.LV?.loadCRM?.()) || {}); const C = window.Cambio; if (!C) return;
@@ -295,53 +344,6 @@ function pintarMercados() {
     const f = soma(fech), r = soma(rec); totF += f; totR += r;
     const lista = (o) => Object.entries(o).filter(([, v]) => v).map(([c, v]) => C.fmt(v, c)).join(' + ') || C.fmt(0, M.moeda || 'BRL');
     const on = V.robos?.[M.id];
-    return `<article class="vx-mc${on ? '' : ' off'}"><header><b>${esc(M.nome)}</b><span class="vx-dotst ${on ? 'ok' : 'off'}" title="robô ${on ? 'ligado' : 'desligado'}"></span></header>
-      <dl><div><dt>Leads</dt><dd>${t ? num(t.encontradas) : '—'}</dd></div><div><dt>Contatos</dt><dd>${t ? num(t.mensagens) : '—'}</dd></div><div><dt>Respostas</dt><dd>${t ? num(t.respostas) : '—'}</dd></div><div><dt>Vendas</dt><dd>${num(t ? t.vendas : ls.filter((l) => l.stage === 'convertido').length)}</dd></div></dl>
-      <p><span>Fechado</span><b>${esc(lista(fech))}</b></p><p><span>Recebido</span><b>${esc(lista(rec))}</b></p></article>`;
-  });
-  const tx = C.taxas(); const cot = ['USD', 'EUR'].filter((c) => tx[c]).map((c) => `${c} ${tx[c].toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join(' · ');
-  $('#vxCot').textContent = cot ? `cotação ${cot}${C.em ? ' · ' + new Date(C.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}` : 'sem cotação ainda';
-  $('#vxMerc').innerHTML = cards.join('') + `<article class="vx-mc total"><header><b>Total em reais</b></header><p class="big"><span>Fechado</span><b>${C.fmt(totF, 'BRL')}</b></p><p class="big"><span>Recebido</span><b>${C.fmt(totR, 'BRL')}</b></p>
-    <small>${falta.size ? 'Sem cotação para ' + esc([...falta].join(', ')) + ': fora da soma até a cotação chegar.' : 'Convertido pela cotação do dia.'}</small></article>`;
-}
-const quando = (iso) => {
-  const m = (Date.now() - new Date(iso)) / 6e4; if (m < 1) return 'agora'; if (m < 60) return `há ${Math.round(m)} min`; if (m < 1440) return `há ${Math.round(m / 60)} h`;
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-};
-function pintarFeed() {
-  const ic = { busca: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>', contato: '<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>', resposta: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', venda: '<path d="m5 12 4.5 4.5L19 7"/>' };
-  const txt = (e) => e.tipo === 'busca' ? `<b>${num(e.n)} empresas</b> encontradas no Google em ${esc(e.cidade)}`
-    : e.tipo === 'contato' ? `Contato com <b>${esc(e.nome)}</b> pelo ${esc(e.canal ? nomeCanal((e.mercado && e.mercado !== 'br' ? e.mercado + ':' : '') + e.canal) : 'canal')}` : e.tipo === 'resposta' ? `<b>${esc(e.nome)}</b> respondeu` : `<b>${esc(e.nome)}</b> fechou`;
-  const a = V.dados.atividade;
-  $('#vxFeed').innerHTML = a.length ? a.slice(0, 9).map((e) => `<li class="t-${e.tipo}"><span class="vx-fi"><svg viewBox="0 0 24 24">${ic[e.tipo]}</svg></span><p>${txt(e)}<small>${e.tipo !== 'busca' ? esc(e.cidade) + ' · ' : ''}${quando(e.em)}</small></p></li>`).join('') : '<li class="vx-none">Nenhuma atividade registrada ainda.</li>';
-}
-function pintarCampanhas() {
-  const c = V.dados.canais; const max = Math.max(1, ...Object.values(c).map((x) => x.mensagens || 0));
-  $('#vxCamp').innerHTML = `<table class="vx-table"><thead><tr><th>Canal</th><th>Contatos</th><th>Respostas</th><th>Taxa</th><th>Vendas</th></tr></thead><tbody>${
-    [...Object.keys(CANAIS), ...Object.keys(c).filter((k) => !CANAIS[k])].map((k) => { const n = nomeCanal(k); const x = c[k] || { mensagens: 0, respostas: 0, vendas: 0 }; return `<tr><td><span class="vx-ch">${esc(n)}</span><span class="bar"><i style="width:${(x.mensagens / max) * 100}%"></i></span></td><td>${num(x.mensagens)}</td><td>${num(x.respostas)}</td><td>${x.mensagens ? pct(x.respostas, x.mensagens).toLocaleString('pt-BR') + '%' : '—'}</td><td class="${x.vendas ? 'win' : ''}">${num(x.vendas)}</td></tr>`; }).join('')}</tbody></table>`;
-}
-function pintarOpps() {
-  const o = V.dados.oportunidades;
-  $('#vxOpps').innerHTML = o.length ? o.map((x) => `<li><div class="vx-av">${esc((x.nome || '?').trim()[0])}</div><div class="vx-on"><b title="${esc(x.nome)}">${esc(x.nome)}</b><small>${esc(x.categoria || '')} · ${esc(x.cidade)}</small></div>
-    <div class="vx-om"><span class="vx-stage">${esc(x.etapa)}</span>${x.previa ? '<span class="vx-badge">prévia pronta</span>' : ''}<small>${esc(x.canal ? nomeCanal((x.mercado && x.mercado !== 'br' ? x.mercado + ':' : '') + x.canal) : (MERC[x.mercado]?.nome || ''))} · ${quando(x.em)}</small></div></li>`).join('') : '<li class="vx-none">Quando alguém responder, a conversa aparece aqui.</li>';
-}
-function pintarDetalhe() {
-  const el = $('#vxDetail'); const c = V.sel && V.dados?.cidades.find((x) => x.cidade === V.sel);
-  if (!c) { el.hidden = true; return; }
-  const linha = (k, n, cls = '') => `<div class="${cls}"><dt>${n}</dt><dd>${num(c[k])}</dd></div>`;
-  el.hidden = false;
-  el.innerHTML = `<button class="vx-x" data-fechar="1" aria-label="Fechar">×</button><p class="vx-eyebrow"><i></i>${esc(c.uf || '')} · ${esc(REGIOES.find((r) => r.id === c.pais)?.nome || 'Outros')}</p><h3>${esc(c.cidade)}</h3>
-    <dl class="vx-dl">${linha('encontradas', 'Encontradas')}${linha('qualificadas', 'Qualificadas')}${linha('mensagens', 'Contatadas')}${linha('respostas', 'Responderam')}${linha('vendas', 'Vendas', c.vendas ? 'win' : '')}</dl>
-    <p class="vx-rate">Resposta <b>${c.mensagens ? pct(c.respostas, c.mensagens).toLocaleString('pt-BR') + '%' : '—'}</b> · Conversão <b>${c.mensagens ? pct(c.vendas, c.mensagens).toLocaleString('pt-BR') + '%' : '—'}</b></p>
-    ${c.categorias.length ? `<h4>Ramos mais encontrados</h4><ul class="vx-cats">${c.categorias.map((x) => `<li>${esc(x.n)} <small>${num(x.v)}</small></li>`).join('')}</ul>` : ''}
-    ${c.pos ? '' : '<p class="vx-sub">Sem posição no mapa para esta cidade.</p>'}`;
-}
-function pintarVazio() {
-  const el = $('#vxRegEmpty'); const d = V.dados; if (!d || V.regiao === 'mundo') { el.hidden = true; return; }
-  const tem = d.cidades.some((c) => naRegiao(c) && c.encontradas); const r = REGIOES.find((x) => x.id === V.regiao);
-  el.hidden = tem; el.innerHTML = `<b>${esc(r.nome)}</b><span>Nenhuma empresa prospectada aqui ainda. Quando o robô buscar nesta região, ela acende no mapa.</span>`;
-}
-
 /* ------------------------------------------------------------ mapa 3D */
 const Mapa = (() => {
   let ren, cena, cam, ctl, raiz, atlas, luzCv, luzTex, luzM, marcas = [], alvos = [], sats = [], voo = null, hover = null, pronto = false, rodando = false, caixa, ancora = null, meio = false;
