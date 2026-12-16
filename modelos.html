@@ -16,14 +16,14 @@
 <script src="js/site.js?v=1304"></script>
 <script src="js/pedido.js?v=1244"></script>
 <script src="js/jornada.js?v=1244"></script>
-<script src="js/site-pro.js?v=1244"></script>
+<script src="js/site-pro.js?v=1412"></script>
 <script src="js/signature.js?v=1241"></script>
 <script src="js/signature2.js?v=1224"></script>
 <script src="js/signature3.js?v=1225"></script>
-<script src="js/signature4.js?v=1304"></script>
+<script src="js/signature4.js?v=1412"></script>
 <script src="js/signature5.js?v=1240"></script>
 <script src="js/signature6.js?v=1240"></script>
-<script src="js/biblioteca.js?v=1240"></script>
+<script src="js/biblioteca.js?v=1412"></script>
 <script>
 /* PREMIUM PREVIEW LIBRARY: vitrine das prévias genéricas (js/biblioteca.js). Uma prévia por modelo e idioma:
    modelos.html?m=<modelo>&l=pt|en|es. Negócios de EXEMPLO (nome e fotos de banco), sem nota, avaliações ou números.
@@ -40,6 +40,7 @@
       h1: 'Webs Pro, con movimiento de cine.', p: 'Un modelo para cada sector. Tras la contratación, lo armamos con tu marca, tus fotos y tus servicios.', ver: 'Ver modelo', rod: 'Los nombres y fotos de estos modelos son de ejemplo. Las vistas previas son demostraciones.', fala: 'Hablar con Nexo', falaMsg: '¡Hola! Vi los modelos Pro de Nexo Digital y quiero saber más.' },
   }[lg];
   var esc = function (x) { return String(x || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  document.documentElement.lang = lg === 'pt' ? 'pt-BR' : lg;
   var lgQ = lg === 'pt' ? '' : '&l=' + lg;
   /* "teste com a sua logo": a logo e o nome ficam só neste navegador (sessionStorage), nada é enviado */
   var meu = {}; try { meu = JSON.parse(sessionStorage.getItem('nxMarca') || '{}'); } catch (e) {}
@@ -47,8 +48,10 @@
     var d = BIB.dados(key, lg, true, NEXO); if (meu.lg) d.lg = meu.lg; if (meu.n) d.n = meu.n;
     /* página inteira do modelo, marcada como demonstração, com uma barra para voltar e pedir o site */
     var html = BIB.html(key, d).replace('<meta name="robots"', '<meta name="x"');
-    var barra = '<div class="nx-barra" style="position:fixed;z-index:99;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:6px 6px 6px 16px;border-radius:99px;background:#000d;color:#fff;font:600 13px system-ui;backdrop-filter:blur(12px);border:1px solid #ffffff2a;white-space:nowrap;max-width:calc(100vw - 20px);overflow-x:auto">' +
-      '<a href="modelos.html' + (lg === 'pt' ? '' : '?l=' + lg) + '" style="color:#fff;text-decoration:none">' + TXT.volta + '</a><span class="nx-m" style="opacity:.6">' + TXT.demo + ' · ' + TXT.modelo + ' ' + M[key].vit + '</span>' +
+    var barra = '<style>@media(max-width:700px){.nx-barra .nx-m{display:none}}</style><div class="nx-barra" style="position:fixed;z-index:99;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:6px 6px 6px 16px;border-radius:99px;background:#000d;color:#fff;font:600 13px system-ui;backdrop-filter:blur(12px);border:1px solid #ffffff2a;white-space:nowrap;max-width:calc(100vw - 20px);overflow-x:auto">' +
+      '<a href="modelos.html' + (lg === 'pt' ? '' : '?l=' + lg) + '" style="color:#fff;text-decoration:none">' + TXT.volta + '</a>' +
+      BIB.LGS.map(function (x) { return x === lg ? '<b aria-current="true">' + x.toUpperCase() + '</b>' : '<a href="modelos.html?m=' + key + (x === 'pt' ? '' : '&l=' + x) + '" hreflang="' + x + '" style="color:#fff;opacity:.6;text-decoration:none;padding:7px 2px">' + x.toUpperCase() + '</a>'; }).join('') +
+      '<span style="opacity:.6">' + TXT.demo + '<span class="nx-m"> · ' + TXT.modelo + ' ' + M[key].vit + '</span></span>' +
       '<label style="cursor:pointer;border:1px solid #ffffff40;border-radius:99px;padding:7px 12px">' + (meu.lg ? TXT.troca : TXT.logo) + '<input type="file" accept="image/*" id="nxLogo" hidden></label>' +
       '<input id="nxNome" placeholder="' + TXT.nome + '" value="' + esc(meu.n) + '" style="width:150px;background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;color:#fff;padding:7px 12px;font:inherit">' +
       (meu.lg || meu.n ? '<button id="nxLimpa" type="button" style="background:none;border:0;color:#fff;opacity:.7;font:inherit;cursor:pointer">' + TXT.limpa + '</button>' : '') +

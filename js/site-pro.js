@@ -127,6 +127,9 @@ var LS_PRO = (function () {
     var flut = '<a class="pfab" href="' + WA + '"' + waExt + ' aria-label="WhatsApp">' + ICW + '</a>';
 
     var css = CSS.replace(/__BG__/g, T.bg).replace(/__BG2__/g, T.bg2).replace(/__INK__/g, T.ink).replace(/__AC__/g, ac).replace(/__AC2__/g, T.ac2).replace(/__FD__/g, "'" + T.fd + "'").replace(/__FDW__/g, T.fdw).replace(/__FB__/g, "'" + T.fb + "'");
+    /* letra larga no celular: o título encolhe até a palavra mais comprida caber (em espanhol "¿Hablamos?" e "Reparaciones" passavam da tela) */
+    var larg = { Syne: 1.2, Unbounded: .88 }[T.fd], maior = Math.max.apply(null, hw.map(function (w) { return w.length; }).concat(4));
+    if (larg) css += '@media(max-width:640px){.hero .hd{font-size:min(46px,calc((100vw - 44px)/' + (maior * larg).toFixed(2) + '))}.fx{font-size:min(56px,calc((100vw - 44px)/' + (10 * larg).toFixed(2) + '))}}';
     return '<!doctype html><html lang="' + ({ pt: 'pt-BR', en: 'en', es: 'es' })[LG] + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>' + esc(c.title) + '</title><meta name="description" content="' + esc(c.desc) + '">' + (opts.exported ? '' : '<meta name="robots" content="noindex">') +
       '<meta property="og:title" content="' + esc(c.title) + '"><meta property="og:description" content="' + esc(c.desc) + '"><meta property="og:image" content="' + esc(HP) + '"><meta name="theme-color" content="' + T.bg + '">' + c.favicon +
       '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?' + T.q + '&display=swap"><style>' + css + '</style>' +

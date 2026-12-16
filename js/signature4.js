@@ -57,6 +57,12 @@
       var N = d.n || cfg.def, T = cfg.t[g] || cfg.t.pt, W = wa(d, T.msg), K = cfg.k, dark = cfg.dark !== false;
       /* serviços reais do cliente (painel do dono ou cadastro) entram no lugar dos de demonstração */
       var SV = (d.sv || []).filter(function (x) { return x && x[0]; }).slice(0, 6); if (SV.length) T = Object.assign({}, T, { sv: SV.map(function (x) { return [x[0], x[1] || '']; }) }, d.svT ? { svT: d.svT } : {});
+      /* título, subtítulo e "sobre" do cliente (já no idioma da visita, ver js/idiomas.js) no lugar dos de exemplo; texto longo demais para o espaço fica de fora */
+      if (!d.demo) { var pp = {}, hl = String(d.hl || '').trim(), ab = String(d.ab || '').trim(), sb = String(d.sub || '').trim();
+        if (hl && hl.length <= (cfg.hero ? 34 : 60)) { var w = hl.split(/\s+/), q = Math.ceil(w.length / 2); pp.h = w.length > 1 ? [w.slice(0, q).join(' '), (/^\*/.test(T.h[1] || '') ? '*' : '') + w.slice(q).join(' ')] : cfg.hero ? T.h : [hl]; }
+        if (sb && sb.length <= 180) pp.p = sb;
+        if (ab && ab.length <= 280) pp.st = ab;
+        T = Object.assign({}, T, pp); }
       var bg = cfg.bg || (dark ? '#07080a' : '#f6f4ef'), fg = cfg.fg || (dark ? '#f3f1ec' : '#121212');
       var css = 'body{background:' + bg + ';color:' + fg + ';font:400 15px/1.55 ' + cfg.body + ',system-ui,sans-serif}' +
         '.nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:28px;padding:18px clamp(18px,3vw,44px);transition:background .4s,backdrop-filter .4s}.nav.sc{background:' + (dark ? '#07080acc' : '#f6f4efcc') + ';backdrop-filter:blur(14px)}.nav .lg{font:' + cfg.logoFont + ';letter-spacing:-.01em}.links{display:flex;gap:26px;font-size:13px;opacity:.85}' + (cfg.navCenter ? '.links{position:absolute;left:50%;transform:translateX(-50%);border:1px solid #ffffff26;border-radius:99px;padding:9px 22px;background:#ffffff0d;backdrop-filter:blur(10px)}' : '') + '.nav .r{margin-left:auto;display:flex;gap:10px;align-items:center}.pill{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:10px 20px;font-size:13px;font-weight:600;background:#fff;color:#111;transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s}@media(hover:hover){.pill:hover{transform:translateY(-2px);box-shadow:0 12px 30px -12px #0008}}.ghost{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:10px 20px;font-size:13px;font-weight:600;border:1px solid currentColor;color:inherit;background:#ffffff10;backdrop-filter:blur(6px)}' +
@@ -235,6 +241,9 @@
     var e = n.replace(/&(?!\w+;)/g, '&amp;').replace(/</g, '&lt;') + (d.ci ? ' · ' + String(d.ci).replace(/&/g, '&amp;').replace(/</g, '&lt;') : '');
     return h.replace(/(<body[^>]*>)/, function (m) { return m + '<h1 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">' + e + '</h1>'; });
   }
-  NX_SIG.page = function (key, d) { d = Object.assign({}, d, { pro: key }); var h = pg2(key, d); return h && typeof LSite !== 'undefined' && LSite.comMotion ? LSite.comMotion(comH1(h, d).replace('<body', '<body data-nxm="completo"')) : h; };
+  NX_SIG.page = function (key, d) { d = Object.assign({}, d, { pro: key });
+    /* fotos reais do cliente entram sozinhas nos modelos que aceitam foto */
+    if (!d.demo && !(d.fotos && d.fotos.length) && Array.isArray(d.ph)) d.fotos = d.ph.filter(function (u) { return typeof u === 'string' && u; });
+    var h = pg2(key, d); return h && typeof LSite !== 'undefined' && LSite.comMotion ? LSite.comMotion(comH1(h, d).replace('<body', '<body data-nxm="completo"')) : h; };
   NX_SIG.vsite = vsite; NX_SIG.IMG = IMG; // usados pelos nichos em signature5.js
 })();

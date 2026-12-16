@@ -211,6 +211,12 @@ var NX_BIB = (function () {
   var U = function (id) { return 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=1600&q=80'; };
   var VID = function (id) { return 'https://assets.mixkit.co/videos/' + id + '/' + id + '-720.mp4'; };
   /* dados da prévia genérica para o LSite.page (d.vit = vitrine: o botão chama a Nexo, nada de nota/avaliação) */
+  /* nome de exemplo no idioma da prévia, quando o do modelo só existe em português */
+  var NOME = {
+    en: { jasmim: 'Jasmine', ebano: 'Ebony', salao: 'Maison Belle', estetica: 'Sage Aesthetics', manicure: 'Lacquer & Co.', academia: 'Forge Training', pilates: 'Axis Pilates', petshop: 'Paws & Co.', veterinaria: 'Animal Life Vet', restaurante: 'Alma House', lanchonete: 'The Snack Spot', buffet: 'Celebra Catering', fisioterapia: 'Motion Physio', autoeletrica: 'Volt Auto Electric', lavajato: 'Gleam Car Wash', autoprodutos: 'Garage Pro', advocacia: 'Vieira & Lacerda Law', contabilidade: 'Balance Accounting', agronomia: 'Root Agro', moda: 'Atelier Street 9', otica: 'Lumen Optics', tatuagem: 'Inkwell Tattoo', janela: 'Olive House', letras: 'North Razor', leque: 'Atelier Lia', colunas: 'Linen & Co.', fatias: 'Raven Tattoo', ritmo: 'Vertex Training', zeca: "Zeca's Diner" },
+    es: { jasmim: 'Jazmín', salao: 'Maison Bella', estetica: 'Salvia Estética', academia: 'Forja Training', pilates: 'Eje Pilates', petshop: 'Patitas & Cía', lanchonete: 'El Rincón del Sándwich', buffet: 'Celebra Catering', fisioterapia: 'Movimiento Kinesiología', autoeletrica: 'Volt Electricidad', lavajato: 'Brillo Car Wash', autoprodutos: 'Garaje Pro', advocacia: 'Vieira & Lacerda Abogados', contabilidade: 'Balance Contable', agronomia: 'Raíz Agro', moda: 'Atelier Calle 9', otica: 'Lumen Óptica', tatuagem: 'Tinta China Tattoo', letras: 'Navaja Norte', leque: 'Atelier Lía', colunas: 'Lino & Cía', fatias: 'Cuervo Tattoo', zeca: 'El Sándwich de Zeca' }
+  };
+  Object.keys(NOME).forEach(function (g) { Object.keys(NOME[g]).forEach(function (k) { if (B[k] && B[k][g]) B[k][g].n = NOME[g][k]; }); });
   function dados(key, lg, cheio, tw) {
     var m = B[key], t = m[lg] || m.pt;
     if (m.sig) return { n: t.n, c: t.c, ci: CI[lg] || CI.pt, tw: tw, li: lg !== 'pt' ? lg : undefined, sig: key, demo: true }; // cidade de demonstração: mostra o mapa no modelo
