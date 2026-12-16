@@ -9,6 +9,15 @@ const whatsBotao = () => CFG.whatsVendas || phoneInfo(CFG.meuWhats).wa;
 
 const b64u = (buf) => Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
+/* usuário, 16/12: a prévia de R$ 500 também sai com o visual Premium/Pro; o Standard fica só para quem tem menos de 3 fotos, e só na América Latina.
+   Foto ruim: gravar pl:'s' no kit (sx) do lead. Link já criado antes desta regra fica como o cliente viu. Mesma regra em js/cambio.js. */
+export const POUCAS_FOTOS = 3;
+function visualStandard(l, d) {
+  if (l.linkPrevia && !l.visualNovo) return planoDe(l) === 'standard' && funil2(l);
+  if (d.pro || (l.mercado && l.mercado !== 'br')) return false; // este robô só atende o Brasil
+  return new Set([...(d.ph || []), ...(d.ft || [])]).size < POUCAS_FOTOS;
+}
+
 export function siteData(l, extra = {}) {
   const d = { n: l.nome, c: l.categoria, ci: l.cidade, t: l.telefone, a: (l.endereco || '').replace(/, Brasil$|, \d{5}-\d{3}/g, ''), r: l.rating, u: l.reviews };
   if (/cid=/.test(l.maps || '')) d.m = l.maps;
@@ -21,7 +30,7 @@ export function siteData(l, extra = {}) {
   // kit do banco de mídia: logo (lg), serviços com preço (sv), slogan real (hl), subtítulo (sub), Instagram (ig)
   if (l.sx) Object.entries(l.sx).forEach(([k, v]) => { if (v !== '' && v != null && !(Array.isArray(v) && !v.length)) d[k] = v; });
   // modelo Standard (site simples): só para quem entrou no funil novo; quem já ouviu "design com animações" continua no Premium
-  if (planoDe(l) === 'standard' && funil2(l)) d.pl = 's';
+  if (!d.pl && visualStandard(l, d)) d.pl = 's';
   return { ...d, ...extra };
 }
 
@@ -45,6 +54,7 @@ export async function encurtar(url) {
 const naoViu = (l) => /^ig_(fila|oi|abertura|pitch|dor)$/.test(l.etapa || '');
 export async function linkPrevia(l) {
   if (l.linkPrevia && (l.linkW === whatsBotao() || !naoViu(l))) return l.linkPrevia;
+  if (!l.linkPrevia) l.visualNovo = true;
   l.linkPrevia = await encurtar(linkLongo(l)); l.linkW = whatsBotao();
   return l.linkPrevia;
 }

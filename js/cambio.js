@@ -17,8 +17,8 @@
      Mesma regra de bot/src/plano.js: mude as duas juntas. "plano" no lead = escolha manual. */
   const PLANOS = {
     /* promoção de Natal e Ano Novo (usuário, 12/12): R$ 499 até 31/12/2026 */
-    standard: { id: 'standard', nome: 'Standard', brl: new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10) <= '2026-12-31' ? 499 : 500, desc: 'Site simples e elegante: serviços, galeria, WhatsApp e Instagram, contatos e SEO básico.' },
-    premium: { id: 'premium', nome: 'Premium', brl: 1127, desc: 'Design exclusivo: abertura cinematográfica, animações, serviços interativos e experiência refinada no celular.' },
+    standard: { id: 'standard', nome: 'Standard', brl: new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10) <= '2026-12-31' ? 499 : 500, desc: 'Visual Premium ou Pro pronto, com as fotos, os serviços e as cores do cliente.' },
+    premium: { id: 'premium', nome: 'Premium', brl: 1127, desc: 'Feito sob medida: vídeo no topo, textos e seções próprios e mais ajustes.' },
   };
   /* usuário, 12/12: Premium só para empresas grandes e ramos de alto valor; negócio pequeno é Standard (igual bot/src/plano.js) */
   const CAT_PREMIUM = /log[ií]stic|transportador|transporte de cargas|frete|armaz[eé]m|distribuidor|atacad|ind[uú]stria|agro|agr[ií]col|agr[oô]nom|fazenda|cooperativa|m[aá]quinas agr|contabil|cont[aá]bil|contador|auditoria|advoca|advogad|construtora|incorporadora|imobili|arquitet|engenharia|hotel|resort|concession[aá]ria|joalheri|cl[ií]nica m[eé]dica|hospital|cirurg|odonto|dentist|dermato|harmoniza/i;
@@ -45,7 +45,14 @@
   const planosDoMercado = (m, l) => (m === 'br' ? ['standard', 'premium'] : ['premium']);
   /* modelo visual do site: quem foi abordado antes de 12/12 ouviu "design com animações" e continua no Premium */
   const CORTE_FUNIL2 = '2026-12-12T00:00:00Z';
+  /* usuário, 16/12: visual Premium/Pro também no plano de R$ 500; Standard só com menos de 3 fotos e só na América Latina. Prévia criada antes fica como o cliente viu. Mesma regra em bot/src/site-link.js */
+  const LATAM = [...SUL, 'MXN', 'GTQ', 'HNL', 'NIO', 'CRC', 'PAB', 'DOP'], ehLatam = (l) => { const m = mercadoDe(l); return m === 'br' || (m === 'es' && (LATAM.includes(moedaDe(l)) || ehSul(l))); };
   function modeloSite(l) {
+    const sx = l.sx || {};
+    if ((l.short || l.linkPrevia || l.stage === 'convertido') && !l.visualNovo) return modeloAntigo(l);
+    return !sx.pro && ehLatam(l) && new Set([...(l.fotos || []), ...(sx.ph || []), ...(sx.ft || [])]).size < 3 ? 'standard' : 'premium';
+  }
+  function modeloAntigo(l) {
     if (planoDe(l) !== 'standard') return 'premium';
     const ini = l.igInicio || l.abordadoEm || l.lastContact;
     return l.produto === 'standard' || l.funil2 || !ini || ini >= CORTE_FUNIL2 ? 'standard' : 'premium';

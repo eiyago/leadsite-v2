@@ -95,8 +95,8 @@ export const cta = () => pick(M2)();
 
 /* o que cada plano inclui — só o que o gerador de sites faz de verdade */
 const INCLUI = {
-  standard: ['Apresentação profissional dos serviços.', 'Galeria de fotos e avaliações de clientes.', 'Botão direto para o WhatsApp e para o Instagram.', 'Localização, horários e informações de contato.', 'Abertura animada e movimento em toda a página.', 'Otimização básica para o Google e adaptação para celulares.', 'Painel do dono com visitas e cliques no WhatsApp.', 'Site em português, espanhol e inglês, sem custo a mais.'],
-  premium: ['Design exclusivo, com abertura cinematográfica e animações suaves.', 'Serviços interativos: o cliente toca no que quer e a mensagem já sai pronta no WhatsApp.', 'Galeria de fotos e avaliações reais do Google.', 'Localização, horários e informações de contato.', 'Otimização para o Google e experiência refinada no celular.', 'Painel do dono com visitas e cliques no WhatsApp.', 'Site em português, espanhol e inglês, sem custo a mais.'],
+  standard: ['Serviços em destaque: o cliente toca no que quer e a mensagem já sai pronta no WhatsApp.', 'Galeria de fotos e avaliações de clientes.', 'Botão direto para o WhatsApp e para o Instagram.', 'Localização, horários e informações de contato.', 'Abertura animada e movimento em toda a página.', 'Otimização básica para o Google e adaptação para celulares.', 'Painel do dono com visitas e cliques no WhatsApp.', 'Site em português, espanhol e inglês, sem custo a mais.'],
+  premium: ['Design feito sob medida, com vídeo na abertura e animações suaves.', 'Textos e seções próprios para a empresa, com mais ajustes até ficar do jeito de vocês.', 'Serviços interativos: o cliente toca no que quer e a mensagem já sai pronta no WhatsApp.', 'Galeria de fotos e avaliações reais do Google.', 'Localização, horários e informações de contato.', 'Otimização para o Google e experiência refinada no celular.', 'Painel do dono com visitas e cliques no WhatsApp.', 'Site em português, espanhol e inglês, sem custo a mais.'],
 };
 const lista = (l) => INCLUI[planoDe(l)].map((x) => '✅ ' + x).join('\n');
 const M3 = [
