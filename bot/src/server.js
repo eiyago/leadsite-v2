@@ -324,7 +324,8 @@ export function iniciarServidor() {
       const cidades = (url.searchParams.get('cidades') || '').split(';').map((x) => x.trim()).filter(Boolean);
       const rodadas = Math.min(3, Number(url.searchParams.get('rodadas')) || 1);
       if (!cidades.length) return send({ ok: false, erro: 'informe ?cidades=A, UF;B, UF' }, 400);
-      minerarBrasil(cidades, rodadas); return send({ ok: true, cidades, rodadas });
+      const categorias = (url.searchParams.get('categorias') || '').split(';').map((x) => x.trim()).filter(Boolean).slice(0, 6);
+      minerarBrasil(cidades, rodadas, categorias); return send({ ok: true, cidades, rodadas, categorias });
     }
     if (req.method === 'POST' && url.pathname === '/pausar') { DB.setMeta('pausado', true); DB.setMeta('retomarEm', null); return send({ ok: true }); }
     if (req.method === 'POST' && url.pathname === '/retomar') { DB.setMeta('pausado', false); return send({ ok: true }); }

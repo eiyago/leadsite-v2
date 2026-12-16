@@ -57,10 +57,10 @@ const temInsta = (l) => /instagram\.com\//i.test(l.site || '');
 const encaixa = (l) => ['quente', 'morno'].includes(l.temp) && l.siteTipo !== 'tem' && (l.mobile || temInsta(l));
 const canalDe = (l) => (l.mobile ? 'whatsapp' : 'instagram');
 
-async function minerar(cidadeForcada) {
+async function minerar(cidadeForcada, catForcada) {
   const cidade = cidadeForcada || cidadeAtual();
-  const cat = CFG.categorias[DB.meta.catIdx % CFG.categorias.length];
-  DB.setMeta('catIdx', DB.meta.catIdx + 1);
+  const cat = catForcada || CFG.categorias[DB.meta.catIdx % CFG.categorias.length];
+  if (!catForcada) DB.setMeta('catIdx', DB.meta.catIdx + 1);
   log(`⛏️  Minerando "${cat}" em ${cidade}…`);
   const achados = await buscar(cat, cidade, 60);
   let novos = 0;
@@ -515,9 +515,10 @@ export function ligar() {
 }
 
 /* mineração extra em várias cidades do Brasil (pedido do usuário: liberdade geográfica) */
-export async function minerarBrasil(cidades, rodadas = 1) {
+/* categorias: ramos escolhidos na hora (ex.: os de Premium), no lugar do rodízio normal */
+export async function minerarBrasil(cidades, rodadas = 1, categorias = []) {
   let n = 0;
-  for (const c of cidades) for (let i = 0; i < rodadas; i++) { try { n += (await minerar(c)) || 0; } catch (e) { log("[brasil] " + c + ": " + e.message); } }
+  for (const c of cidades) for (let i = 0; i < (categorias.length || rodadas); i++) { try { n += (await minerar(c, categorias[i])) || 0; } catch (e) { log("[brasil] " + c + ": " + e.message); } }
   log("🇧🇷 Mineração Brasil concluída em " + cidades.length + " cidades");
   return n;
 }
