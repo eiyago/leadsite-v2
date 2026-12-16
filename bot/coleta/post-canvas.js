@@ -53,7 +53,7 @@
     if (s.cta) add(170, (yy) => { x.font = `800 46px ${F}`; const w = x.measureText(s.cta).width + 112; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(96, yy + 30, w, 128, 64); x.fill(); x.fillStyle = '#3628f9'; x.textBaseline = 'middle'; x.fillText(s.cta, 152, yy + 95); });
     const top = Math.max(200, (H - y) / 2 + 20);
     blocos.forEach(([by, fn]) => fn(top + by));
-    if (s.rodape !== false && i === n - 1) { x.fillStyle = 'rgba(244,245,255,.6)'; x.font = `700 26px ${F}`; x.textBaseline = 'alphabetic'; x.fillText('@nexo.digitallco', 96, H - 70); x.textAlign = 'right'; x.fillText('Nexo Digital', W - 96, H - 70); x.textAlign = 'left'; }
+    if (s.rodape !== false && i === n - 1) { x.fillStyle = 'rgba(244,245,255,.6)'; x.font = `700 26px ${F}`; x.textBaseline = 'alphabetic'; x.fillText('@nexo.digitallbr', 96, H - 70); x.textAlign = 'right'; x.fillText('Nexo Digital', W - 96, H - 70); x.textAlign = 'left'; }
     return new Promise((r) => c.toBlob(r, 'image/jpeg', .93));
   }
   const S = window.SLIDES || [];

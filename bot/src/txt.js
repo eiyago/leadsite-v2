@@ -74,7 +74,7 @@ export function acharNumero(msgs) {
 const FASE = { oi: 'inicio', abertura: 'inicio', apresenta: 'inicio', pitch: 'previa', dor: 'previa', valor: 'previa', explica: 'preco', preco: 'preco', objecao: 'preco', fu1: 'condicao', fu2: 'condicao', fu3: 'condicao', confirma: 'fechar' };
 export const faseDe = (l) => FASE[l.igFase || (String(l.etapa).match(/^ig_(\w+)$/) || [])[1]] || (l.fu ? 'condicao' : '');
 /* saudação automática de empresa costuma trazer o WhatsApp da loja: isso NÃO é o cliente passando o número */
-const SAUDACAO = /muito bem.?vind|feliz(es)? com (o )?seu contato|respostas r[aá]pidas|como podemos (te )?ajudar|para agendamentos|agora estamos fechados|(agradece|obrigad[oa] pel)[ao]s? (o )?(seu |sua )?(contato|mensagem)|nexo.digitallco/i;
+const SAUDACAO = /muito bem.?vind|feliz(es)? com (o )?seu contato|respostas r[aá]pidas|como podemos (te )?ajudar|para agendamentos|agora estamos fechados|(agradece|obrigad[oa] pel)[ao]s? (o )?(seu |sua )?(contato|mensagem)|nexo.digitall(?:co|br)/i;
 /* conversa lida do direct ({insta, nome, msgs do cliente}) → o que fazer com ela */
 export function lerDirect(c, leads) {
   const h = (x) => (String(x || '').match(/instagram\.com\/([^/?#]+)/i) || [])[1]?.toLowerCase();

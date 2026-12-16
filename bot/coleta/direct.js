@@ -21,7 +21,7 @@
     await D(2500);
     if (!location.pathname.startsWith('/direct/t/') || location.pathname === antes) { out.push({ nome, erro: 'não abriu' }); continue; }
     const esq = (linhas()[0]?.e || alvo.e).getBoundingClientRect().right;
-    const insta = ([...document.querySelectorAll('a[href]')].filter((a) => a.getBoundingClientRect().left > esq - 5).map((a) => (a.getAttribute('href').match(/^\/([\w.]+)\/?$/) || [])[1]).find((h) => h && !/^(direct|explore|reels|nexo\.digitallco)$/.test(h))) || '';
+    const insta = ([...document.querySelectorAll('a[href]')].filter((a) => a.getBoundingClientRect().left > esq - 5).map((a) => (a.getAttribute('href').match(/^\/([\w.]+)\/?$/) || [])[1]).find((h) => h && !/^(direct|explore|reels|nexo\.digitall(?:co|br))$/.test(h))) || '';
     const b = [...document.querySelectorAll('div[dir=auto]')].filter((e) => e.innerText && !e.querySelector('div[dir=auto]')).map((e) => ({ r: e.getBoundingClientRect(), t: e.innerText.trim() })).filter((x) => x.r.left > esq && x.r.width);
     const dir = innerWidth - 80; // as nossas mensagens encostam na direita
     out.push({ insta, nome, msgs: b.filter((x) => x.r.right < dir).map((x) => x.t.slice(0, 500)).slice(-8) });
