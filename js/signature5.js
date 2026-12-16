@@ -23,10 +23,17 @@
   /* N(key, nome demo, estilo, cor, ação, textos {pt,en,es}: k=categoria, h=título (* = itálico), p, st, sv[4], band, fim, glT, glP, gl[3]) */
   /* nichos com vídeo no topo (sig/v/kf-*.mp4 e sig/v/hd/kf-*.mp4); os outros usam foto em movimento */
   var COM_VIDEO = { salao: 1, estetica: 1, academia: 1, restaurante: 1, pizzaria: 1, oficina: 1 };
+  /* botão com texto branco: escurece a cor da marca só até dar contraste de leitura (4,5:1) */
+  function legivel(c) {
+    var v = /^#[0-9a-f]{6}$/i.test(c) && [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }); if (!v) return c;
+    var lum = function (a) { a = a.map(function (x) { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; };
+    for (var i = 0; i < 30 && 1.05 / (lum(v) + .05) < 4.6; i++) v = v.map(function (x) { return Math.round(x * .96); });
+    return '#' + v.map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
   function N(key, def, est, cor, acao, img, T, extra) {
     var e = F[est], t = {};
     ['pt', 'en', 'es'].forEach(function (g) { var a = A[acao][g], x = T[g]; t[g] = { nav: a.nav, cta: a.cta, b1: a.b1, b2: a.b2, svT: x.svT || a.svT, msg: a.msg, k: x.k, h: x.h, p: x.p, st: x.st, sv: x.sv, band: x.band, fim: x.fim, glT: x.glT, glP: x.glP, gl: x.gl }; });
-    var css = '.pill{background:' + cor + ';color:' + (extra && extra.ink || '#fff') + '}.hc h1 em{color:' + (extra && extra.emc || (e.dark ? cor : 'color-mix(in srgb,' + cor + ' 38%,#fff)')) + '}' + (e.dark ? '' : '.nav:not(.sc){color:#fff}.hs .ghost{color:#fff}') + (e.css || '');
+    var css = '.pill{background:' + (extra && extra.ink ? cor : legivel(cor)) + ';color:' + (extra && extra.ink || '#fff') + '}.hc h1 em{color:' + (extra && extra.emc || (e.dark ? cor : 'color-mix(in srgb,' + cor + ' 38%,#fff)')) + '}' + (e.dark ? '' : '.nav:not(.sc){color:#fff}.hs .ghost{color:#fff}') + (e.css || '');
     NX_SIG.add(key, NX_SIG.vsite({ def: def, k: 'kf-' + img, gal: [img + '-1', img + '-2', img + '-3'], img: !(extra && extra.video) && !COM_VIDEO[key], glow: cor, dark: e.dark, bg: e.bg, fg: e.fg, body: e.body, fonts: e.fonts, logoFont: e.logoFont, h1: e.h1, em: e.em, h2: e.h2, stFont: e.stFont, cardT: e.cardT, bandFont: e.bandFont, mqFont: e.mqFont, shade: e.shade,
       heroPos: 'left:clamp(18px,5vw,80px);bottom:clamp(40px,10vh,96px);max-width:min(760px,88vw)', css: css, mcss: '.hc h1{font-size:clamp(46px,12.5vw,76px)}', t: t }));
   }

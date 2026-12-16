@@ -97,6 +97,10 @@ export async function salvarMidia(id, k = {}) {
   if (fotos.length) { if (tags.some(Boolean)) sx.ft = tags; else delete sx.ft; } // tipo de cada foto: ambiente, fachada, trabalho, pessoa, produto, texto
   if (k.servicos?.length) sx.sv = k.servicos.slice(0, 8).map((s) => [String(s[0]).slice(0, 60), String(s[1] || '').slice(0, 140), s[2] ? String(s[2]).slice(0, 20) : '']);
   if (k.slogan) sx.hl = String(k.slogan).slice(0, 80);
+  /* idiomas do site (usuário, 16/12: bônus grátis). idiomas: ['es','en'] troca a lista; traducoes: { en: { hl, sub, ab, sv: [[nome, descrição, preço]] } } traduz os textos do cliente */
+  const LG = ['pt', 'es', 'en'];
+  if (Array.isArray(k.idiomas)) sx.ls = k.idiomas.filter((x) => LG.includes(x));
+  if (k.traducoes && typeof k.traducoes === 'object') { sx.tr = { ...(sx.tr || {}) }; for (const g of LG) { const q = k.traducoes[g]; if (!q) continue; const o = {}; for (const [c, n] of [['hl', 80], ['sub', 160], ['ab', 600], ['c', 60]]) if (q[c]) o[c] = String(q[c]).slice(0, n); if (Array.isArray(q.sv) && q.sv.length) o.sv = q.sv.slice(0, 8).map((s) => [String(s[0] || '').slice(0, 60), String(s[1] || '').slice(0, 140), s[2] ? String(s[2]).slice(0, 20) : '']); sx.tr[g] = o; } }
   if (k.sub) sx.sub = String(k.sub).slice(0, 180);
   if (k.instagram) sx.ig = String(k.instagram).replace(/^@/, '');
   /* equipe real: [{nome, cargo, especialidade, bio, foto}] — foto baixada para o banco, nunca inventada */

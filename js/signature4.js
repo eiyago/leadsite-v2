@@ -174,6 +174,9 @@
     var h = pg0(key, d); d = d || {};
     if (!h || h.indexOf('class="fq"') >= 0 || h.indexOf('class="nxc"') >= 0) return h;
     var g = d.li === 'en' || d.li === 'es' ? d.li : 'pt', ac = (h.match(/--ac:\s*(#[0-9a-fA-F]{3,8})/) || [])[1] || '#d9b46a';
+    /* este bloco tem fundo escuro e o botão tem letra escura: cor de marca escura sumiria, então clareia */
+    var lz = (function (c) { c = c.slice(1); if (c.length < 6) c = c.replace(/./g, '$&$&'); return [0, 2, 4].reduce(function (s, i, k) { return s + Math.pow(parseInt(c.substr(i, 2), 16) / 255, 2.2) * [.2126, .7152, .0722][k]; }, 0); })(ac);
+    if (lz < .2) ac = lz < .03 ? '#f2f2f0' : 'color-mix(in srgb,' + ac + ' 45%,#fff)';
     var W = H.wa(d, ({ pt: 'Olá! Vi o site e gostaria de mais informações.', en: 'Hi! I saw the website and would like more information.', es: '¡Hola! Vi el sitio y quiero más información.' })[g]);
     var sv = (d.sv || []).filter(function (x) { return x && x[0] && h.indexOf(esc(x[0])) < 0; }).slice(0, 8);
     var body = (sv.length ? '<section class="sp"><h2 class="rv" style="font:XXH2">' + esc(d.svT || SVT[g]) + '</h2><ol class="svl">' + sv.map(function (x, i) { return '<li class="rv" style="--d:' + i * 90 + '"><b>' + esc(x[0]) + '</b><span>' + esc(x[1] || '') + '</span></li>'; }).join('') + '</ol></section>' : '') +
@@ -226,6 +229,12 @@
   };
   /* Nexo Signature Motion completa em todo modelo Signature (motor em js/site.js) */
   var pg2 = NX_SIG.page;
-  NX_SIG.page = function (key, d) { d = Object.assign({}, d, { pro: key }); var h = pg2(key, d); return h && typeof LSite !== 'undefined' && LSite.comMotion ? LSite.comMotion(h.replace('<body', '<body data-nxm="completo"')) : h; };
+  /* topo sem <h1> (nome em letras soltas ou em slides): o Google e o leitor de tela recebem o nome do negócio como título */
+  function comH1(h, d) {
+    if (/<h1[\s>]/.test(h)) return h; var n = String(d.n || (h.match(/<title>([^<]*)/) || [])[1] || '').trim(); if (!n) return h;
+    var e = n.replace(/&(?!\w+;)/g, '&amp;').replace(/</g, '&lt;') + (d.ci ? ' · ' + String(d.ci).replace(/&/g, '&amp;').replace(/</g, '&lt;') : '');
+    return h.replace(/(<body[^>]*>)/, function (m) { return m + '<h1 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">' + e + '</h1>'; });
+  }
+  NX_SIG.page = function (key, d) { d = Object.assign({}, d, { pro: key }); var h = pg2(key, d); return h && typeof LSite !== 'undefined' && LSite.comMotion ? LSite.comMotion(comH1(h, d).replace('<body', '<body data-nxm="completo"')) : h; };
   NX_SIG.vsite = vsite; NX_SIG.IMG = IMG; // usados pelos nichos em signature5.js
 })();

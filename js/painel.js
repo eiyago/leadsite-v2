@@ -80,8 +80,17 @@
     const dif = (x, y) => { if (!y) return '<em>Sem período anterior para comparar</em>'; const p = Math.round((x - y) / y * 100); return `<em class="${p > 0 ? 'up' : p < 0 ? 'dn' : ''}"><i>${p > 0 ? '▲ ' : p < 0 ? '▼ ' : ''}${Math.abs(p)}%</i> ${p ? 'contra' : 'igual a'} os ${dias} dias anteriores</em>`; };
     const melhor = r.dias.reduce((x, y) => (y.v > x.v ? y : x), r.dias[0]), hoje = r.dias[r.dias.length - 1];
     const barras = (l) => { const t = l.filter((x) => x[1]).sort((x, y) => y[1] - x[1]), mx = Math.max(1, ...t.map((x) => x[1])), s = t.reduce((q, x) => q + x[1], 0); return t.length ? `<div class="hb">${t.map((x) => `<div><span>${esc(x[0])}</span><span>${nf(x[1])} <small class="mut">(${Math.round(x[1] / s * 100)}%)</small></span><u><i style="width:${x[1] / mx * 100}%"></i></u></div>`).join('')}</div>` : '<p class="vazio">Ainda sem registros neste período.</p>'; };
+    /* leitura em palavras (data-storytelling): o que os números dizem e um próximo passo. Só com 20 visitas ou mais, para não tirar conclusão de pouco dado */
+    const leitura = () => {
+      if (v < 20) return '';
+      const ori = Object.entries(r.origem).sort((x, y) => y[1] - x[1])[0], h = r.horas.indexOf(Math.max(...r.horas)), taxa = Math.round(c / v * 100);
+      const fato = `${ori && ori[1] ? `A maior parte das visitas veio de <b>${esc(ORI[ori[0]] || ori[0])}</b>, e o` : 'O'} horário mais movimentado foi das <b>${h}h às ${h + 1}h</b>. A cada 100 visitas, <b>${nf(taxa)}</b> ${taxa === 1 ? 'virou' : 'viraram'} contato.`;
+      const passo = !c ? 'Ninguém tocou no WhatsApp ainda. Confira em Editar site se o número está certo e deixe seus principais serviços no começo.' : v0 >= 20 && v < v0 * .8 ? 'As visitas caíram. Poste o link do site nos Stories e confira se ele está na bio e no perfil do Google.' : `Responda rápido nesse horário e poste um pouco antes das ${h}h.`;
+      return `<div class="aviso"><p><b>O que os números dizem.</b> ${fato}<br><b>Próximo passo:</b> ${passo}</p></div>`;
+    };
     $('#n').innerHTML = `${r.inicial && !DEMO ? '<div class="aviso"><p><b>Você ainda usa a senha inicial.</b> Crie a sua para que só você possa mexer no site.</p><button class="bt p" id="cria">Criar minha senha</button></div>' : ''}
       ${v ? '' : '<div class="aviso"><p><b>Nenhuma visita neste período.</b> Coloque o link do site no Instagram, no WhatsApp e no perfil do Google.</p><button class="bt p" id="cp">Copiar link do site</button></div>'}
+      ${leitura()}
       <div class="kp"><div class="card"><span>Visitas</span><b>${nf(v)}</b>${dif(v, v0)}</div><div class="card"><span>Contatos</span><b>${nf(c)}</b>${dif(c, c0)}</div>
       <div class="card"><span>Contatos a cada 100 visitas</span><b>${v ? nf(Math.round(c / v * 100)) : '–'}</b><em>WhatsApp e ligações</em></div><div class="card"><span>Visitas hoje</span><b>${nf(hoje.v)}</b><em>${melhor.v ? `Melhor dia: ${data(melhor.d)}, com ${nf(melhor.v)}` : 'Contando desde ' + data(r.desde)}</em></div></div>
       <div class="gr"><section class="card w6"><h2>Visitas e contatos por dia</h2><div class="leg"><span><i style="background:var(--v)"></i>Visitas</span><span><i style="background:var(--c)"></i>Contatos</span></div><div class="plot" id="g1"></div>

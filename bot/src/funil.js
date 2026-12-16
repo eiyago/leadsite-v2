@@ -95,8 +95,8 @@ export const cta = () => pick(M2)();
 
 /* o que cada plano inclui — só o que o gerador de sites faz de verdade */
 const INCLUI = {
-  standard: ['Apresentação profissional dos serviços.', 'Galeria de fotos e avaliações de clientes.', 'Botão direto para o WhatsApp e para o Instagram.', 'Localização, horários e informações de contato.', 'Abertura animada e movimento em toda a página.', 'Otimização básica para o Google e adaptação para celulares.', 'Painel do dono com visitas e cliques no WhatsApp.'],
-  premium: ['Design exclusivo, com abertura cinematográfica e animações suaves.', 'Serviços interativos: o cliente toca no que quer e a mensagem já sai pronta no WhatsApp.', 'Galeria de fotos e avaliações reais do Google.', 'Localização, horários e informações de contato.', 'Otimização para o Google e experiência refinada no celular.', 'Painel do dono com visitas e cliques no WhatsApp.'],
+  standard: ['Apresentação profissional dos serviços.', 'Galeria de fotos e avaliações de clientes.', 'Botão direto para o WhatsApp e para o Instagram.', 'Localização, horários e informações de contato.', 'Abertura animada e movimento em toda a página.', 'Otimização básica para o Google e adaptação para celulares.', 'Painel do dono com visitas e cliques no WhatsApp.', 'Site em português, espanhol e inglês, sem custo a mais.'],
+  premium: ['Design exclusivo, com abertura cinematográfica e animações suaves.', 'Serviços interativos: o cliente toca no que quer e a mensagem já sai pronta no WhatsApp.', 'Galeria de fotos e avaliações reais do Google.', 'Localização, horários e informações de contato.', 'Otimização para o Google e experiência refinada no celular.', 'Painel do dono com visitas e cliques no WhatsApp.', 'Site em português, espanhol e inglês, sem custo a mais.'],
 };
 const lista = (l) => INCLUI[planoDe(l)].map((x) => '✅ ' + x).join('\n');
 const M3 = [
@@ -144,12 +144,13 @@ const OLHAR = (l) => [
   'A primeira tela: é o que o cliente vê nos primeiros segundos, já com a marca de vocês.',
   l.avaliacoes?.length ? 'As avaliações reais do Google, que ajudam quem ainda não conhece vocês a confiar.' : l.sx?.sv?.length ? 'Os serviços, organizados pra pessoa entender tudo sem precisar perguntar.' : l.fotos?.length ? 'As fotos de vocês, com o destaque que merecem.' : '',
   'O botão do WhatsApp: toque nele e veja como o cliente chega até vocês.',
+  'O botão de idioma: o site também abre em espanhol e inglês, de presente.',
 ].filter(Boolean);
 export const previa = (l, k) => {
   const pontos = OLHAR(l);
   return `${pick([`A prévia do site ${da(l)} *${l.nome}* ficou pronta`, `Terminei a prévia do site ${da(l)} *${l.nome}*`])}${k ? `:\n${k}` : '.'}
 
-Abre pelo celular e repara em ${pontos.length === 3 ? 'três' : 'duas'} coisas:
+Abre pelo celular e repara em ${['', 'uma coisa', 'duas coisas', 'três coisas', 'quatro coisas'][pontos.length] || 'alguns pontos'}:
 ${pontos.map((x, i) => `${i + 1}. ${x}`).join('\n')}
 
 É uma prévia: cores, textos e fotos a gente ajusta com vocês.
@@ -362,6 +363,12 @@ const OBJECAO = {
 
 Quer que eu explique alguma parte?`],
   socio: [() => 'Claro, faz sentido decidirem juntos. Quer que eu escreva um resumo curto, com a prévia e o valor, pra você encaminhar?'],
+  /* novas (usuário, 16/12): direto ao ponto, sem número nem promessa inventada */
+  site: [(l) => `Ótimo, então você já sabe como ele faz diferença. Vamos comparar sem compromisso: eu monto uma prévia ${da(l)} *${l.nome}*, você abre as duas no celular, lado a lado, e fica com a que preferir mostrar pro cliente. Combinado?`],
+  retorno: [() => 'Não vou te prometer número, porque ninguém sério consegue. O que eu te dou é como medir: o painel mostra as visitas e os cliques no WhatsApp, então você vê o que o site está fazendo.\n\nVer isso te ajudaria a decidir?'],
+  tentei: [() => 'Chato isso, e faz sentido ter cuidado. Por isso aqui você vê o site primeiro e só paga se quiser colocar no ar.\n\nO que deu errado da outra vez, pra eu não repetir?'],
+  tempo: [() => 'Justamente por isso quem faz o trabalho sou eu. Só preciso do seu ok pra usar as fotos do Instagram, e você vê o resultado no celular.\n\nPosso começar?'],
+  material: [() => 'Não precisa mandar nada. Começo com as fotos públicas do Instagram e do Google, e depois você troca o que quiser.\n\nPosso seguir assim?'],
   morna: [(l) => `O que você mudaria pra ele ficar perfeito pra *${l.nome}*? Ajustamos tudo antes de publicar.`],
 };
 export const TIPOS_OBJECAO = Object.keys(OBJECAO);
@@ -425,7 +432,7 @@ const PRECO = [
 ];
 export const preco = (l) => funil2(l) ? (viuPrevia(l) ? investimento(l) : pick(PRECO_F2)(l)) : pick(painelAparte(l) ? PRECO_PAINEL : tabelaNova(l) ? PRECO_N : PRECO)(l);
 
-export const tipoObjecao = (t) => (/s[oó]ci[oa]|espos|marid|mulher|fam[ií]lia|ver com/i.test(t) ? 'socio' : /caro|barat|desconto|dinheiro|apertad|condi/i.test(t) ? 'caro' : 'pensar');
+export const tipoObjecao = (t) => (/j[aá] (tentei|paguei|contratei|fiz)|me enrol|n[aã]o deu certo/i.test(t) ? 'tentei' : /sem tempo|corrid|ocupad/i.test(t) ? 'tempo' : /n[aã]o tenho (foto|logo|material)/i.test(t) ? 'material' : /retorno|resultado|traz cliente|vale a pena|funciona mesmo/i.test(t) ? 'retorno' : /s[oó]ci[oa]|espos|marid|mulher|fam[ií]lia|ver com/i.test(t) ? 'socio' : /caro|barat|desconto|dinheiro|apertad|condi/i.test(t) ? 'caro' : 'pensar');
 export const objecao = (l, tipo) => pick(OBJECAO[tipo] || OBJECAO.pensar)(l);
 
 /* follow-up 1 — mesmo dia (ou manhã seguinte): a promoção de R$150 */

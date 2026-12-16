@@ -73,6 +73,24 @@ O site não pode ser só bonito: precisa reduzir o risco percebido e levar a uma
 
 Sem urgência falsa, sem prazo, garantia, preço ou resultado inventado. Cada seção precisa ajudar na decisão; se não ajuda, sai.
 
+## Sites de referência abertos em 16/12/2026
+
+Servem para inspiração e para ferramentas prontas. Não copiar layout, texto nem imagem de ninguém. O que entra no site de um cliente precisa ter licença livre, conferida na hora.
+
+| Uso | Onde olhar |
+|---|---|
+| Ícones | Lucide (já em uso, ISC), Hugeicons (6 mil grátis, MIT), Iconsax, Neat Icons, Isocons (isométricos) |
+| Fontes | Fontshare, além do Google Fonts |
+| Fundos e texturas | backgrounds.supply, gradient-lab.com, playgrnd.tools (roda no navegador, sem conta) |
+| Seções e componentes | component.gallery, cta.gallery, checklist.design, ui-skills.com, libraries.dev, affectui.com, motionin.design |
+| Movimento | 60fps.design, refs.video, jitter.video, scrolltide.co, spottedinprod.com |
+| Sites inteiros | recent.design (o endereço godly.website hoje leva para ele), landdding.com, theinternetdesigns.com, mobbin.com |
+| Mostrar o site ao cliente | shots.so, shotreel.app e one.design (moldura de celular e vídeo curto; a conta grátis tem limites) |
+| Imagens | Lummi (geradas por IA). Só como ilustração, nunca como se fosse foto do cliente |
+| Coleções e estúdios | cosmos.so, voyager.so |
+
+Não abriram na conferência: deck.gallery (bloqueia acesso automático), inspora.io e shotbase.co.
+
 ## Repositórios gratuitos: qual usar em cada caso
 
 Regra do usuário: ao receber um repositório, abrir, conferir a licença e usar se for gratuito. Todos abaixo foram conferidos em 16/12/2026.
