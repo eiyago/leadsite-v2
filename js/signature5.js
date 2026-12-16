@@ -26,7 +26,7 @@
   function N(key, def, est, cor, acao, img, T, extra) {
     var e = F[est], t = {};
     ['pt', 'en', 'es'].forEach(function (g) { var a = A[acao][g], x = T[g]; t[g] = { nav: a.nav, cta: a.cta, b1: a.b1, b2: a.b2, svT: x.svT || a.svT, msg: a.msg, k: x.k, h: x.h, p: x.p, st: x.st, sv: x.sv, band: x.band, fim: x.fim, glT: x.glT, glP: x.glP, gl: x.gl }; });
-    var css = '.pill{background:' + cor + ';color:' + (extra && extra.ink || '#fff') + '}.hc h1 em{color:' + (extra && extra.emc || cor) + '}' + (e.dark ? '' : '.nav:not(.sc){color:#fff}.hs .ghost{color:#fff}') + (e.css || '');
+    var css = '.pill{background:' + cor + ';color:' + (extra && extra.ink || '#fff') + '}.hc h1 em{color:' + (extra && extra.emc || (e.dark ? cor : 'color-mix(in srgb,' + cor + ' 38%,#fff)')) + '}' + (e.dark ? '' : '.nav:not(.sc){color:#fff}.hs .ghost{color:#fff}') + (e.css || '');
     NX_SIG.add(key, NX_SIG.vsite({ def: def, k: 'kf-' + img, gal: [img + '-1', img + '-2', img + '-3'], img: !(extra && extra.video) && !COM_VIDEO[key], glow: cor, dark: e.dark, bg: e.bg, fg: e.fg, body: e.body, fonts: e.fonts, logoFont: e.logoFont, h1: e.h1, em: e.em, h2: e.h2, stFont: e.stFont, cardT: e.cardT, bandFont: e.bandFont, mqFont: e.mqFont, shade: e.shade,
       heroPos: 'left:clamp(18px,5vw,80px);bottom:clamp(40px,10vh,96px);max-width:min(760px,88vw)', css: css, mcss: '.hc h1{font-size:clamp(46px,12.5vw,76px)}', t: t }));
   }
