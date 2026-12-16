@@ -9,9 +9,10 @@
     en: { id: 'en', nome: 'Nexo English', curto: 'EN', moeda: 'USD', porta: 3211, cfg: 'roboUrlEn' },
     es: { id: 'es', nome: 'Nexo Español', curto: 'ES', moeda: '', porta: 3212, cfg: 'roboUrlEs' }, // a moeda vem de cada lead (MXN, COP, ARS, EUR…)
   };
-  /* preços definidos pelo usuário em 11/12: English US$ 420 / € 360 / outra moeda = R$ 600; Español: EUR € 360 e USD US$ 420 (Premium), moeda local = R$ 1.127 (Premium, 16/12). Brasil R$ 500 (preço das Configurações) */
-  const PRECO = { en: { USD: 420, EUR: 360, outraBRL: 600 }, es: { USD: 420, EUR: 360, outraBRL: 1127 } };
-  /* usuário, 16/12: English e Español só vendem Premium; moeda local da América Latina paga R$ 1.127 convertidos (link Stripe Premium) */
+  /* preços definidos pelo usuário em 11/12: English US$ 420 / € 360 / outra moeda = R$ 600; Español: EUR € 360 e USD US$ 420 (Premium), moeda local = R$ 1.127, ou R$ 500 na América do Sul (Premium, 16/12). Brasil R$ 500 (preço das Configurações) */
+  const PRECO = { en: { USD: 420, EUR: 360, outraBRL: 600 }, es: { USD: 420, EUR: 360, outraBRL: 1127, sulBRL: 500 } };
+  /* usuário, 16/12: English e Español só vendem Premium; moeda local do México e da América Central = R$ 1.127 convertidos; América do Sul = R$ 500 convertidos (link próprio). Mesma regra de bot-es/src/cambio.js */
+  const SUL = ['COP', 'ARS', 'CLP', 'PEN', 'UYU', 'PYG', 'BOB'], ehSul = (l) => SUL.includes(moedaDe(l)) || /^(ecuador|equador|venezuela)$/i.test(String(l?.pais || '').trim()) || /,\s*(EC|VE)\s*$/.test(String(l?.cidade || ''));
   /* produtos (usuário, 11/12): Brasil STANDARD R$ 500 ou PREMIUM R$ 1.127; English/Español só PREMIUM.
      Mesma regra de bot/src/plano.js: mude as duas juntas. "plano" no lead = escolha manual. */
   const PLANOS = {
@@ -64,8 +65,8 @@
   function precoPadrao(l, precoBR) {
     const m = mercadoDe(l), code = moedaDe(l);
     if (m === 'br') { const ini = l.igInicio || l.abordadoEm; return !l.produto && ini && ini < CORTE_FUNIL2 ? Number(precoBR || 500) : PLANOS[planoDe(l)].brl; } // abordado antes de 12/12: ouviu R$ 500
-    const p = PRECO[m]; if (p[code]) return p[code];
-    const alvo = p.outraBRL; // ES moeda local: Premium R$ 1.127 convertido (link Stripe em reais)
+    const p = PRECO[m], sul = m === 'es' && ehSul(l); if (p[code] && !sul) return p[code];
+    const alvo = sul ? p.sulBRL : p.outraBRL; // ES: América do Sul R$ 500, demais moedas locais R$ 1.127 (convertidos)
     const t = taxas()[code]; return t ? Math.round(alvo / t) : null;
   }
   async function atualizar(codes = []) {

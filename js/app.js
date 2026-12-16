@@ -245,7 +245,7 @@ function renderMercHead(lista) {
   const M = Cambio.MERCADOS[m]; const ganhos = lista.filter((l) => l.stage === 'convertido');
   const porMoeda = {}; for (const l of ganhos) { const c = Cambio.moedaDe(l); porMoeda[c] = (porMoeda[c] || 0) + Number(l.valor || 0); }
   const fech = Object.entries(porMoeda).map(([c, v]) => Cambio.fmt(v, c)).join(' + ') || '—';
-  const preco = m === 'en' ? 'US$ 420 · € 360 · outra moeda = R$ 600' : 'Premium: € 360 na Espanha · US$ 420 em países que usam dólar · moeda local da América Latina: R$ 1.127 convertidos';
+  const preco = m === 'en' ? 'US$ 420 · € 360 · outra moeda = R$ 600' : 'Premium: € 360 na Espanha · US$ 420 em países que usam dólar · México e América Central: R$ 1.127 convertidos · América do Sul: R$ 500 convertidos';
   el.innerHTML = `<div><h2>${esc(M.nome)}</h2><p class="muted small">${lista.length} leads · ${ganhos.length} vendas · fechado ${esc(fech)}</p></div><p class="muted small">Preço: ${preco}</p>`;
 }
 
