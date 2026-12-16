@@ -78,8 +78,11 @@ export function publicarKit(l) {
 }
 
 /* recebe o que foi coletado no navegador e monta o "kit" do site do lead */
+export const listaServicos = (s) => (typeof s === 'string' ? s.split(/[\n;,]+/) : [].concat(s)).map((x) => (Array.isArray(x) ? x : [String(x ?? '').trim()])).filter((x) => String(x[0] || '').trim());
 export async function salvarMidia(id, k = {}) {
   const l = DB.lead(id); if (!l) throw new Error('lead não encontrado');
+  /* serviço pode vir como texto solto ou [nome, descrição, preço]; sem isto o texto virava letras separadas no site */
+  if (k.servicos) k = { ...k, servicos: listaServicos(k.servicos) };
   const slug = slugDe(l); const pasta = join(RAIZ, 'img', 'l', slug); mkdirSync(pasta, { recursive: true });
   const base = `${CFG.demoBase.replace(/\/?$/, '/')}img/l/${slug}/`;
   const urlDe = (arq) => base + arq.split(/[\\/]/).pop();

@@ -10,6 +10,8 @@ export const PRECO_PLANO = { standard: 500, premium: 1127 };
    (logística, agro, contabilidade, indústria, construção, alto padrão) e restaurantes grandes.
    Negócio pequeno (hamburgueria, pizzaria, barbearia, lanchonete…) é sempre Standard. */
 const CAT_PREMIUM = /log[ií]stic|transportador|transporte de cargas|frete|armaz[eé]m|distribuidor|atacad|ind[uú]stria|agro|agr[ií]col|agr[oô]nom|fazenda|cooperativa|m[aá]quinas agr|contabil|cont[aá]bil|contador|auditoria|advoca|advogad|construtora|incorporadora|imobili|arquitet|engenharia|hotel|resort|concession[aá]ria|joalheri|cl[ií]nica m[eé]dica|hospital|cirurg|odonto|dentist|dermato|harmoniza/i;
+/* usuário, 16/12: no Brasil a oferta do dia se divide em Standard e Premium. Eventos, energia solar, laboratório e clínica de estética forte (100+ avaliações) passam a Premium; quem já tinha sido abordado antes disso fica no plano que ouviu */
+const NOVO_PREMIUM = /casament|cerimonial|buffet|espa[cç]o (para|de) (evento|festa)|energia solar|laborat[oó]rio/i, ESTETICA = /cl[ií]nica de est[eé]tica/i, CORTE_DIVISAO = '2026-12-16T15:50:00Z';
 const PEQUENO = /hamb[uú]rg|burger|pizz|barbear|lanch|a[cç]a[ií]|sorvet|padaria|confeit|doceri|pastel|salgad|cabeleir|sal[aã]o|manicure|unha|pet ?shop|cafeteria|\bbar\b|espetinho|marmit|food ?truck/i;
 const RESTAURANTE = /restaurante|churrascaria|steak|bistr|gastronom|frutos do mar|cozinha|trattoria|ristorante/i;
 /* promoção do Standard pedida pelo usuário (12/12): Natal e Ano Novo, R$ 499 até 31/12/2026 */
@@ -24,6 +26,8 @@ export function planoDe(l) {
   if (PEQUENO.test(cat)) return 'standard';
   if (CAT_PREMIUM.test(cat)) return 'premium';
   if (RESTAURANTE.test(cat) && aval >= 1000) return 'premium'; // restaurante grande
+  const ini = l.igInicio || l.abordadoEm;
+  if ((!ini || new Date(ini) >= new Date(CORTE_DIVISAO)) && (NOVO_PREMIUM.test(cat) || (ESTETICA.test(cat) && aval >= 100))) return 'premium';
   return 'standard';
 }
 export const precoPlano = (l) => (planoDe(l) === 'standard' && promoAtiva() ? PROMO.standard : PRECO_PLANO[planoDe(l)]);
