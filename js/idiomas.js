@@ -12,7 +12,10 @@ var NX_ID = (function () {
   function lista(d) { var l = (Array.isArray(d.ls) ? d.ls : PAD[base(d)]).filter(function (x) { return PAD[x]; }); return l.indexOf(base(d)) < 0 ? [base(d)].concat(l) : l; }
   /* idioma desta visita: o escolhido no botão; no site já publicado, o do aparelho de quem é de fora (inglês quando não temos a língua dele) */
   function atual(d) {
-    var l = lista(d), b = base(d), p = new URLSearchParams(location.search).get('i'); if (p && l.indexOf(p) >= 0) return p;
+    var l = lista(d), b = base(d), p = new URLSearchParams(location.search).get('i'), k = 'nx_i_' + (d.sid || d.n || '');
+    /* escolha lembrada só no aparelho do visitante */
+    if (p && l.indexOf(p) >= 0) { try { localStorage.setItem(k, p); } catch (e) { /* sem armazenamento */ } return p; }
+    if (l.length > 1 && location.hash !== '#vitrine') { try { var s = localStorage.getItem(k); if (s && l.indexOf(s) >= 0) return s; } catch (e) { /* idem */ } }
     if (!d.x || l.length < 2 || location.hash === '#vitrine') return b;
     var n = String(navigator.language || '').slice(0, 2).toLowerCase(); return !n || n === b ? b : l.indexOf(n) >= 0 ? n : l.indexOf('en') >= 0 ? 'en' : b;
   }
