@@ -59,3 +59,38 @@ usam fotos e vídeos de demonstração com marca fictícia. Depois do pagamento,
    - `vid`: `{ hd: '…1080p.mp4', sd: '…720p.mp4', poster: '…quadro.webp' }` para a faixa de vídeo
      (Cocoveil, Ember; Jasmim usa o mesmo formato).
 4. QA: celular e computador, nos 3 idiomas, sem rolagem lateral e sem imagem quebrada.
+
+## Venda de ticket médio e alto (pedido do usuário, 16/12/2026)
+
+O site não pode ser só bonito: precisa reduzir o risco percebido e levar a uma conversa boa. Ordem que o gerador Pro já segue:
+
+1. **Topo:** proposta clara e um CTA principal. Nos ramos consultivos (logística, agro, solar, imóveis, laboratório, contabilidade) o botão é "Pedir orçamento" ou "Falar com a equipe".
+2. **Prova:** nota e número de avaliações reais. Sem dado, a seção não aparece.
+3. **Serviços**, depois **Como funciona** em três passos.
+4. **Fotos e avaliações reais.**
+5. **Antes de decidir:** perguntas de preço, contato, endereço e horário, sem prometer o que o cliente não disse.
+6. **Pedido guiado** (`js/pedido.js`): o visitante escolhe o serviço e o prazo, e a mensagem do WhatsApp sai pronta. Nada é guardado.
+
+Sem urgência falsa, sem prazo, garantia, preço ou resultado inventado. Cada seção precisa ajudar na decisão; se não ajuda, sai.
+
+## Repositórios gratuitos: qual usar em cada caso
+
+Regra do usuário: ao receber um repositório, abrir, conferir a licença e usar se for gratuito. Todos abaixo foram conferidos em 16/12/2026.
+
+| Repositório | Licença | Quando usar |
+|---|---|---|
+| franciscop/ola | MIT | Já está no gerador Pro: luz do ponteiro, botões e cartões sem tranco (2 KB) |
+| motiondivision/motion | MIT | Cena sob medida com molas ou troca de layout |
+| juliangarnier/anime | MIT | Linha do tempo, SVG que se desenha, texto por letra |
+| jeremyckahn/shifty, CreateJS/TweenJS | MIT | Só se um projeto já usar; para o resto, Motion ou Anime |
+| airbnb/lottie-web | MIT | Cliente com animação Lottie pronta |
+| konvajs/konva, jonobr1/two.js | MIT | Interação em canvas: montar produto, planta, diagrama |
+| lume/lume | MIT | Produto em 3D com HTML e WebGL |
+| mattdesl/gifenc | MIT | Exportar GIF |
+| motion-canvas, ManimCommunity/manim | MIT | Vídeo explicativo |
+| remotion-dev/remotion | Própria | Vídeo em React. Grátis para pessoa física e empresa com até 3 funcionários |
+| blender/blender | GPL | Programa de mesa para modelar 3D; o que se cria nele é livre |
+
+Uma biblioteca só entra no site se fizer algo que o código atual não faz. Nunca somar duas para o mesmo efeito, e guardar o aviso de licença no arquivo.
+
+Referências visuais gratuitas para consultar antes de desenhar: godly.website, landdding.com, recent.design, cta.gallery, component.gallery, checklist.design, 60fps.design. Ícones: Lucide. Fontes: Fontshare. Servem de inspiração; não copiar o design nem o código pago de outros.
