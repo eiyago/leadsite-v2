@@ -195,6 +195,20 @@
     var i = h.lastIndexOf('<footer'); if (i < 0) i = h.lastIndexOf('</body>');
     return i < 0 ? h + bloco : h.slice(0, i) + bloco + h.slice(i);
   };
+  /* toque no serviço (usuário, 16/12): nos modelos, cada serviço abre o WhatsApp com a mensagem dele. Sem número (vitrine), marca o serviço no pedido guiado. */
+  var pgS = NX_SIG.page;
+  NX_SIG.page = function (key, d) {
+    var h = pgS(key, d); d = d || {}; if (!h || h.indexOf('data-nxsv') >= 0 || typeof NX_PED === 'undefined') return h;
+    var g = d.li === 'en' || d.li === 'es' ? d.li : 'pt', cat = (window.NX_BIB && NX_BIB.B[key] && NX_BIB.B[key].cat) || '';
+    var k = /^(beleza|saude|pet)$/.test(cat) ? 'agendar' : cat === 'food' ? 'pedir' : /^(moda|varejo)$/.test(cat) ? 'comprar' : /^(log|arq|ind|energia|serv|auto|tec)$/.test(cat) ? 'orcar' : 'saber';
+    var base = H.wa(d, 'NXMSG'), ms = {}; if (!/^(https:\/\/wa\.me|sms:)/.test(base)) base = '';
+    (d.sv || []).forEach(function (x) { if (x && x[0]) { var v = NX_PED.srv(x[0], k, g); ms[String(x[0]).trim()] = [v.msg, v.b]; } });
+    if (!(d.sv || []).length) base = ''; // vitrine: o número é o da Nexo, então o toque só marca o serviço no pedido guiado
+    if (!base && h.indexOf('name="pds"') < 0) return h;
+    var css = '<style>.nxsv{cursor:pointer}.nxsv>.nxsa{position:absolute;inset:0;z-index:3;border-radius:inherit;font-size:0}.nxsv>.nxsa:focus-visible{outline:2px solid currentColor;outline-offset:3px}.nxsv .nxsb{display:block;margin-top:10px;font-size:14px;font-weight:600;font-style:normal;letter-spacing:0;text-transform:none;opacity:.9}.nxsv .nxsb:after{content:" \\2192"}.nxsv:active{opacity:.85}</style>';
+    var js = '<script data-nxsv>(function(){var M=' + JSON.stringify(ms).replace(/</g, '\\u003c') + ',W=' + JSON.stringify(base) + ',L=' + JSON.stringify(NX_PED.srv('', k, g).b) + ',Q="b,h3,h4,strong,h2",P={},D=document;D.querySelectorAll(".pdg input[name=pds]").forEach(function(i,n,a){if(n<a.length-1)P[i.value]=i});function T(t){var n=t.textContent.trim();return (M[n]||(!W&&P[n]))&&!t.closest("footer,nav,.pdg,.mm,[data-mm]")?n:""}var H=[].filter.call(D.querySelectorAll(Q),T);H.forEach(function(t){var n=T(t),c=t,p;while((p=c.parentElement)&&!/^(SECTION|MAIN|BODY)$/.test(p.tagName)&&!H.some(function(o){return o!==t&&p.contains(o)}))c=p;if(H.length===1)c=t.closest("li,article,.card,.sc2")||t.parentElement;if(c===t)c=t;if(c.querySelector("a,button,input,.nxsv")||c.closest(".nxsv,a,button"))return;var r=P[n],b=M[n]?M[n][1]:L;if(!W&&!r)return;var a=D.createElement("a");a.className="nxsa";a.textContent=n+": "+b;if(W){a.href=W.replace("NXMSG",encodeURIComponent(M[n][0]));if(/^https/.test(W)){a.target="_blank";a.rel="noopener"}}else{a.href="#pedido";a.addEventListener("click",function(){r.click()})}var s=D.createElement("span");s.className="nxsb";s.setAttribute("aria-hidden","true");s.textContent=b;if(getComputedStyle(c).position==="static")c.style.position="relative";c.classList.add("nxsv");(t===c?c:t.parentElement).appendChild(s);c.appendChild(a)})})()<\/script>';
+    var e = h.lastIndexOf('</body>'); return e < 0 ? h + css + js : h.slice(0, e) + css + js + h.slice(e);
+  };
   var pg1 = NX_SIG.page;
   NX_SIG.page = function (key, d) {
     var h = pg1(key, d); if (!h || h.indexOf('class="nxw"') >= 0) return h; d = d || {};

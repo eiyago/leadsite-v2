@@ -33,6 +33,18 @@ var NX_PED = (function () {
       '<fieldset hidden><legend>' + esc(x.q2) + '</legend>' + op('pdq', x.qd) + '</fieldset><label hidden><span class="pdl">' + esc(x.q3) + '</span><textarea rows="1" maxlength="300" placeholder="' + esc(x.ph) + '"></textarea></label>' +
       '<div class="pdm" hidden aria-live="polite"><b>' + esc(x.mv) + '</b><p></p></div><a class="pdb" href="' + (o.wa || '#') + '"' + (sms || /^#/.test(o.wa || '#') ? '' : ' target="_blank" rel="noopener"') + '>' + (o.ic || '') + '<span>' + esc(sms ? x.s : x.b) + '</span></a></form></section><script data-nx>(' + boot.toString() + ')()<\/script>';
   }
-  return { html: html };
+  /* toque no serviço: a mensagem do WhatsApp já sai adaptada a ele (usuário, 16/12). k: agendar | pedir | comprar | orcar | saber */
+  var SV = {
+    pt: { o: 'Olá! Vim pelo site e ', agendar: ['quero agendar: ', '. Quais horários vocês têm?', 'Agendar'], pedir: ['quero pedir: ', '.', 'Pedir'], comprar: ['quero comprar: ', '. Tem disponível?', 'Comprar'], orcar: ['quero um orçamento de: ', '.', 'Pedir orçamento'], saber: ['quero saber mais sobre: ', '. Pode me explicar?', 'Perguntar'], dica: 'Toque no que você quer. A mensagem já sai pronta no WhatsApp.', sms: 'Toque no que você quer. A mensagem já sai pronta.' },
+    en: { o: 'Hi! I found you on the website and ', agendar: ['I would like to book: ', '. What times do you have?', 'Book'], pedir: ['I would like to order: ', '.', 'Order'], comprar: ['I would like to buy: ', '. Is it available?', 'Buy'], orcar: ['I would like a quote for: ', '.', 'Get a quote'], saber: ['I would like to know more about: ', '. Can you tell me more?', 'Ask about it'], dica: 'Tap what you need. Your WhatsApp message is written for you.', sms: 'Tap what you need. Your text message is written for you.' },
+    es: { o: '¡Hola! Vengo de la web y ', agendar: ['quiero reservar: ', '. ¿Qué horarios tienen?', 'Reservar'], pedir: ['quiero pedir: ', '.', 'Pedir'], comprar: ['quiero comprar: ', '. ¿Está disponible?', 'Comprar'], orcar: ['quiero un presupuesto de: ', '.', 'Pedir presupuesto'], saber: ['quiero saber más sobre: ', '. ¿Me pueden explicar?', 'Preguntar'], dica: 'Toca lo que necesitas. El mensaje ya sale listo en WhatsApp.', sms: 'Toca lo que necesitas. El mensaje ya sale listo.' }
+  };
+  function srv(nome, k, lg) {
+    var x = SV[lg] || SV.pt; nome = String(nome || '').trim();
+    if (k === 'agendar' && /\b(curso|mentoria|workshop|course|class|training|formaci[oó]n|taller)/i.test(nome)) k = 'saber'; // curso não se agenda como horário
+    var v = x[k] && x[k].length === 3 ? x[k] : x.saber;
+    return { msg: x.o + v[0] + nome + v[1], b: v[2] };
+  }
+  return { html: html, srv: srv, dica: function (lg, sms) { return (SV[lg] || SV.pt)[sms ? 'sms' : 'dica']; } };
 })();
 if (typeof globalThis !== 'undefined') globalThis.NX_PED = NX_PED;
