@@ -361,7 +361,21 @@ async function comando(c, original = c) {
 /* teste de ponta a ponta: lead real, prévia real, mensagem real — mas enviada para VOCÊ */
 /* lead que VOCÊ trouxe de fora: busca no Google pelo nome, completa com o que você passar e aborda.
    Não passa pelo filtro de "quente/sem site" e não conta na cota automática. */
-export async function leadManual({ busca, telefone, instagram, categoria }) {
+/* só cadastra na fila do Instagram: não envia nada (usuário, 16/12: leads Pro e Premium escolhidos à mão) */
+async function leadInstagram({ busca, cidade, instagram, categoria, plano }) {
+  const ig = String(instagram || '').replace(/^@|https?:\/\/(www\.)?instagram\.com\//g, '').replace(/[/?].*$/, '');
+  if (!busca || !cidade || !ig) throw new Error('informe busca, cidade e instagram');
+  const l = await buscarNegocio(busca, cidade);
+  if (!l?.id) throw new Error('empresa não encontrada no Google');
+  const ja = DB.lead(l.id); if (ja) return { id: l.id, lead: ja.nome, jaExiste: true, etapa: ja.etapa };
+  Object.assign(l, { cidade, categoria: categoria || l.categoria || 'Negócio local', site: `https://instagram.com/${ig}`, siteTipo: 'social' });
+  Object.assign(l, pontuar(l));
+  DB.upsert({ ...l, ...(/^(standard|premium)$/.test(plano || '') ? { plano } : {}), canal: 'instagram', etapa: 'ig_fila', escolhidoAMao: true, mineradoEm: new Date().toISOString() });
+  return { id: l.id, lead: l.nome, endereco: l.endereco, etapa: 'ig_fila' };
+}
+export async function leadManual(dados) {
+  if (dados.fila === 'instagram') return leadInstagram(dados);
+  const { busca, telefone, instagram, categoria } = dados;
   if (DB.meta.pausado) throw new Error('prospecção pausada: só falamos no WhatsApp com quem passou o número');
   if (!busca) throw new Error('informe o nome do negócio');
   let l = null;

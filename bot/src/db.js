@@ -12,13 +12,14 @@ let db = vazio();
 try { db = { ...vazio(), ...JSON.parse(fs.readFileSync(FILE, 'utf8')) }; } catch { /* primeiro uso */ }
 
 let timer = null;
-export function salvar() {
+export function salvar(espera = 200) {
   clearTimeout(timer);
   timer = setTimeout(() => {
     const tmp = FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
-    fs.renameSync(tmp, FILE);
-  }, 200);
+    /* o Windows às vezes trava o arquivo por um instante (antivírus, leitura): tenta de novo em vez de derrubar o robô */
+    try { fs.writeFileSync(tmp, JSON.stringify(db, null, 2)); fs.renameSync(tmp, FILE); }
+    catch (e) { if (!/EPERM|EBUSY|EACCES/.test(e.code)) throw e; console.log('[dados] arquivo ocupado, tentando de novo'); salvar(1000); }
+  }, espera);
 }
 
 export const DB = {
