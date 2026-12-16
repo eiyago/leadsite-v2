@@ -14,9 +14,12 @@ var LSite = (function () {
   function lum(hex) { var c = rgb(hex).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
   var rgba = function (hex, a) { var c = rgb(hex); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; };
 
+  /* ramos em espanhol (16/12): só entra quando a lista em português não reconhece o ramo */
+  var RX_ES = [['unhas', /uñas|manicura|pedicura/i], ['salao', /sal[oó]n|peluquer|estilista|belleza|cabello/i], ['oficina', /taller|mec[aá]nic|neum[aá]tic|llanta|gomer[ií]a|lavado|automotr|repuestos/i], ['academia', /gimnasio|entrena|nataci[oó]n|baile|danza/i], ['pet', /mascota|perr|canin/i], ['odonto', /sonrisa/i], ['restaurante', /cocina|asador|parrilla|marisc|taquer|arepa|empanada|comedor|cevich/i], ['cafe', /pasteler|panader|helad|postre|reposter|churr/i], ['imobiliaria', /inmobil|bienes ra[ií]ces|inmueble|constructora/i], ['escritorio', /abogad|jur[ií]dic|contador|contab|asesor|segur|agencia/i], ['obras', /carpinter|electricista|fontaner|plomer|pintor|reforma|construcci|jardiner|cerrajer|limpieza/i], ['tatuagem', /tatuaj/i], ['loja', /tienda|comercio|almac[eé]n|boutique|florister/i]];
   function nicheOf(cat) {
     var ORD = ENN('generico') && typeof LS_NICHE_ORDER_EN !== 'undefined' ? LS_NICHE_ORDER_EN : LS_NICHE_ORDER;
     for (var i = 0; i < ORD.length; i++) { var k = ORD[i]; if (k !== 'generico' && (ENN(k) || LS_NICHES[k]).re.test(cat || '')) return k; }
+    for (var j = 0; j < RX_ES.length; j++) if (RX_ES[j][1].test(cat || '')) return RX_ES[j][0];
     return 'generico';
   }
 
@@ -462,9 +465,9 @@ var LSite = (function () {
   ].join('');
 
   /* ---------- HTML ---------- */
-  /* STANDARD: minimalista e leve — tudo já visível, sem animações de entrada; serviços em lista */
-  var CSS_STD = '.std *,.std *:before,.std *:after{animation:none!important;transition-duration:.15s!important}.std [data-r]{opacity:1!important;transform:none!important;clip-path:none!important}.std .w,.std .trk i{transform:none!important}.std .h-bg{animation:none!important}' +
-    '.slist{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.slist li{display:grid;gap:4px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}.slist b{font-size:1.05rem}.slist small{color:var(--mut);line-height:1.5}.slist em{font-style:normal;font-weight:700;color:var(--ac)}' +
+  /* STANDARD: limpo e direto, mas com vida (usuário, 16/12: "zero site estático"): mesmo movimento do Premium, sem a cortina e com serviços em lista */
+  var CSS_STD = '.std .h-bg{overflow:hidden}' +
+    '.slist{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.slist li{display:grid;gap:4px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--bg2);transition:transform .45s cubic-bezier(.16,1,.3,1),border-color .3s}@media(hover:hover){.slist li:hover{transform:translateY(-4px);border-color:var(--ac)}}.slist b{font-size:1.05rem}.slist small{color:var(--mut);line-height:1.5}.slist em{font-style:normal;font-weight:700;color:var(--ac)}' +
     '#servicos .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}#servicos .btn svg{width:20px;height:20px}';
   /* PREMIUM: abertura cinematográfica (zoom lento da foto + profundidade ao rolar), sobre o motor completo */
   var CSS_PREM = '@keyframes kbz{from{scale:1.14}to{scale:1}}.prem .h-bg img{animation:kbz 14s cubic-bezier(.2,.7,.2,1) both;will-change:scale,translate}.prem .h-bg{overflow:hidden}' +
@@ -646,11 +649,17 @@ var LSite = (function () {
 
     if (STD) services = P.svc.length ? '<section id="servicos"' + (P.svcReal ? '' : ' class="ex"') + '><div class="wrap">' + sh(N.svcT, t(P.seg === 'comida' ? 'O que servimos' : 'O que fazemos'), '') + '<ul class="slist">' + P.svc.map(function (s) { return '<li><b>' + esc(s[0]) + '</b>' + (s[1] && P.svcReal ? '<small>' + esc(s[1]) + '</small>' : '') + (s[2] ? '<em>' + esc(s[2]) + '</em>' : '') + '</li>'; }).join('') + '</ul><div class="cta">' + btnWA() + (ig ? '<a class="btn btn-gh" href="https://instagram.com/' + esc(ig) + '"' + ext + '>' + ICON.ig + '<span>Instagram</span></a>' : '') + '</div></div></section>' : '';
     if (STD) intro = '';
-    var SECS = { hero: hero, services: services, marcas: marcas, pratos: pratos, conversa: conversa, team: team, gallery: gallery, about: about, reviews: reviews, perks: perks, fim: fim, contact: contact };
+    /* em todo site (usuário, 16/12): jornada animada do ramo, perguntas e pedido guiado */
+    var escu = 1, nomes = P.svc.map(function (s) { return s[0]; }), hT = { pt: 'fechado', en: 'closed', es: 'cerrado' }[LG];
+    var horT = P.ag ? [1, 2, 3, 4, 5, 6, 0].map(function (i) { var iv = P.ag[i]; return iv ? DIAS_LG[LG][i] + ' ' + (iv.length ? iv.map(function (x) { var f = function (m) { m = m % 1440; return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }; return f(x[0]) + '–' + f(x[1]); }).join(', ') : hT) : ''; }).filter(Boolean).join(' · ') : '';
+    var jornada = typeof NX_JOR !== 'undefined' ? NX_JOR.html({ lg: LG, nk: P.nk, ac: P.pal.ac, escuro: escu, cls: 'disp', wa: temWa ? wa : '', ic: ICW }) : '';
+    var perguntas = typeof NX_JOR !== 'undefined' ? NX_JOR.faq({ lg: LG, loc: d.a, hor: horT, cls: 'disp', ac: P.pal.ac, escuro: escu }) : '';
+    var pedido = typeof NX_PED !== 'undefined' ? NX_PED.html({ lg: LG, escuro: escu, wa: temWa ? wa : '', svcs: nomes, ac: P.pal.ac, cls: 'disp', ic: ICW }) : '';
+    var SECS = { jornada: jornada, perguntas: perguntas, pedido: pedido, hero: hero, services: services, marcas: marcas, pratos: pratos, conversa: conversa, team: team, gallery: gallery, about: about, reviews: reviews, perks: perks, fim: fim, contact: contact };
     var links = [['marcas', t('Marcas'), marcas], ['servicos', N.svcT, services], ['galeria', t('Fotos'), gallery], ['equipe', t('Equipe'), team], ['avaliacoes', t('Avaliações'), reviews], ['contato', t('Horários e local'), contact]].filter(function (x) { return x[2]; }).map(function (x) { return '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('');
     var body = intro + '<a class="skip" href="#' + (services ? 'servicos' : 'contato') + '">' + t('Pular para o conteúdo') + '</a><div class="prog"></div>' + pv + '<nav class="nav" aria-label="' + t('Principal') + '"><div class="wrap"><a class="logo" href="#">' + (wmk(d.n) || mono + '<span>' + esc(d.n) + '</span>') + '</a><div class="links">' + links + '</div>' + btnWA(SMS ? 'Text us' : 'WhatsApp', 'sm') +
       '<button class="burger" aria-label="' + t('Abrir o menu') + '" aria-expanded="false"><i></i><i></i></button></div></nav><div class="mnav">' + links + '<div class="cta">' + btnWA() + '</div></div>' +
-      '<main>' + ORDEM[P.seg].filter(function (k) { return !STD || ['hero', 'services', 'gallery', 'about', 'reviews', 'contact'].indexOf(k) >= 0; }).map(function (k) { return SECS[k] || ''; }).join('') + '</main>' + footer + barra + selo + '<button class="lb" aria-label="' + t('Fechar foto') + '"><img alt=""></button>';
+      '<main>' + ORDEM[P.seg].reduce(function (a, k) { if (k === 'fim') a.push('perguntas', 'pedido'); a.push(k); if (k === 'services') a.push('jornada'); return a; }, []).filter(function (k) { return !STD || ['hero', 'services', 'jornada', 'gallery', 'about', 'reviews', 'perguntas', 'pedido', 'fim', 'contact'].indexOf(k) >= 0; }).map(function (k) { return SECS[k] || ''; }).join('') + '</main>' + footer + barra + selo + '<button class="lb" aria-label="' + t('Fechar foto') + '"><img alt=""></button>';
 
     var title = d.n + (d.c ? ' | ' + d.c : '') + (P.ci ? t(' em ') + P.ci : ''), desc = P.sub + (rating && d.u ? t(' Nota {r} em {u} avaliações no Google.', { r: LG === 'en' ? String(d.r) : rating, u: d.u }) : '');
     var DIA = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], hm = function (m) { m = m >= 1440 ? (m === 1440 ? 1439 : m - 1440) : m; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); };
@@ -821,14 +830,14 @@ var LSite = (function () {
 
 
   /* NEXO SIGNATURE MOTION (usuário, 13/12): assinatura de movimento de todo site da Nexo.
-     Leve (Standard): cortina de abertura com o nome, títulos que sobem palavra por palavra, fotos que se revelam,
-     números que contam até o valor REAL, botões com micro-resposta. Completa (Premium/Pro/Signature): + parallax nas
+     Desde 16/12 vale completa para todos, inclusive o Standard. Base: cortina de abertura com o nome, títulos que sobem palavra por palavra, fotos que se revelam,
+     números que contam até o valor REAL, botões com micro-resposta. Completa: + parallax nas
      fotos e fechamento de seção com profundidade. Não mexe no que já anima (cada modelo tem a sua entrada),
      só transform/opacity/clip-path, desligada em "reduzir movimento". */
   function nxMotion() {
     if (window.__nxm) return; window.__nxm = 1;
     var B = document.body, R = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var full = B.classList.contains('prem') || B.dataset.nxm === 'completo' || !!document.querySelector('.nxf,.pft');
+    var full = B.classList.contains('prem') || B.classList.contains('std') || B.dataset.nxm === 'completo' || !!document.querySelector('.nxf,.pft');
     B.classList.add('nxm', full ? 'nxm-c' : 'nxm-l');
     if (R || !('IntersectionObserver' in window)) return;
     var quieto = function (el) { // já tem animação própria? então não mexe

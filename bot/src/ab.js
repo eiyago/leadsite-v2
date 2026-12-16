@@ -6,7 +6,7 @@
    - Conversão = aceitou montar a prévia (aguardaSite/materiais) ou virou cliente. Nada é inventado: tudo vem dos leads. */
 import { DB } from './db.js';
 import { planoDe } from './plano.js';
-import { precoTxt, pagamento } from './funil.js';
+import { precoTxt, da } from './funil.js';
 import { FUNIS_BR } from './ab-textos.js';
 
 export const MIN = 30;
@@ -56,16 +56,16 @@ export function sortear(l) {
 
 /* texto da mensagem n (1-based) do funil do lead, com nome, empresa e o preço atual do plano */
 const PRECO = /R\$ ?(500|1\.127)( \(pagamento [^)]*\)|, pagamento único)?/;
+/* usuário, 16/12: a prévia vem antes do preço. O modelo A não fala mais o valor na 3ª mensagem; a prévia e o preço dos dois modelos saem do funil.js */
+const SEM_PRECO = /\s*(O investimento|O valor)[^.!?]*R\$ ?(500|1\.127)[^.!?]*\./;
 export function msg(l, n, extra = {}) {
   const f = FUNIS_BR[l.ab]; if (!f) return '';
   let t = f.m[n - 1] || '';
+  if (l.ab[0] === 'A' && n === 3) t = t.replace(SEM_PRECO, '');
   t = t.replace(/^(Olá|Oi), \[Nome\]!/, l.contato ? `$1, ${String(l.contato).split(' ')[0]}!` : '$1!')
+    .replace(/\b(da|na|pela|a) (?=\[Nome (da Empresa|da Clínica|do Escritório)\])/g, (x, p) => (da(l) === 'do' ? { da: 'do', na: 'no', pela: 'pelo', a: 'o' }[p] : p) + ' ') // do Espaço X, da Barbearia Y
     .replace(/\[Nome (da Empresa|da Clínica|do Escritório)\]/g, `*${l.nome}*`)
     .replace(PRECO, () => { const [v, ...r] = precoTxt(l).split(' ('); return `${v}, pagamento único${r.length ? ' (' + r.join(' (') : ''}`; });
-  if (l.ab[0] === 'B' && n === 3) {
-    t = t.replace(/\s*(Segue|Aqui está) o link de pagamento: \[Link de Pagamento\]\.?/, '').replace('[Link da Prévia]', extra.link || '');
-    t += '\n\n' + pagamento(l);
-  }
   return t.replace(/\[Link da Prévia\]/g, extra.link || '').trim();
 }
 export const modelo = (l) => (l.ab ? l.ab[0] : '');

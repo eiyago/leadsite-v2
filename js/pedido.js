@@ -31,7 +31,7 @@ var NX_PED = (function () {
     return '<style>' + CSS + '</style><section class="pdg" id="pedido" style="--pa:' + ac + ';--pt:' + (tx || '#101010') + '"><div><h2' + (o.h2 ? ' style="' + o.h2 + '"' : '') + (o.cls ? ' class="' + o.cls + '"' : '') + '>' + esc(o.t || x.t) + '</h2><p class="pdp">' + esc(o.p || (sms ? x.p.replace(/ (no|en) WhatsApp/, '') : x.p)) + '</p></div><form data-x="' + esc(JSON.stringify({ m0: o.m0 || x.m0, m1: x.m1, m2: x.m2, m3: x.m3 })) + '">' +
       (sv.length > 1 ? '<fieldset hidden><legend>' + esc(x.q1) + '</legend>' + op('pds', sv.concat(x.ou)) + '</fieldset>' : '') +
       '<fieldset hidden><legend>' + esc(x.q2) + '</legend>' + op('pdq', x.qd) + '</fieldset><label hidden><span class="pdl">' + esc(x.q3) + '</span><textarea rows="1" maxlength="300" placeholder="' + esc(x.ph) + '"></textarea></label>' +
-      '<div class="pdm" hidden aria-live="polite"><b>' + esc(x.mv) + '</b><p></p></div><a class="pdb" href="' + (o.wa || '#') + '"' + (sms || /^#/.test(o.wa || '#') ? '' : ' target="_blank" rel="noopener"') + '>' + (o.ic || '') + '<span>' + esc(sms ? x.s : x.b) + '</span></a></form></section><script>(' + boot.toString() + ')()<\/script>';
+      '<div class="pdm" hidden aria-live="polite"><b>' + esc(x.mv) + '</b><p></p></div><a class="pdb" href="' + (o.wa || '#') + '"' + (sms || /^#/.test(o.wa || '#') ? '' : ' target="_blank" rel="noopener"') + '>' + (o.ic || '') + '<span>' + esc(sms ? x.s : x.b) + '</span></a></form></section><script data-nx>(' + boot.toString() + ')()<\/script>';
   }
   return { html: html };
 })();

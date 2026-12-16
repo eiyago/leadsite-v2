@@ -19,7 +19,7 @@ const money = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency',
 const nome1 = () => String(CFG.meuNome || 'Yago').split(' ')[0];
 const emp = () => CFG.empresa || 'Nexo Digital';
 const cat = (l) => String(l.categoria || 'negócio local').toLowerCase();
-const da = (l) => (/^(restaurante|est[uú]dio|studio|espa[cç]o|sal[aã]o|rei|centro|pet|caf[eé]|bar|instituto|ateli[eê]|emp[oó]rio|recanto|dr|auto|mundo|amado)\b/i.test(l.nome) ? 'do' : 'da'); // site do Restaurante X, da Barbearia Y
+export const da = (l) => (/^(restaurante|est[uú]dio|studio|espa[cç]o|sal[aã]o|rei|centro|pet|caf[eé]|bar|instituto|ateli[eê]|emp[oó]rio|recanto|dr|auto|mundo|amado)\b/i.test(l.nome) ? 'do' : 'da'); // site do Restaurante X, da Barbearia Y
 const saud = () => { const h = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false }).format(new Date())); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 
 /* 1 — abertura curta (aumenta resposta e reduz denúncia de spam) */
@@ -57,7 +57,9 @@ const aberturaAntiga = (l) => `${pick(G_OI)()}
 ${pick(G_DETALHE)(l)}`;
 
 /* ===== FUNIL 2 (usuário, 11/12): 6 mensagens, preço pelo plano do lead (Standard R$ 500 · Premium R$ 1.127) =====
-   1 primeiro contato → 2 problema + pergunta → 3 o que inclui + preço → 4 aceitou: materiais + preço → 5 prévia + pagamento → 6 acompanhamento.
+   Desde 16/12 (usuário): a prévia vem ANTES do preço.
+   1 contato → 2 problema + convite para a prévia → 3 aceitou: materiais → 4 prévia guiada, sem preço → 5 gostou: investimento → 6 aceitou: pagamento.
+   Quem pergunta o preço antes recebe o valor na hora. Follow-up em 1, 3 e 7 dias, só para quem já respondeu.
    Sem números inventados: o "até 30% das oportunidades" do rascunho ficou de fora (não temos fonte para esse dado). */
 export const precoTxt = (l) => money(precoPlano(l)) + (planoDe(l) === 'standard' && promoAtiva() ? ` (${PROMO.nome}, até 31/12)` : '');
 const M1_ELOGIO = [
@@ -80,21 +82,21 @@ Hoje, a maioria das pessoas pesquisa no Google antes de tomar uma decisão. Empr
 
 Um site próprio ajuda a transformar essas pesquisas em contatos pelo WhatsApp.
 
-Gostariam de conhecer uma solução para atrair mais clientes e não perder oportunidades por falta de uma boa presença digital?`,
+Posso montar uma prévia do site de vocês, com a marca e as fotos de vocês, pra verem como ficaria? É sem compromisso.`,
   () => `Pois é, é aí que muita empresa boa acaba perdendo espaço.
 
 Antes de escolher, a maioria das pessoas pesquisa no Google. Quem mostra informações claras, boas fotos e avaliações de clientes passa confiança na hora. Sem isso, muita gente acaba indo para a concorrência.
 
 Um site próprio ajuda a transformar essas pesquisas em contatos pelo WhatsApp.
 
-Querem conhecer uma solução para atrair mais clientes e não deixar oportunidades passarem por falta de presença digital?`,
+Querem que eu monte uma prévia com a cara de vocês? Vocês veem antes de decidir qualquer coisa.`,
 ];
 export const cta = () => pick(M2)();
 
 /* o que cada plano inclui — só o que o gerador de sites faz de verdade */
 const INCLUI = {
-  standard: ['Apresentação profissional dos serviços.', 'Galeria de fotos e avaliações de clientes.', 'Botão direto para o WhatsApp e para o Instagram.', 'Localização, horários e informações de contato.', 'Otimização básica para o Google e adaptação para celulares.'],
-  premium: ['Design exclusivo, com abertura cinematográfica e animações suaves.', 'Serviços interativos: o cliente toca no que quer e a mensagem já sai pronta no WhatsApp.', 'Galeria de fotos e avaliações reais do Google.', 'Localização, horários e informações de contato.', 'Otimização para o Google e experiência refinada no celular.'],
+  standard: ['Apresentação profissional dos serviços.', 'Galeria de fotos e avaliações de clientes.', 'Botão direto para o WhatsApp e para o Instagram.', 'Localização, horários e informações de contato.', 'Abertura animada e movimento em toda a página.', 'Otimização básica para o Google e adaptação para celulares.', 'Painel do dono com visitas e cliques no WhatsApp.'],
+  premium: ['Design exclusivo, com abertura cinematográfica e animações suaves.', 'Serviços interativos: o cliente toca no que quer e a mensagem já sai pronta no WhatsApp.', 'Galeria de fotos e avaliações reais do Google.', 'Localização, horários e informações de contato.', 'Otimização para o Google e experiência refinada no celular.', 'Painel do dono com visitas e cliques no WhatsApp.'],
 };
 const lista = (l) => INCLUI[planoDe(l)].map((x) => '✅ ' + x).join('\n');
 const M3 = [
@@ -121,42 +123,57 @@ Posso te passar o que precisamos para montar uma prévia personalizada?`,
 ];
 export const oferta = (l) => pick(M3)(l);
 
-export const materiais = (l) => `Perfeito! Vamos começar com a prévia do site.
+/* se a última mensagem nossa já pediu a logo e as fotos, não pergunta de novo */
+const jaPediu = (l) => /logo|foto/i.test([...(l?.conversa || [])].reverse().find((m) => m.papel === 'eu')?.texto || '');
+export const materiais = (l) => jaPediu(l) ? pick([
+  'Combinado! Vou usar a logo e as fotos do Instagram de vocês. Se tiver um material melhor, é só mandar por aqui. Assim que a prévia ficar pronta, te envio o link.',
+  'Perfeito! Começo com a logo e as fotos do Instagram de vocês. Se quiser destacar algum serviço, me fala por aqui. Te mando o link assim que terminar.',
+]) : `${pick(['Perfeito! Vou montar a prévia de vocês.', 'Ótimo! Vou preparar a prévia.', 'Combinado! Já vou começar a prévia.'])}
 
-Antes de começarmos, já deixo o investimento para que tenham tudo claro: o valor do projeto é de ${precoTxt(l)}.
-
-Os próximos passos são simples:
-
-📸 *Materiais:* logotipo (se tiverem), fotos dos trabalhos ou produtos, lista de serviços, endereço e horários de atendimento.
-
-⏰ *Prévia:* em aproximadamente 3 dias úteis envio a primeira versão para vocês avaliarem.
-
-✅ *Ajustes:* revisamos juntos e fazemos as alterações necessárias.
-
-Se gostarem da proposta e decidirem avançar, envio o pagamento para iniciar a publicação.
-
-Tudo bem para vocês?`;
+Posso usar a logo e as fotos do Instagram de vocês? Se tiver um material melhor ou um serviço que queira destacar, é só me mandar por aqui.`;
 
 /* pagamento: link do plano (LINK_PAGAMENTO_STANDARD / LINK_PAGAMENTO_PREMIUM no .env) ou o Pix exatamente como está no .env */
 export function pagamento(l) {
   const link = linkCartao(l);
-  if (link) return `Se gostarem do resultado e quiserem avançar com a publicação, segue o link de pagamento seguro:\n\n🔗 ${link}`;
-  if (process.env.PIX_CHAVE) return `Se gostarem do resultado e quiserem avançar com a publicação, o pagamento é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nAntes de confirmar, confira se aparece esse nome no favorecido. Se preferir cartão, te mando um link.`;
-  return 'Se gostarem do resultado e quiserem avançar com a publicação, me avisem que envio a forma de pagamento.';
+  if (link) return `Perfeito! Segue o link de pagamento seguro:\n\n🔗 ${link}`;
+  if (process.env.PIX_CHAVE) return `Perfeito! O pagamento é por Pix:\nChave: ${process.env.PIX_CHAVE}\n${process.env.PIX_NOME || ''}${process.env.PIX_BANCO ? ' · ' + process.env.PIX_BANCO : ''}\nAntes de confirmar, confira se aparece esse nome no favorecido. Se preferir cartão, te mando um link.`;
+  return 'Perfeito! Já te envio a forma de pagamento.';
 }
-export const previa = (l, k) => `${pick(['Olá! Tudo bem?', `${saud()}! Tudo bem?`])}
+/* 4 — prévia guiada (usuário, 16/12): nunca só o link; aponta o que olhar, só com o que existe no site, e não fala de preço */
+const OLHAR = (l) => [
+  'A primeira tela: é o que o cliente vê nos primeiros segundos, já com a marca de vocês.',
+  l.avaliacoes?.length ? 'As avaliações reais do Google, que ajudam quem ainda não conhece vocês a confiar.' : l.sx?.sv?.length ? 'Os serviços, organizados pra pessoa entender tudo sem precisar perguntar.' : l.fotos?.length ? 'As fotos de vocês, com o destaque que merecem.' : '',
+  'O botão do WhatsApp: toque nele e veja como o cliente chega até vocês.',
+].filter(Boolean);
+export const previa = (l, k) => {
+  const pontos = OLHAR(l);
+  return `${pick([`A prévia do site ${da(l)} *${l.nome}* ficou pronta`, `Terminei a prévia do site ${da(l)} *${l.nome}*`])}${k ? `:\n${k}` : '.'}
 
-Estou enviando a prévia do site que desenvolvemos para ${o(l)} *${l.nome}*:${k ? `\n${k}` : ''}
+Abre pelo celular e repara em ${pontos.length === 3 ? 'três' : 'duas'} coisas:
+${pontos.map((x, i) => `${i + 1}. ${x}`).join('\n')}
 
-A ideia é transmitir confiança desde o primeiro contato e facilitar para que os clientes encontrem os serviços e chamem direto pelo WhatsApp.
+É uma prévia: cores, textos e fotos a gente ajusta com vocês.
 
-O valor do projeto é de ${precoTxt(l)}.
+${pick(['O que achou?', 'Ficou com a cara de vocês?', 'O que você mudaria nela?'])}`;
+};
+/* 5 — investimento: só depois que a pessoa aprova a prévia (ou pergunta o valor) */
+const INVEST = [
+  (l) => `Que bom! Pra deixar no ar, o investimento é de ${precoTxt(l)}, pagamento único, sem mensalidade.
 
-${pagamento(l)}
+Já inclui os ajustes que combinarmos e o painel do dono, pra você ver as visitas e os cliques no WhatsApp.
 
-Assim que o pagamento for confirmado, finalizamos os últimos detalhes e publicamos o site.
+Posso te mandar a forma de pagamento?`,
+  (l) => `Boa! O site completo fica em ${precoTxt(l)}, uma vez só, sem mensalidade.
 
-O que acharam da proposta?`;
+Entram os ajustes que combinarmos e um painel onde você acompanha as visitas e quantas pessoas clicaram no WhatsApp.
+
+Quer seguir? Te mando a forma de pagamento.`,
+];
+export const investimento = (l) => pick(INVEST)(l).replace(/^(Que bom!|Boa!) /, l.gostou === false ? '' : '$1 ').replace(/^[a-zà-ú]/, (c) => c.toUpperCase());
+export const viuPrevia = (l) => !!(l.valorEm || l.previaEm || /^(valor|previa)$/.test(fase(l)));
+export const querAjuste = (t) => /n[aã]o (gost|curti|ficou|achei)|\bmas\b|por[eé]m|\btro[cq]|\bmud(a|e|ar|aria)\b|ajust|\btir(a|e|ar|aria)\b|errad|falt(a|ou)|feio|ruim|\?/i.test(t);
+/* aprovou a prévia de verdade? Crítica, pedido de ajuste ou dúvida não contam: aí a conversa é do usuário */
+export const aprovou = (t) => /gost(ei|amos|ou)|\bador(ei|amos|o)|\bam(ei|amos)\b|\blind[oa]|\btop\b|\bshow\b|[oó]tim|perfeit|maravilh|\bmassa\b|legal|bacana|excelente|muito bom|ficou bo[mn]|bonit|parab[eé]ns|curti|👏|😍|❤|🔥|👍/i.test(t) && !querAjuste(t);
 
 const M6 = [
   () => `Olá! Conseguiram dar uma olhada na prévia do site?
@@ -171,6 +188,18 @@ Me contem o que acharam, ou se querem ajustar alguma coisa para ficar com a cara
 Fico à disposição!`,
 ];
 export const acompanha = (l) => pick(M6)(l);
+/* follow-up de quem já respondeu: 1, 3 e 7 dias, pelo ponto em que a conversa parou; sem desconto e sem urgência inventada */
+const SEGUE = {
+  antes: [(l) => `Oi! Ainda posso montar a prévia do site ${da(l)} *${l.nome}*, sem compromisso. Uso a logo e as fotos do Instagram de vocês. Posso começar?`,
+    (l) => `Oi, tudo bem? Pra prévia ${da(l)} *${l.nome}* eu só preciso do seu ok: cuido do resto e te mando o link. Vamos?`],
+  previa: [(l) => M6[1](l), () => 'Oi! Se alguma parte da prévia não ficou do jeito de vocês, me fala qual que eu ajusto. O que você mudaria?'],
+  preco: [(l) => `Oi! Ficou alguma dúvida sobre o site ${da(l)} *${l.nome}* ou sobre o investimento?`, () => 'Oi, tudo bem? O que falta pra vocês decidirem sobre o site: o valor, algum ajuste ou falar com mais alguém?'],
+  fim: [(l) => `Oi! Vou encerrar por aqui pra não incomodar. Se quiser retomar o site ${da(l)} *${l.nome}*, é só me chamar. Sucesso pra vocês!`],
+};
+const parou = (l) => (l.precoEm && viuPrevia(l) ? 'preco' : viuPrevia(l) ? 'previa' : 'antes');
+export const seguir = (l, n) => (n >= 3 ? SEGUE.fim[0](l) : SEGUE[parou(l)][n - 1](l));
+export const DIAS_FU = [1, 2, 4]; // dias de silêncio antes do 1º, 2º e 3º: dá 1, 3 e 7 dias no total
+export const fu3 = (l) => seguir(l, 3);
 /* quem entrou no funil 2: abordado a partir de 11/12 à noite (os anteriores seguem o roteiro antigo até o fim) */
 const CORTE_FUNIL2 = '2026-12-12T00:00:00Z';
 export const funil2 = (l) => { if (l.funil2) return true; const ini = l.igInicio || l.abordadoEm; return !ini || ini >= CORTE_FUNIL2; };
@@ -275,7 +304,7 @@ export const igPrevia = (l, k) => valor(l, k).replace(/\*/g, '');
 
 /* Instagram por etapas, igual ao WhatsApp (uma etapa por vez, esperando a resposta). O Direct não formata *negrito*. */
 export function igEtapa(nome, l, k, v) {
-  const f = { cta, oferta, materiais, acompanha, previa: (x) => previa(x, k), oi, abertura, apresenta: (x) => apresenta(x, false), dor: (x) => dor(x, v), explica, ultima, adiar, proposta: (x) => proposta(x, v), confirma: (x) => confirma(x, v), pitch, agrega, valor: (x) => valor(x, k), preco, objecao: (x) => objecao(x, v), fu1: (x) => fu1(x, k), fu2 }[nome];
+  const f = { cta, oferta, materiais, acompanha, previa: (x) => previa(x, k), oi, abertura, apresenta: (x) => apresenta(x, false), dor: (x) => dor(x, v), explica, ultima, adiar, proposta: (x) => proposta(x, v), confirma: (x) => confirma(x, v), pitch, agrega, valor: (x) => valor(x, k), preco, objecao: (x) => objecao(x, v), fu1: (x) => fu1(x, k), fu2, fu3 }[nome];
   return f ? f(l).replace(/\*/g, '') : '';
 }
 
@@ -284,10 +313,8 @@ export function igEtapa(nome, l, k, v) {
    Preço R$500 (site completo + painel do dono com números reais) · follow-up dia 2: R$250 · dia 4: pergunta sincera. */
 const CORTE_NOVOS = '2026-12-04T23:00:00Z';
 export const tabelaNova = (l) => { const ini = l.igInicio || l.abordadoEm; return !ini || ini >= CORTE_NOVOS; };
-/* PAINEL DO PROPRIETÁRIO (usuário, 07/12): custa R$249 à parte e sai por R$0 para quem fecha no mesmo dia em que ouve o preço.
-   Quem foi abordado antes de 08/12 já recebeu a promessa do painel incluso e continua com ele. */
-const CORTE_PAINEL = '2026-12-08T03:00:00Z';
-export const painelAparte = (l) => { const ini = l.igInicio || l.abordadoEm; return !ini || ini >= CORTE_PAINEL; };
+/* PAINEL DO DONO: incluso em todos os sites, sem exceção (usuário, 16/12). Antes custava R$ 249 à parte para quem não fechava no dia. */
+export const painelAparte = () => false;
 export const diaBR = (d) => new Date(new Date(d).getTime() - 3 * 36e5).toISOString().slice(0, 10);
 const ofertaHoje = (l) => !l.precoEm || diaBR(l.precoEm) === diaBR(Date.now()); // ainda não ouviu o preço, ou ouviu hoje
 /** o painel entra na venda fechada agora? */
@@ -334,6 +361,7 @@ const OBJECAO = {
   confianca: [(l) => `Faz todo sentido perguntar. Você vê o site pronto, aprova cada detalhe e só então ele vai pro ar.${portfolio(l) ? ` Aqui estão outros projetos nossos: ${portfolio(l)}` : ''}
 
 Quer que eu explique alguma parte?`],
+  socio: [() => 'Claro, faz sentido decidirem juntos. Quer que eu escreva um resumo curto, com a prévia e o valor, pra você encaminhar?'],
   morna: [(l) => `O que você mudaria pra ele ficar perfeito pra *${l.nome}*? Ajustamos tudo antes de publicar.`],
 };
 export const TIPOS_OBJECAO = Object.keys(OBJECAO);
@@ -395,8 +423,9 @@ const PRECO = [
   (l) => `É R$ 250, sem mensalidade nenhuma. Ativo hoje e você paga depois de ver. Bora?`,
   (l) => `Sai por R$ 250, uma vez só. Você vê no ar primeiro e depois paga. Combinado?`,
 ];
-export const preco = (l) => funil2(l) ? pick(PRECO_F2)(l) : pick(painelAparte(l) ? PRECO_PAINEL : tabelaNova(l) ? PRECO_N : PRECO)(l);
+export const preco = (l) => funil2(l) ? (viuPrevia(l) ? investimento(l) : pick(PRECO_F2)(l)) : pick(painelAparte(l) ? PRECO_PAINEL : tabelaNova(l) ? PRECO_N : PRECO)(l);
 
+export const tipoObjecao = (t) => (/s[oó]ci[oa]|espos|marid|mulher|fam[ií]lia|ver com/i.test(t) ? 'socio' : /caro|barat|desconto|dinheiro|apertad|condi/i.test(t) ? 'caro' : 'pensar');
 export const objecao = (l, tipo) => pick(OBJECAO[tipo] || OBJECAO.pensar)(l);
 
 /* follow-up 1 — mesmo dia (ou manhã seguinte): a promoção de R$150 */
@@ -423,7 +452,7 @@ const FU2_MESMO = [
   (l) => `Vou parar por aqui 🙂 O site ${da(l)} *${l.nome}* continua pronto, por R$ ${cheio(l)}, uma vez só. É só me chamar se quiser.`,
 ];
 export const fu1 = (l, k) => {
-  if (funil2(l)) return acompanha(l);
+  if (funil2(l)) return seguir(l, 1);
   if (l.igInicio && /^(oi|abertura|pitch|dor)$/.test(fase(l))) return pick(FU1_NAO_VIU)(l, k);
   if (l.igInicio && /^(valor|explica)$/.test(fase(l))) return pick(FU1_VIU)(l, k);
   if (!DESCONTO_FU) return pick(FU1_MESMO)(l, k);
@@ -435,7 +464,7 @@ const FU2 = [
   (l) => `Último recado pra não incomodar 🙂 Se quiser o site por R$ 150, é só responder "quero".`,
   (l) => `Vou parar por aqui 🙂 A condição de R$ 150 continua, é só me chamar se quiser.`,
 ];
-export const fu2 = (l) => funil2(l) ? acompanha(l) : !DESCONTO_FU ? pick(FU2_MESMO)(l) : pick(tabelaNova(l) ? FU2_N : FU2)(l);
+export const fu2 = (l) => funil2(l) ? seguir(l, 2) : !DESCONTO_FU ? pick(FU2_MESMO)(l) : pick(tabelaNova(l) ? FU2_N : FU2)(l);
 
 /* entende a resposta sem IA */
 export const AUTO = /mensagem autom[aá]tica|resposta autom[aá]tica|grande demanda|hor[aá]rio de atendimento|fora do (nosso )?hor[aá]rio|no momento (n[aã]o|estamos)|em breve (retornaremos|responderemos|entraremos)|retornaremos (o mais|em breve|assim)|agradecemos (o|seu) contato|obrigad[oa] (por|pelo) (entrar em )?contato|seja bem.?vind[oa]|clique no link|fa[cç]a seu agendamento|agende (pelo|por|no) link|nosso card[aá]pio|digite (o n[uú]mero|uma op[cç][aã]o|1)|escolha uma op[cç][aã]o|aguarde (que|um momento|nosso)/i;

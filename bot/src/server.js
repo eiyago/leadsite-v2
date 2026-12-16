@@ -32,7 +32,7 @@ if(!j.img){c.innerHTML='<h1>Gerando QR…</h1><p>Aguarde alguns segundos.</p>';}
 else c.innerHTML='<h1>Conecte o chip de vendas</h1><img src="'+j.img+'" alt="QR"><ol><li>No celular do <b>chip de vendas</b>, abra o WhatsApp</li><li>Toque em ⋮ ou Configurações → <b>Aparelhos conectados</b></li><li><b>Conectar um aparelho</b> e aponte para o QR</li></ol><small>O QR muda sozinho a cada ~20s.</small>';}catch(e){}
 setTimeout(t,3000)}t();</script></body></html>`;
 
-const ETAPA = { dor: 'abordado', oferta: 'followup', materiais: 'followup', oi: 'abordado', pitch: 'abordado', valor: 'followup', preco: 'followup', ig_enviado: 'abordado', ig_oi: 'abordado', ig_pitch: 'abordado', ig_valor: 'followup', ig_preco: 'followup', ig_objecao: 'followup', ig_fu1: 'followup', ig_fu2: 'followup',abordado: 'abordado', followup1: 'abordado', followup2: 'followup', followup3: 'followup', conversando: 'followup', negociando: 'agendado', convertido: 'convertido', optout: 'perdido', perdido: 'perdido' };
+const ETAPA = { dor: 'abordado', oferta: 'followup', materiais: 'followup', oi: 'abordado', pitch: 'abordado', valor: 'followup', preco: 'followup', ig_enviado: 'abordado', ig_oi: 'abordado', ig_pitch: 'abordado', ig_valor: 'followup', ig_preco: 'followup', ig_objecao: 'followup', ig_fu1: 'followup', ig_fu2: 'followup', ig_fu3: 'followup', ig_previa: 'followup', ig_oferta: 'followup', ig_materiais: 'followup', abordado: 'abordado', followup1: 'abordado', followup2: 'followup', followup3: 'followup', conversando: 'followup', negociando: 'agendado', convertido: 'convertido', optout: 'perdido', perdido: 'perdido' };
 
 function paraApp(l) {
   return {
@@ -123,12 +123,14 @@ export function iniciarServidor() {
         .slice(0, 30).map((l) => ({ falta: foraDoPadrao(l), id: l.id, nome: l.nome, categoria: l.categoria, cidade: l.cidade, temp: l.temp, rating: l.rating, reviews: l.reviews,
           insta: handle(l), ...(foraDoPadrao(l).length ? { oi: '', aviso: 'Colete o material e confira o site antes de chamar' } : { oi: F.igEtapa('abertura', l), story: F.insta(l, true), direct: F.insta(l, false) }) })); // sem site no padrão, a fila não entrega a mensagem
       /* conversas em andamento: o que está "devido" se o lead NÃO respondeu (se respondeu, quem decide a próxima etapa é a resposta) */
-      const conversas = DB.leads().filter((l) => /^ig_(oi|abertura|apresenta|pitch|dor|valor|explica|preco|objecao|fu1|fu2|ultima|confirma)$/.test(l.etapa)).map((l) => {
+      const conversas = DB.leads().filter((l) => /^ig_(oi|abertura|apresenta|pitch|dor|valor|previa|oferta|materiais|acompanha|explica|preco|objecao|fu1|fu2|fu3|ultima|confirma)$/.test(l.etapa)).map((l) => {
         const horas = (Date.now() - new Date(l.igEm)) / 36e5; const fu = l.fu || 0;
         let devido = null; if (l.soDono) return { id: l.id, nome: l.nome, insta: handle(l), etapa: l.etapa, fu, desde: l.igEm, devido, aviso: 'o usuário responde' };
         const dias = (Date.parse(t.data) - Date.parse(dataBR(l.igEm))) / 864e5, oi1 = /^ig_(oi|abertura|apresenta)$/.test(l.etapa); // tabela (usuário, 07/12): 2 dias de silêncio → fu1, mais 2 → fu2
         if (l.etapa === 'ig_confirma') devido = dias >= 1 ? 'avisar' : null; // aceitou e sumiu: avisa o Yago, sem desconto
         else if (oi1 && horas >= 24) devido = tabelaNova(l) ? 'dor' : 'pitch';
+        else if (l.etapa === 'ig_materiais') devido = 'montar'; // aceitou a prévia: quem deve é a Nexo
+        else if (!oi1 && F.funil2(l)) devido = fu >= 3 ? (horas >= 96 ? 'perdido' : null) : dias >= F.DIAS_FU[fu] ? 'fu' + (fu + 1) : null; // 1, 3 e 7 dias (usuário, 16/12)
         else if (!oi1 && fu === 0 && tabelaNova(l) && dias >= 2) devido = 'fu1'; // R$250
         else if (!oi1 && fu === 0 && !tabelaNova(l) && horas >= 48) devido = 'fu1'; // regra do usuário (29/11): no 1º dia o follow-up só quando ele mandar; sozinho só 2 dias depois
         else if (fu === 1 && (tabelaNova(l) ? dias >= 2 : horas >= 44)) devido = 'fu2'; // novos: dia 4 (2 dias depois do fu1), usuário 06/12
@@ -148,7 +150,7 @@ export function iniciarServidor() {
          ?so=1 só registra a etapa, sem gerar texto */
       if (acao === 'etapa') {
         const nome = url.pathname.split('/')[4];
-        if (!['cta', 'oferta', 'materiais', 'previa', 'acompanha', 'oi', 'abertura', 'apresenta', 'dor', 'explica', 'ultima', 'adiar', 'proposta', 'confirma', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
+        if (!['cta', 'oferta', 'materiais', 'previa', 'acompanha', 'oi', 'abertura', 'apresenta', 'dor', 'explica', 'ultima', 'adiar', 'proposta', 'confirma', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2', 'fu3'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
         const l = DB.lead(id), v = Number(url.searchParams.get('valor')) || 0;
         if (['proposta', 'confirma'].includes(nome) && !(v >= 50 && v <= 500)) return send({ ok: false, erro: 'informe ?valor= entre 50 e 500' }, 400);
         return (async () => {
@@ -157,8 +159,8 @@ export function iniciarServidor() {
           let link = l.linkPrevia;
           if (nome === 'valor' || nome === 'fu1' || nome === 'previa') { if (!link) { try { await enriquecer(l); } catch { /* sem fotos extras */ } } link = await linkPrevia(l); }
           const texto = url.searchParams.get('so') ? '' : F.igEtapa(nome, l, link, nome === 'dor' ? (url.searchParams.get('resp') ? 'resp' : url.searchParams.get('curta') ? 'curta' : '') : nome === 'objecao' ? url.searchParams.get('tipo') : v); // dor?resp=1: respondeu que não tem site · dor?curta=1: já nos apresentamos · objecao?tipo=pensar|instagram|caro|confianca|morna
-          const fu = nome === 'fu1' ? 1 : nome === 'fu2' ? 2 : l.fu || 0;
-          DB.upsert({ ...l, linkPrevia: link, etapa: ['agrega', 'adiar', 'proposta'].includes(nome) ? l.etapa : 'ig_' + nome, ...(nome === 'confirma' ? { valorCombinado: v, comPainel: F.temPainel(l) } : {}), ...(nome === 'preco' && !l.precoEm ? { precoEm: new Date().toISOString() } : {}), canal: 'instagram', igEm: new Date().toISOString(), igInicio: l.igInicio || new Date().toISOString(), fu, ...(['agrega', 'adiar', 'proposta'].includes(nome) ? {} : { igFase: nome }) });
+          const fu = nome === 'fu1' ? 1 : nome === 'fu2' ? 2 : nome === 'fu3' ? 3 : l.fu || 0;
+          DB.upsert({ ...l, linkPrevia: link, etapa: ['agrega', 'adiar', 'proposta'].includes(nome) ? l.etapa : 'ig_' + nome, ...(nome === 'confirma' ? { valorCombinado: v, comPainel: F.temPainel(l) } : {}), ...(['valor', 'previa'].includes(nome) ? { previaEm: new Date().toISOString() } : {}), ...(['preco', 'oferta'].includes(nome) && !l.precoEm ? { precoEm: new Date().toISOString() } : {}), canal: 'instagram', igEm: new Date().toISOString(), igInicio: l.igInicio || new Date().toISOString(), fu, ...(['agrega', 'adiar', 'proposta'].includes(nome) ? {} : { igFase: nome }) });
           send({ ok: true, etapa: 'ig_' + nome, texto, link: link || '' });
         })().catch((e) => send({ ok: false, erro: e.message }, 500));
       }
@@ -255,7 +257,7 @@ export function iniciarServidor() {
           } else if (acao === 'audio' && foraDoPadrao(l).length) return send({ ok: false, erro: 'o áudio diz que a prévia já está montada: termine o site antes, falta: ' + foraDoPadrao(l).join(', ') }, 409);
           else if (acao === 'audio' && l.txt?.frio) { if (!temAudio()) return send({ ok: false, erro: 'falta o arquivo de áudio' }, 409); const t = frioTxt(l, 'audio', '[áudio de apresentação]'), link = l.linkPrevia || await linkPrevia(l); DB.upsert({ id, linkPrevia: link, txt: { ...t, depois: F.valor(l, link) } }); }
           else if (acao === 'audio') await mandarAudio(id); // respondeu "áudio": vai o áudio e, em seguida, a prévia
-          else if (acao === 'script') return send({ ok: true, apresenta: F.apresenta(l, temAudio() && (!l.txt || l.txt.frio)), problema: F.dor(l, 'resp') }); // só mostra os textos, não envia
+          else if (acao === 'script') return send({ ok: true, apresenta: F.apresenta(l, temAudio() && (!l.txt || l.txt.frio)), problema: F.dor(l, 'resp'), seguir: [1, 2, 3].map((n) => F.seguir(l, n)) }); // só mostra os textos, não envia
           else if (acao === 'dizer' && l.txt?.frio) DB.upsert({ id, txt: frioTxt(l, 'dizer', texto) });
           else if (acao === 'dizer') { if (!texto) return send({ ok: false, erro: 'sem texto' }, 400); await dizer(id, texto); }
           else { if (foraDoPadrao(l).length) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') }, 409);

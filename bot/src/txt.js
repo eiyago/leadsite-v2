@@ -27,7 +27,7 @@ export function prepararTxt(l, { wa, nome = '', onde = '', fase = 'inicio', valo
 /* primeiro contato pelo WhatsApp 02 (usuário, 08/12): texto escrito na rodada; 'dizer' e 'mostrar' só depois que a pessoa respondeu */
 export function frioTxt(l, fase, texto, wa) {
   texto = String(texto || '').trim();
-  if (fase === 'frio') return { wa, onde: 'número divulgado pela empresa', fase, texto, estado: 'pendente', em: new Date().toISOString(), frio: true };
+  if (fase === 'frio') return { wa, onde: 'número divulgado pela empresa [painel incluso]', fase, texto, estado: 'pendente', em: new Date().toISOString(), frio: true };
   if (!l.txt?.frio || !l.txt.respondeu) throw new Error('só para quem respondeu no WhatsApp 02');
   if (l.txt.estado === 'pendente') throw new Error('a mensagem anterior ainda não saiu');
   if (l.txt.fim || l.etapa === 'optout') throw new Error('essa conversa já terminou');

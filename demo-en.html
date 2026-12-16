@@ -20,11 +20,21 @@
 <p style="color:#999;font:14px system-ui;text-align:center;padding-top:45vh;margin:0">Loading preview…</p>
 <script src="js/niches.js?v=1216"></script>
 <script src="js/niches-en.js?v=1216"></script>
-<script src="js/site.js?v=1240"></script>
-<script src="js/pedido.js?v=1241"></script>
-<script src="js/site-pro.js?v=1241"></script>
+<script src="js/site.js?v=1242"></script>
+<script src="js/pedido.js?v=1242"></script>
+<script src="js/jornada.js?v=1242"></script>
+<script src="js/idiomas.js?v=1242"></script>
+<script src="js/site-pro.js?v=1242"></script>
+<script src="js/signature.js?v=1241"></script>
+<script src="js/signature2.js?v=1236"></script>
+<script src="js/signature3.js?v=1236"></script>
+<script src="js/signature4.js?v=1242"></script>
+<script src="js/signature5.js?v=1240"></script>
+<script src="js/signature6.js?v=1240"></script>
+<script src="js/biblioteca.js?v=1240"></script>
 <script src="js/config-publica.js?v=1216"></script>
-<script src="js/dono.js?v=1216"></script>
+<script src="js/rastreio.js?v=1216"></script>
+<script src="js/dono.js?v=1231"></script>
 <script>
 (async function () {
   function bytes(b64) {
@@ -50,13 +60,18 @@
   if (window.NexoKit) d = await window.NexoKit(d); /* material real coletado depois do envio do link */
   if (d.lg && !d.ac && LSite.corDaLogo) { const ac = await LSite.corDaLogo(d.lg); if (ac) d.ac = ac; } /* cor da marca vinda da logo */
   if (window.NexoConteudo) d = await window.NexoConteudo(d); /* edições feitas pelo dono no painel escondido */
-  const html = LSite.page(d, { exported: false });
+  if (!d.li) d.li = 'en';
+  const d0 = d; if (window.NX_ID) d = NX_ID.usar(d); /* mesmo site em português, espanhol e inglês (js/idiomas.js) */
+  /* modelo Signature (vídeo/animação): mesmo rastreio e mesmo painel do proprietário dos outros sites (usuário, 13/12) */
+  const sig = d.pro && window.NX_BIB && NX_BIB.B[d.pro] && NX_BIB.B[d.pro].sig && window.NX_SIG;
+  const html = sig ? NX_SIG.page(d.pro, d) : LSite.page(d, { exported: false });
   const doc = new DOMParser().parseFromString(html, 'text/html');
   document.documentElement.replaceChild(document.importNode(doc.head, true), document.head);
   document.documentElement.replaceChild(document.importNode(doc.body, true), document.body);
   document.title = doc.title;
   if (doc.documentElement.lang) document.documentElement.lang = doc.documentElement.lang;
-  if (!doc.body.classList.contains('pro')) { LSite.boot(); if (LSite.motion) LSite.motion(); } else document.querySelectorAll('script').forEach(function (o) { if (o.src || o.type === 'application/ld+json') return; const n = document.createElement('script'); n.textContent = o.textContent; o.replaceWith(n); }); /* o modelo Pro traz o próprio script */
+  if (!sig && !doc.body.classList.contains('pro')) { LSite.boot(); if (LSite.motion) LSite.motion(); document.querySelectorAll('script[data-nx]').forEach(function (o) { const n = document.createElement('script'); n.textContent = o.textContent; o.replaceWith(n); }); } else document.querySelectorAll('script').forEach(function (o) { if (o.src || o.type === 'application/ld+json') return; const n = document.createElement('script'); n.textContent = o.textContent; o.replaceWith(n); }); /* scripts da página Signature rodam ao trocar o corpo */
+  if (window.NX_ID) NX_ID.botao(d0);
   if (window.NexoRastreio) window.NexoRastreio(d);
   if (window.NexoDono) window.NexoDono(d);  /* cadeado no rodapé → painel.html */
   /* #vitrine: modo de exibição dentro do site da Nexo (sem intro, tudo visível, sem botões flutuantes, topo com altura fixa) */

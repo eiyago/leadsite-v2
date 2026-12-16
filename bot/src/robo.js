@@ -175,7 +175,7 @@ async function mandarValor(id) {
   const link = await linkPrevia(l);
   DB.upsert({ ...l, linkPrevia: link });
   const atual = DB.lead(id);
-  await etapa(id, 'valor', AB.modelo(atual) === 'B' ? AB.msg(atual, 3, { link }) : F.valor(atual, link));
+  await etapa(id, 'valor', F.valor(atual, link));
 }
 async function passarParaDono(id, resumo) {
   const l = DB.lead(id);
@@ -213,57 +213,51 @@ async function processarResposta(id) {
     if (r.tipo === 'fechar') await fechado();
     return passarParaDono(id, `Respondeu: "${curto}"`);
   }
-  /* funil 2: 1 contato → 2 problema → 3 inclui + preço → 4 materiais → (você monta a prévia) → 5 prévia + pagamento */
-  /* teste A/B (playbook 13/12): A = dor → solução → materiais + preço; B = dor → solução + materiais → prévia + preço + pagamento → fechamento */
+  /* funil 2 (usuário, 16/12): contato → convite para a prévia → materiais → prévia sem preço → gostou: investimento → aceitou: pagamento */
+  const comPreco = () => DB.upsert({ id, precoEm: l.precoEm || new Date().toISOString() });
+  const pergunta = texto.includes('?');
+  const aceitou = async () => {
+    await etapa(id, 'materiais', F.materiais(l)); DB.upsert({ id, aguardaSite: true });
+    return avisar(`📸 *${l.nome}* aceitou a prévia (${l.ab ? 'funil ' + l.ab + ', ' : ''}${planoDe(l) === 'premium' ? 'Premium' : 'Standard'} R$ ${precoPlano(l)}). Monte a prévia e envie pelo app. Conversa: ${linkChat(l)}`);
+  };
+  if (F.funil2(l) && ['valor', 'preco'].includes(l.etapa)) {
+    const ouviu = l.etapa === 'preco';
+    if (!ouviu && r.tipo !== 'objecao' && (r.tipo === 'preco' || (!pergunta && F.aprovou(texto)) || (r.tipo === 'fechar' && !pergunta && !F.querAjuste(texto)))) {
+      await etapa(id, 'preco', F.investimento({ ...l, gostou: F.aprovou(texto) })); return comPreco();
+    }
+    if (ouviu && r.tipo === 'fechar' && !pergunta && !F.querAjuste(texto)) {
+      const m = F.pagamento(l); await enviar(l.jid, m); DB.log(id, 'eu', m);
+      return passarParaDono(id, `QUER FECHAR: "${curto}". Já mandei a forma de pagamento; confira se caiu.`);
+    }
+    if (ouviu && r.tipo === 'objecao' && !l.objecaoFeita) { const m = F.objecao(l, F.tipoObjecao(texto)); await enviar(l.jid, m); DB.log(id, 'eu', m); DB.upsert({ id, objecaoFeita: true }); return; }
+    return passarParaDono(id, `${ouviu ? 'Respondeu ao preço' : 'Respondeu à prévia (ainda não ouviu o preço)'}: "${curto}"`);
+  }
+  /* teste A/B (13/12): A = dor → solução → como funciona; B = dor → solução já pedindo os materiais. Da prévia em diante os dois são iguais */
   if (l.ab && F.funil2(l)) {
-    const B = AB.modelo(l) === 'B';
-    const aceitou = async () => {
-      const m = B ? 'Perfeito! Pode me mandar o logo e as fotos por aqui, ou só confirmar que posso pegar do Instagram de vocês. Assim que a prévia ficar pronta, te envio.' : 'Perfeito! Pode me mandar o logo e as fotos por aqui, ou só confirmar que posso pegar do Instagram de vocês. Assim que a prévia ficar pronta, te envio para avaliar.';
-      await etapa(id, 'materiais', m); DB.upsert({ id, aguardaSite: true });
-      return avisar(`📸 *${l.nome}* aceitou a prévia (funil ${l.ab}, ${planoDe(l) === 'premium' ? 'Premium' : 'Standard'} R$ ${precoPlano(l)}). Monte a prévia e envie pelo app. Conversa: ${linkChat(l)}`);
-    };
-    if (l.etapa === 'oi') {
-      if (!B && r.tipo === 'preco') { await etapa(id, 'oferta', AB.msg(l, 3)); return DB.upsert({ id, precoEm: l.precoEm || new Date().toISOString() }); }
-      return etapa(id, 'dor', AB.msg(l, 2));
-    }
-    if (l.etapa === 'dor') {
+    if (l.etapa === 'oi' || l.etapa === 'dor') {
+      if (r.tipo === 'preco') { await etapa(id, 'oferta', F.oferta(l)); return comPreco(); }
+      if (l.etapa === 'oi') return etapa(id, 'dor', AB.msg(l, 2));
       if (r.tipo === 'objecao') return passarParaDono(id, `Objeção (funil ${l.ab}): "${curto}"`);
-      if (B) return aceitou();
-      await etapa(id, 'oferta', AB.msg(l, 3)); return DB.upsert({ id, precoEm: l.precoEm || new Date().toISOString() });
-    }
-    if (l.etapa === 'oferta') {
-      if (r.tipo === 'objecao' && !l.objecaoFeita) { const m = F.objecao(l); await enviar(l.jid, m); DB.log(id, 'eu', m); DB.upsert({ id, objecaoFeita: true }); return; }
-      if (r.tipo === 'objecao' || (r.tipo === 'outro' && texto.includes('?'))) return passarParaDono(id, `Respondeu ao preço (funil ${l.ab}): "${curto}"`);
+      if (AB.modelo(l) !== 'B') return etapa(id, 'oferta', AB.msg(l, 3));
+      if (r.tipo === 'outro' && pergunta) return passarParaDono(id, `Perguntou antes da prévia (funil ${l.ab}): "${curto}"`);
       return aceitou();
-    }
-    if (l.etapa === 'materiais') return avisar(`📎 *${l.nome}* escreveu: "${curto}"\nConversa: ${linkChat(l)}`);
-    if (l.etapa === 'valor') {
-      if (B && !l.abFecho && r.tipo !== 'fechar' && r.tipo !== 'objecao' && !texto.includes('?')) { const m = AB.msg(l, 4); await enviar(l.jid, m); DB.log(id, 'eu', m); DB.upsert({ id, abFecho: true, precoEm: l.precoEm || new Date().toISOString() }); return; }
-      if (r.tipo === 'fechar') await fechado();
-      return passarParaDono(id, `${r.tipo === 'fechar' ? 'QUER FECHAR' : 'Respondeu à prévia'} (funil ${l.ab}): "${curto}"`);
     }
   }
   if (F.funil2(l)) {
-    if (l.etapa === 'oi') {
-      if (r.tipo === 'preco') return etapa(id, 'oferta', F.oferta(l));
-      return etapa(id, 'dor', F.cta(l));
-    }
-    if (l.etapa === 'dor') {
-      if (r.tipo === 'objecao') return passarParaDono(id, `Objeção depois do problema: "${curto}"`);
-      return etapa(id, 'oferta', F.oferta(l));
+    if (l.etapa === 'oi' || l.etapa === 'dor') {
+      if (r.tipo === 'preco') { await etapa(id, 'oferta', F.oferta(l)); return comPreco(); }
+      if (l.etapa === 'oi') return etapa(id, 'dor', F.cta(l));
+      if (r.tipo === 'objecao') return passarParaDono(id, `Objeção depois do convite: "${curto}"`);
+      if (r.tipo === 'outro' && pergunta) return passarParaDono(id, `Perguntou antes da prévia: "${curto}"`);
+      return aceitou();
     }
     if (l.etapa === 'oferta') {
-      if (r.tipo === 'objecao' && !l.objecaoFeita) { const m = F.objecao(l); await enviar(l.jid, m); DB.log(id, 'eu', m); DB.upsert({ id, objecaoFeita: true }); return; }
-      if (r.tipo === 'outro' && texto.includes('?')) return passarParaDono(id, `Pergunta sobre a proposta: "${curto}"`);
-      if (r.tipo === 'objecao') return passarParaDono(id, `Objeção ao preço: "${curto}"`);
-      await etapa(id, 'materiais', F.materiais(l)); DB.upsert({ id, aguardaSite: true, precoEm: l.precoEm || new Date().toISOString() });
-      return avisar(`📸 *${l.nome}* aceitou a prévia (${planoDe(l) === 'premium' ? 'Premium' : 'Standard'} R$ ${precoPlano(l)}). Vai mandar os materiais. Monte a prévia e envie pelo app. Conversa: ${linkChat(l)}`);
+      if (r.tipo === 'preco' && !l.precoEm) { await etapa(id, 'oferta', F.preco(l)); return comPreco(); }
+      if (r.tipo === 'objecao' && !l.objecaoFeita) { const m = F.objecao(l, F.tipoObjecao(texto)); await enviar(l.jid, m); DB.log(id, 'eu', m); DB.upsert({ id, objecaoFeita: true }); return; }
+      if (r.tipo === 'objecao' || (r.tipo === 'outro' && pergunta)) return passarParaDono(id, `Respondeu ao convite da prévia: "${curto}"`);
+      return aceitou();
     }
     if (l.etapa === 'materiais') return avisar(`📎 *${l.nome}* escreveu: "${curto}"\nConversa: ${linkChat(l)}`);
-    if (l.etapa === 'valor') {
-      if (r.tipo === 'fechar') await fechado();
-      return passarParaDono(id, `${r.tipo === 'fechar' ? 'QUER FECHAR' : 'Respondeu à prévia'}: "${curto}"`);
-    }
   }
   if (l.etapa === 'oi') {
     DB.upsert({ id, aguardaSite: true });
