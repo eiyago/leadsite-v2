@@ -406,7 +406,7 @@
     const fit = () => { if (WS.dev !== 'd') { fr.style.transform = ''; fr.style.width = ''; fr.style.height = ''; return; } const k = stg.clientWidth / 1280; fr.style.width = '1280px'; fr.style.height = stg.clientHeight / k + 'px'; fr.style.transform = `scale(${k})`; };
     fit(); stageRO?.disconnect(); if (window.ResizeObserver) { stageRO = new ResizeObserver(fit); stageRO.observe(stg); }
     const r = LSite.validar(d);
-    $('#wsCheck').innerHTML = '<b>Checagem</b>' + (r.length ? r : [{ nivel: 'ok', msg: 'Tudo certo para publicar.' }]).map((c) => `<div class="gc ${c.nivel === 'bloqueia' ? 'b' : c.nivel === 'ok' ? 'ok' : 'a'}" style="margin-top:6px">${c.nivel === 'bloqueia' ? '⛔' : c.nivel === 'ok' ? '✅' : '⚠️'} ${esc(c.msg)}</div>`).join('');
+    $('#wsCheck').innerHTML = '<b>Checagem</b>' + (r.length ? r : [{ nivel: 'ok', msg: 'Tudo certo para publicar.' }]).map((c) => `<div class="gc ${c.nivel === 'bloqueia' ? 'b' : c.nivel === 'ok' ? 'ok' : 'a'}" style="margin-top:6px">${c.nivel === 'bloqueia' ? '×' : c.nivel === 'ok' ? '✓' : '!'} ${esc(c.msg)}</div>`).join('');
     renderCtx();
   }
   const desenharLogo = () => { clearTimeout(prevT); prevT = setTimeout(() => { WS.verVer = null; desenhar(); }, 350); };

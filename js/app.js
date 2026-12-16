@@ -93,7 +93,7 @@ async function doSearch(e) {
   } catch (err) {
     $('#results').innerHTML = err.cota
       ? `<div class="loading">⏳ ${esc(err.message)}<br><small>Volta sozinha às 5h (horário de Brasília). Buscas já feitas nos últimos 3 dias continuam abrindo sem gastar cota.<br>Para aumentar o limite: Google Cloud → APIs e serviços → Places API (New) → Cotas → "SearchTextRequest per day".</small></div>`
-      : `<div class="loading">❌ ${esc(err.message)}<br><small>Confira a chave e se a "Places API (New)" está ativada no Google Cloud.</small></div>`;
+      : `<div class="loading">${esc(err.message)}<br><small>Confira a chave e se a "Places API (New)" está ativada no Google Cloud.</small></div>`;
   } finally {
     btn.disabled = false; btn.textContent = 'Buscar';
   }
@@ -233,7 +233,7 @@ async function syncRobo(silencioso) {
     } catch { st[m] = null; }
   }));
   saveCRM();
-  const txt = (mm) => { const s0 = st[mm]; return s0 ? `🤖 ${s0.conectado ? 'online' : 'WhatsApp desconectado'}${s0.pausado ? ' · pausado' : ''} · hoje ${s0.hoje}/${s0.cota} · ${s0.responderam} responderam · ${s0.prontos} p/ fechar` : `🤖 robô ${Cambio.MERCADOS[mm].nome} offline`; };
+  const txt = (mm) => { const s0 = st[mm]; return s0 ? `${s0.conectado ? 'online' : 'WhatsApp desconectado'}${s0.pausado ? ' · pausado' : ''} · hoje ${s0.hoje}/${s0.cota} · ${s0.responderam} responderam · ${s0.prontos} p/ fechar` : `robô ${Cambio.MERCADOS[mm].nome} offline`; };
   S.roboTxt = { ...S.roboTxt, ...Object.fromEntries(Object.keys(st).map((mm) => [mm, txt(mm)])) }; // status de cada mercado: a troca de projeto mostra o certo
   $('#roboStatus').textContent = S.roboTxt[S.mercado || 'br'] || '';
   if (!$('#view-pipeline').hidden) renderPipeline();
@@ -272,8 +272,8 @@ function renderPipeline() {
         <button class="kp" title="Criar site premium deste lead">★</button><b>${esc(l.nome)}</b>${l.oficial ? ' <span class="tag t-crm" style="font-size:10px">site no ar</span>' : ''}
         <small>${l.score} · ${esc(l.categoria)} · ${esc(l.cidade)}</small>
         <small>${esc(l.telefone || '—')}</small>
-        ${isDue(l) ? '<span class="due">⏰ follow-up pendente</span>' : ''}
-        ${l.agenda ? `<small>📅 ${new Date(l.agenda).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</small>` : ''}
+        ${isDue(l) ? '<span class="due">follow-up pendente</span>' : ''}
+        ${l.agenda ? `<small>${new Date(l.agenda).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</small>` : ''}
       </div>`).join('')}
     </div>`;
   }).join('');
@@ -486,7 +486,7 @@ const TABS = {
       <span>Toques</span><div class="muted">${l.toques || 0} mensagem(ns) · último ${l.lastContact ? new Date(l.lastContact).toLocaleString('pt-BR') : 'nunca'}</div>
       <span>Histórico</span><div class="hist">${(l.hist || []).map((h) => `${stageLabel(h.stage)} (${new Date(h.at).toLocaleDateString('pt-BR')})`).join(' → ')}</div>
     </div>
-    ${l.conversa?.length ? `<div class="panel"><b>🤖 Conversa do robô</b> <span class="muted small">${esc(l.etapaRobo || '')}${l.humano ? ' · você assumiu' : ''}</span>
+    ${l.conversa?.length ? `<div class="panel"><b>Conversa do robô</b> <span class="muted small">${esc(l.etapaRobo || '')}${l.humano ? ' · você assumiu' : ''}</span>
       ${l.resumoRobo ? `<p class="small" style="margin:6px 0 10px"><b>Resumo:</b> ${esc(l.resumoRobo)}</p>` : ''}
       <div class="chat">${l.conversa.map((m) => `<div class="bub ${m.papel === 'eu' ? 'me' : ''}"><small>${new Date(m.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</small>${esc(m.texto)}</div>`).join('')}</div>
       ${l.wa ? `<a class="btn wa sm" style="margin-top:10px" href="https://wa.me/${l.wa}" target="_blank" rel="noopener">Abrir conversa no WhatsApp</a>` : ''}</div>` : ''}
@@ -519,17 +519,17 @@ const TABS = {
     const tops = [['full', 'Texto à esquerda'], ['center', 'Centralizado'], ['editorial', 'Nome gigante']]
       .map(([v, t]) => `<option value="${v}" ${sx.hl2 === v ? 'selected' : ''}>${t}</option>`).join('');
     const svTxt = (sx.sv || []).map((s) => s.filter(Boolean).join(' | ')).join('\n');
-    const status = l.enriched ? `✅ ${l.fotos?.length || 0} fotos próprias, ${l.avaliacoes?.length || 0} avaliações reais${l.horarios?.length ? ', horários' : ''}${l.resumo ? ' e descrição' : ''} do Google${(l.fotos?.length || 0) < 6 ? ' (galeria aparece a partir de 4 fotos)' : ''}` : (S.cfg.apiKey ? '⏳ Buscando fotos e avaliações reais do Google…' : 'ℹ️ Sem chave do Google: usando fotos do banco de imagens');
+    const status = l.enriched ? `${l.fotos?.length || 0} fotos próprias, ${l.avaliacoes?.length || 0} avaliações reais${l.horarios?.length ? ', horários' : ''}${l.resumo ? ' e descrição' : ''} do Google${(l.fotos?.length || 0) < 6 ? ' (galeria aparece a partir de 4 fotos)' : ''}` : (S.cfg.apiKey ? '⏳ Buscando fotos e avaliações reais do Google…' : 'Sem chave do Google: usando fotos do banco de imagens');
     return `
     <div class="panel sitebar">
       <div><b>Prévia premium</b> <span class="muted small">· ${esc(P.nk)} · direção <b>${esc(P.dirLabel)}</b> · ${esc(P.font.d)}</span><br><span class="small muted">${status}</span></div>
       <div class="spacer"></div>
-      <button class="btn" data-do="reroll" title="Gera outra combinação de layout, cores e fontes">🎲 Outro visual</button>
+      <button class="btn" data-do="reroll" title="Gera outra combinação de layout, cores e fontes">Outro visual</button>
       <a class="btn" href="${esc(LV.demoLink(S.cfg, l))}" target="_blank" rel="noopener">Abrir</a>
     </div>
     <div class="frame"><iframe id="sitePrev" title="Prévia do site"></iframe></div>
     <div class="panel">
-      <label class="f"><span>Link para enviar ${l.short && link === l.short ? '(curto ✅)' : '(será encurtado ao enviar)'}</span><input readonly value="${esc(link)}" onclick="this.select()"></label>
+      <label class="f"><span>Link para enviar ${l.short && link === l.short ? '(curto ✓)' : '(será encurtado ao enviar)'}</span><input readonly value="${esc(link)}" onclick="this.select()"></label>
       <div class="row actions"><button class="btn" data-do="copyLink">Copiar link</button><div class="spacer"></div>
       <button class="btn wa" data-do="sendSite" ${l.wa ? '' : 'disabled'}>Enviar prévia no WhatsApp</button></div>
     </div>
@@ -557,7 +557,7 @@ const TABS = {
       <div class="row actions"><button class="btn sm" data-do="resetSx">Voltar ao automático</button></div>
     </details>
     <div class="panel efetivar">
-      <h3 style="margin:0 0 6px">${l.oficial ? '✅ Site efetivado — é oficialmente do cliente' : 'Efetivar o site do cliente'}</h3>
+      <h3 style="margin:0 0 6px">${l.oficial ? 'Site efetivado — é oficialmente do cliente' : 'Efetivar o site do cliente'}</h3>
       <p class="muted" style="margin:0 0 10px">${l.oficial
         ? 'Este é o mesmo site da prévia, sem a faixa de prévia e liberado para aparecer no Google. Envie o link para o dono.'
         : 'Mantém <b>exatamente o mesmo site</b> que você está vendo e só tira o que é de prévia (a faixa "Prévia por…" e o bloqueio do Google). Gera o link oficial e move o lead para <b>Convertido</b>.'}</p>
@@ -571,7 +571,7 @@ const TABS = {
         <div class="spacer"></div>
         <button class="btn wa big" data-do="sendOficial" ${l.wa ? '' : 'disabled'}>Entregar ao dono no WhatsApp</button>
       </div>` : `
-      <div class="row actions"><button class="btn primary big" data-do="efetivar">✅ Efetivar site</button></div>`}
+      <div class="row actions"><button class="btn primary big" data-do="efetivar">Efetivar site</button></div>`}
       <details class="small muted" style="margin-top:8px"><summary>Quer colocar no domínio próprio do cliente (ex.: barbeariaking.com.br)?</summary>
         <p>Baixe os arquivos do mesmo site (com as fotos embutidas), arraste a pasta em <b>app.netlify.com/drop</b> e conecte o domínio registrado no registro.br.</p>
         <button class="btn sm" data-do="baixarZip">⬇ Baixar arquivos (.zip)</button></details>
@@ -584,8 +584,8 @@ const TABS = {
       <span>Valor do site (R$)</span><div><input type="number" data-field="valor" value="${esc(l.valor ?? S.cfg.preco)}"></div>
       <span>Mensalidade (R$)</span><div><input type="number" data-field="mensal" value="${esc(l.mensal ?? S.cfg.mensalidade)}"></div>
       <span>Plano</span><div class="seg" data-seg="plano">${['Site Essencial', 'Site + Google', 'Site + Tráfego'].map((p) => `<button data-v="${p}" class="${l.plano === p ? 'on' : ''}">${p}</button>`).join('')}</div>
-      <span>Status</span><div class="seg" data-seg="status">${[['convertido', 'Ganho ✅'], ['perdido', 'Perdido'], ['agendado', 'Em negociação']].map(([v, t]) => `<button data-v="${v}" class="${l.stage === v ? 'on' : ''}">${t}</button>`).join('')}</div>
-      <span>Pagamento</span><div class="seg" data-seg="pagamento">${[['pendente', 'Pendente'], ['confirmado', 'Confirmado 💰'], ['estornado', 'Estornado']].map(([v, t]) => `<button data-v="${v}" class="${(l.pagamento || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <span>Status</span><div class="seg" data-seg="status">${[['convertido', 'Ganho ✓'], ['perdido', 'Perdido'], ['agendado', 'Em negociação']].map(([v, t]) => `<button data-v="${v}" class="${l.stage === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <span>Pagamento</span><div class="seg" data-seg="pagamento">${[['pendente', 'Pendente'], ['confirmado', 'Confirmado'], ['estornado', 'Estornado']].map(([v, t]) => `<button data-v="${v}" class="${(l.pagamento || '') === v ? 'on' : ''}">${t}</button>`).join('')}</div>
       <span>Valor recebido (R$)</span><div><input type="number" data-field="valorPago" value="${esc(l.valorPago ?? l.valor ?? S.cfg.preco)}">${l.pagoEm ? `<small class="muted">confirmado em ${new Date(l.pagoEm).toLocaleString('pt-BR')}</small>` : ''}</div>
     </div>
     <p class="muted small" style="margin:0">Só pagamento <b>confirmado</b> entra no faturamento recebido e nas metas de faturamento.</p>
@@ -678,7 +678,7 @@ function bindDrawer() {
         if (v === 'confirmado') { l.pagoEm = LV.now(); if (l.valorPago == null) l.valorPago = Number(l.valor ?? S.cfg.preco); if (l.stage !== 'convertido') setStage(l.id, 'convertido'); }
         else l.pagoEm = null; // pendente/estornado não contam como recebido
         saveCRM(); LV.webhook(S.cfg, 'lead.pagamento', l);
-        toast(v === 'confirmado' ? `💰 Pagamento de ${l.nome} confirmado!` : `Pagamento: ${v}`);
+        toast(v === 'confirmado' ? `Pagamento de ${l.nome} confirmado!` : `Pagamento: ${v}`);
       }
       if ((kind === 'stage' || kind === 'status') && seg.dataset.v === 'convertido' && !l.pagamento) { l.pagamento = 'pendente'; saveCRM(); }
       renderDrawer(); return;
@@ -760,7 +760,7 @@ function renderMetas() {
   const fechado = ganhos.reduce((a, l) => a + emBRL(l.valor || S.cfg.preco || 0, l), 0);
   const diasRest = Math.max(1, Math.ceil((m.fim - Date.now()) / 864e5));
   const falta = Math.max(0, m.valor - m.atual);
-  const ritmo = falta ? `${fmt(Math.ceil(falta / diasRest))}/dia nos próximos ${diasRest} dia${diasRest > 1 ? 's' : ''}` : 'Meta batida 🏆';
+  const ritmo = falta ? `${fmt(Math.ceil(falta / diasRest))}/dia nos próximos ${diasRest} dia${diasRest > 1 ? 's' : ''}` : 'Meta batida';
   $('#vendasKpi').innerHTML = [
     ['Sites vendidos', ganhos.length], ['Fechado', money(fechado)], ['Recebido', money(recebido)],
     ['Em negociação', negoc], ['Abordados', abord], ['Conversão', (abord ? Math.round((ganhos.length / abord) * 100) : 0) + '%'], ['Para bater a meta', ritmo],
@@ -774,8 +774,8 @@ function renderMetas() {
   const chave = `lv2_marco_${m.metrica}_${m.periodo}_${m.inicio.toISOString().slice(0, 10)}`;
   const ja = Number(localStorage.getItem(chave) || 0);
   const marco = marcos.filter((p) => m.pct >= p).at(-1) || 0;
-  if (marco > ja) { localStorage.setItem(chave, marco); toast(marco === 100 ? '🏆 Meta batida! Parabéns!' : `🎉 ${marco}% da meta atingido!`); $('#metaBig').classList.add('celebra'); setTimeout(() => $('#metaBig').classList.remove('celebra'), 1600); }
-  $('#metaHist').innerHTML = JV.historicoMeta(6).map((h, i) => `<div class="mh"><span>${i === 0 ? 'Atual' : h.inicio.toLocaleDateString('pt-BR')}</span><div class="mh-bar"><i style="width:${h.pct}%"></i></div><b>${fmt(h.atual)}</b><small>${Math.round(h.pct)}%${h.pct >= 100 ? ' ✅' : ''}</small></div>`).join('');
+  if (marco > ja) { localStorage.setItem(chave, marco); toast(marco === 100 ? 'Meta batida! Parabéns!' : `${marco}% da meta atingido!`); $('#metaBig').classList.add('celebra'); setTimeout(() => $('#metaBig').classList.remove('celebra'), 1600); }
+  $('#metaHist').innerHTML = JV.historicoMeta(6).map((h, i) => `<div class="mh"><span>${i === 0 ? 'Atual' : h.inicio.toLocaleDateString('pt-BR')}</span><div class="mh-bar"><i style="width:${h.pct}%"></i></div><b>${fmt(h.atual)}</b><small>${Math.round(h.pct)}%${h.pct >= 100 ? ' ✓' : ''}</small></div>`).join('');
   const ant = JV.metas().anteriores;
   $('#metaAnt').innerHTML = ant.length ? ant.slice().reverse().map((a) => `<div class="mh"><span>${new Date(a.criadaEm).toLocaleDateString('pt-BR')} → ${new Date(a.encerradaEm).toLocaleDateString('pt-BR')}</span><small>${JV.NOME_METRICA[a.metrica]} · ${JV.NOME_PERIODO[a.periodo]}</small><b>${JV.fmtMeta(a, a.valor)}</b></div>`).join('') : '<p class="muted small">Nenhuma meta anterior.</p>';
 }
@@ -880,7 +880,7 @@ function bindResults() {
   window.addEventListener('hashchange', route); route();
   /* nuvem: outro aparelho mudou algo → recarrega o que está na memória e redesenha a tela */
   const syncSt = () => { const el = $('#syncSt'); if (!el || !window.Sync) return; const s = Sync.status();
-    el.textContent = !s.configurado ? 'Supabase não configurado.' : !s.ligado ? 'Este aparelho ainda não está conectado.' : s.erro ? '⚠️ ' + s.erro : s.ultimo ? '✅ Conectado · última sincronização às ' + new Date(s.ultimo).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'Conectando…'; };
+    el.textContent = !s.configurado ? 'Supabase não configurado.' : !s.ligado ? 'Este aparelho ainda não está conectado.' : s.erro ? '' + s.erro : s.ultimo ? 'Conectado · última sincronização às ' + new Date(s.ultimo).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'Conectando…'; };
   window.addEventListener('lv:sync', (e) => {
     syncSt();
     if (!e.detail?.mudou) return;

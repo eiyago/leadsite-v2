@@ -139,11 +139,11 @@ async function renderInsta() {
     $('#igResumo').textContent = `Hoje: ${j.hoje}/${j.limite} contatos · ${j.fila.length} na fila · ${j.enviados} já contatados pelo Instagram · ritmo: 1 a cada 20–30 min`;
     if (!j.fila.length) { box.innerHTML = '<p class="muted">Fila vazia. O robô coloca aqui os leads quentes/mornos sem site que têm Instagram mas não têm celular. Eles nunca recebem WhatsApp.</p>'; return; }
     box.innerHTML = j.fila.map((l) => `<div class="ig-card" data-id="${esc(l.id)}">
-      <div class="ig-h"><div><b>${esc(l.nome)}</b> <span class="pill">${esc(l.temp || '')}</span><div class="muted small">${esc(l.categoria || '')} · ${esc(String(l.cidade || '').split(',')[0])}${l.rating ? ` · ${String(l.rating).replace('.', ',')}⭐ (${l.reviews})` : ''}</div></div>
+      <div class="ig-h"><div><b>${esc(l.nome)}</b> <span class="pill">${esc(l.temp || '')}</span><div class="muted small">${esc(l.categoria || '')} · ${esc(String(l.cidade || '').split(',')[0])}${l.rating ? ` · ${String(l.rating).replace('.', ',')}★ (${l.reviews})` : ''}</div></div>
       ${l.insta ? `<a class="btn primary" href="https://instagram.com/${esc(l.insta)}" target="_blank" rel="noopener">Abrir @${esc(l.insta)}</a>` : ''}</div>
       <div class="ig-msgs"><div><span class="muted small">Story</span><p>${esc(l.story)}</p><button class="btn" data-ig-copy="${esc(l.story)}">Copiar</button></div>
       <div><span class="muted small">Direct</span><p>${esc(l.direct)}</p><button class="btn" data-ig-copy="${esc(l.direct)}">Copiar</button></div></div>
-      <div class="row actions"><button class="btn primary" data-ig="enviado">✅ Enviei</button><button class="btn" data-ig="pular">🔒 Privado / pular</button><button class="btn" data-ig="respondeu">🔥 Respondeu</button></div></div>`).join('');
+      <div class="row actions"><button class="btn primary" data-ig="enviado">Enviei</button><button class="btn" data-ig="pular">Privado / pular</button><button class="btn" data-ig="respondeu">Respondeu</button></div></div>`).join('');
   } catch { $('#igResumo').textContent = 'Robô desligado: abra o INICIAR.bat do robô para ver a fila do Instagram.'; box.innerHTML = ''; }
 }
 function bindInsta() {

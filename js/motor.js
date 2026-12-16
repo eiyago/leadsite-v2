@@ -69,7 +69,7 @@
   /* ---------- Studio: gerar com IA ---------- */
   const lgDe = (l) => (window.Cambio ? { br: 'pt', en: 'en', es: 'es' }[Cambio.mercadoDe(l)] || 'pt' : 'pt');
   function studioHTML(l) {
-    return `<details class="ws-sec mt-st-box" open><summary>✨ Nexo AI Engine</summary>
+    return `<details class="ws-sec mt-st-box" open><summary>Nexo AI Engine</summary>
       <p class="muted small" style="margin:6px 0 10px">Os agentes analisam a empresa e as avaliações, escolhem o modelo Pro e escrevem título, sobre, serviços e diferenciais em ${lgDe(l) === 'pt' ? 'português' : lgDe(l) === 'en' ? 'inglês' : 'espanhol'}, só com fatos reais. Entra no rascunho para você revisar.</p>
       <div class="ws-acts"><button type="button" class="btn primary" data-motor-gerar="${esc(l.id)}">Gerar com IA</button></div>
       <ol class="mt-prog" id="mtProg" hidden>${ETAPAS.map(([k, n, d]) => `<li data-e="${k}"><b>${n}</b><span>${d}</span><em></em></li>`).join('')}</ol>

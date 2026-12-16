@@ -45,7 +45,7 @@
         <dl><div><dt>Leads</dt><dd>${ls.length}</dd></div><div><dt>Em conversa</dt><dd>${negoc}</dd></div><div><dt>Vendas</dt><dd>${conv}</dd></div></dl>
         <span class="ws-proj-ft"><span>${sites} ${sites === 1 ? 'site' : 'sites'} no Studio · ${pubs} ${pubs === 1 ? 'publicado' : 'publicados'}</span><span>Acessar →</span></span></a>`;
     }).join('');
-    box.innerHTML = `<div class="ws-eyb">Meus projetos</div><h2 class="ws-h2">3 projetos · ${leads.length} leads no CRM</h2><div class="ws-projs">${cards}</div>
+    box.innerHTML = `<header class="proj-head"><div class="mascara-viva"><video data-mascara src="img/mascara-g.mp4" poster="img/mascara.webp" muted loop playsinline preload="metadata" aria-hidden="true"></video></div><div><div class="ws-eyb">Meus projetos</div><h2 class="ws-h2">3 projetos · ${leads.length} leads no CRM</h2></div></header><div class="ws-projs">${cards}</div>
       <p class="muted small" style="margin-top:16px">Os leads do English e do Español chegam pelos robôs de cada mercado e aparecem aqui depois da sincronização (aba Pipeline do projeto).</p>`;
   }
   function bind() {

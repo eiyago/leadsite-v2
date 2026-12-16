@@ -554,7 +554,7 @@ const JV = (() => {
     const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     brilho.scale.set(5.5, 5.5, 1); scene.add(brilho);
 
-    const CORES = { ocioso: '#22d3ee', ouvindo: '#34d399', falando: '#38bdf8', pensando: '#a78bfa' };
+    const CORES = { ocioso: '#adc8fb', ouvindo: '#5fcf8f', falando: '#dbe6fb', pensando: '#8fa3c8' };
     let alvo = new THREE.Color(CORES.ocioso);
     on('estado', (s) => { alvo = new THREE.Color(CORES[s] || CORES.ocioso); controls.autoRotateSpeed = s === 'ocioso' ? 0.8 : 2.2; });
     canvas.addEventListener('pointerdown', () => { controls.autoRotate = false; clearTimeout(orb._t); });
