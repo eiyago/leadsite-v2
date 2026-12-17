@@ -124,6 +124,7 @@ export async function salvarMidia(id, k = {}) {
   if (k.assinatura) sx.bm = { n: String(k.assinatura.n || ''), s: String(k.assinatura.s || '') }; // nome e símbolo da marca em imagem transparente (do manual do cliente)
   if (k.estilo) sx.dir = String(k.estilo); // direção visual (luxo, noturno, urbano...)
   if (k.fundo) sx.hb = String(k.fundo); // foto do ramo no fundo da abertura
+  if (/^[a-z0-9]{2,20}$/.test(k.modelo || '')) sx.pro = k.modelo; // modelo Signature escolhido à mão (usuário, 17/12: Rolo no Nosso Studio Beauty); a prévia abre nele
   if (k.nicho) sx.k = String(k.nicho); // corrige o tipo de negócio quando a categoria do Google engana (ex.: podologia cadastrada como manicure)
   const up = { id, sx, midiaEm: new Date().toISOString(), linkPrevia: null };
   if (fotos.length) up.fotos = fotos;
