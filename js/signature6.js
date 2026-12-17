@@ -131,6 +131,7 @@
     cfg.js = SCRUB + (C.js || '');
     cfg.heroPos = ''; NX_SIG.add(key, NX_SIG.vsite(cfg));
   }
+  NX_SIG.cena = M; // usado pelo lote 7 (signature7.js)
   var ag = { pt: { nav: ['Serviços', 'Sobre', 'Espaço', 'Agendar'], cta: 'Agendar horário', b1: 'Agendar pelo WhatsApp', b2: 'Ver serviços', svT: 'Serviços', msg: 'Olá! Vim pelo site e quero agendar um horário.' }, en: { nav: ['Services', 'About', 'Space', 'Book'], cta: 'Book now', b1: 'Book on WhatsApp', b2: 'See services', svT: 'Services', msg: 'Hi! I found your website and would like to book.' }, es: { nav: ['Servicios', 'Nosotros', 'Espacio', 'Reservar'], cta: 'Reservar turno', b1: 'Reservar por WhatsApp', b2: 'Ver servicios', svT: 'Servicios', msg: '¡Hola! Vi su sitio web y quiero reservar un turno.' } };
   var pd = { pt: { nav: ['Cardápio', 'Sobre', 'Ambiente', 'Pedir'], cta: 'Fazer pedido', b1: 'Pedir pelo WhatsApp', b2: 'Ver cardápio', svT: 'Destaques da casa', msg: 'Olá! Vim pelo site e quero fazer um pedido.' }, en: { nav: ['Menu', 'About', 'Place', 'Order'], cta: 'Order now', b1: 'Order on WhatsApp', b2: 'See the menu', svT: 'House favourites', msg: 'Hi! I found your website and would like to order.' }, es: { nav: ['Carta', 'Nosotros', 'Ambiente', 'Pedir'], cta: 'Hacer pedido', b1: 'Pedir por WhatsApp', b2: 'Ver la carta', svT: 'Favoritos de la casa', msg: '¡Hola! Vi su sitio web y quiero hacer un pedido.' } };
   var mix = function (a, t, ex) { var o = {}; ['pt', 'en', 'es'].forEach(function (g) { o[g] = Object.assign({}, a[g], ex && ex[g], t[g]); }); return o; };

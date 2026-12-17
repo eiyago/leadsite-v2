@@ -5,6 +5,19 @@
    Para adicionar um modelo: acrescente uma entrada aqui (e o estilo em js/site-pro.js); os outros não mudam. */
 var NX_BIB = (function () {
   var B = {
+    /* lote 7 (17/12): Premium sem vídeo para profissional solo de saúde e beleza (js/signature7.js). Ficam antes dos antigos para serem a 1ª escolha. */
+    nutri: { id: 'S68', sig: true, cat: 'saude', vit: 'Clara Signature', seg: 'Nutricionista (parede de fotos em movimento, sem vídeo)', re: /nutricionist|nutri[cç][aã]o cl[ií]nica|nutrition(ist)?\b|dietitian|nutri[oó]log|nutricionista/i, k: 'generico', ph: [],
+      pt: { n: 'Clara Nutrição', c: 'Nutricionista' }, en: { n: 'Clara Nutrição', c: 'Nutritionist' }, es: { n: 'Clara Nutrição', c: 'Nutricionista' } },
+    harmoniza: { id: 'S69', sig: true, cat: 'saude', vit: 'Prado Signature', seg: 'Harmonização facial e estética avançada (foto que abre com a rolagem, sem vídeo)', re: /harmoniza|cl[ií]nica de est[eé]tica|est[eé]tica facial|biom[eé]dic|preenchimento|toxina botul|botox|est[eé]tica avan[cç]ada|facial aesthetic|armonizaci/i, k: 'generico', ph: [],
+      pt: { n: 'Dra. Lívia Prado', c: 'Harmonização facial' }, en: { n: 'Dra. Lívia Prado', c: 'Facial aesthetics' }, es: { n: 'Dra. Lívia Prado', c: 'Armonización facial' } },
+    naildesign: { id: 'S70', sig: true, cat: 'beleza', vit: 'Bia Signature', seg: 'Nail designer (fotos em leque, sem vídeo)', re: /nail|manicure|unha|manicura|u[ñn]as/i, k: 'generico', ph: [],
+      pt: { n: 'Bia Nail Studio', c: 'Nail designer' }, en: { n: 'Bia Nail Studio', c: 'Nail studio' }, es: { n: 'Bia Nail Studio', c: 'Estudio de uñas' } },
+    pilatesrt: { id: 'S71', sig: true, cat: 'beleza', vit: 'Alinha Signature', seg: 'Studio de pilates (tipografia em movimento, sem vídeo)', re: /pilates/i, k: 'generico', ph: [],
+      pt: { n: 'Alinha Pilates', c: 'Pilates' }, en: { n: 'Alinha Pilates', c: 'Pilates studio' }, es: { n: 'Alinha Pilates', c: 'Pilates' } },
+    fisiolt: { id: 'S72', sig: true, cat: 'saude', vit: 'Movê Signature', seg: 'Fisioterapia (nome recortado na foto, sem vídeo)', re: /fisioterap|physio|kinesiolog/i, k: 'generico', ph: [],
+      pt: { n: 'Movê Fisioterapia', c: 'Fisioterapia' }, en: { n: 'Movê Fisioterapia', c: 'Physiotherapy' }, es: { n: 'Movê Fisioterapia', c: 'Kinesiología' } },
+    rolo: { id: 'S67', sig: true, cat: 'beleza', vit: 'Aura Signature', seg: 'Estúdio de beleza: sobrancelha, cílios e maquiagem (fotos passando ao rolar, sem vídeo)', re: /sobrancelh|c[ií]lios|maquiag|lash|brow|makeup|maquillaj|pesta[ñn]|cejas|micropigment|nanopigment|design de olhar/i, k: 'generico', ph: [],
+      pt: { n: 'Studio Aura', c: 'Estúdio de beleza' }, en: { n: 'Studio Aura', c: 'Beauty studio' }, es: { n: 'Studio Aura', c: 'Estudio de belleza' } },
     /* ★ SIGNATURE: reprodução fiel das referências do dono (js/signature.js). Selo dourado na vitrine e no app. */
     cargo: { id: 'S01', sig: true, cat: 'log', vit: 'Cargo Signature', seg: 'Logística e transporte', re: /log[ií]stic|transport|frete|carga|armaz[eé]m|distribuidor|freight|trucking|warehouse/i, k: 'generico', ph: [],
       pt: { n: 'Cargo Group', c: 'Logística e transporte' }, en: { n: 'Cargo Group', c: 'Logistics & freight' }, es: { n: 'Cargo Group', c: 'Logística y transporte' } },
@@ -137,8 +150,6 @@ var NX_BIB = (function () {
       pt: { n: 'Vértice Training', c: 'Academia' }, en: { n: 'Vértice Training', c: 'Gym' }, es: { n: 'Vértice Training', c: 'Gimnasio' } },
     zeca: { id: 'S65', sig: true, cat: 'food', vit: 'Lanche Signature', seg: 'Lanchonete (fotos sobre a mesa, sem vídeo)', re: /lanchonete|lanche|snack|salgad|deli|sandwich/i, k: 'generico', ph: [],
       pt: { n: 'Lanche do Zeca', c: 'Lanchonete' }, en: { n: 'Lanche do Zeca', c: 'Snack bar' }, es: { n: 'Lanche do Zeca', c: 'Lonchería' } },
-    rolo: { id: 'S67', sig: true, cat: 'beleza', vit: 'Aura Signature', seg: 'Estúdio de beleza: sobrancelha, cílios e maquiagem (fotos passando ao rolar, sem vídeo)', re: /sobrancelh|c[ií]lios|maquiag|lash|brow|makeup|maquillaj|pesta[ñn]|cejas|micropigment|nanopigment|design de olhar/i, k: 'generico', ph: [],
-      pt: { n: 'Studio Aura', c: 'Estúdio de beleza' }, en: { n: 'Studio Aura', c: 'Beauty studio' }, es: { n: 'Studio Aura', c: 'Estudio de belleza' } },
     jornada: { id: 'S66', sig: true, cat: 'food', vit: 'Fior Signature', seg: 'Gelateria (o pote troca de sabor e viaja pela página, sem vídeo)', re: /gelat|sorvet|ice cream|helad/i, k: 'generico', ph: [],
       pt: { n: 'Fior di Gelo', c: 'Gelateria' }, en: { n: 'Fior di Gelo', c: 'Gelato' }, es: { n: 'Fior di Gelo', c: 'Heladería' } },
     logis: { id: '001', vit: 'Rota Pro', seg: 'Logística e transporte', re: /log[ií]stic|transport|frete|carga|armaz[eé]m|distribuidor|mudan[cç]|courier|freight|trucking|warehouse|log[ií]stica/i, k: 'generico', v: 33856,
