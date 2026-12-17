@@ -31,6 +31,8 @@ export function siteData(l, extra = {}) {
   if (l.sx) Object.entries(l.sx).forEach(([k, v]) => { if (v !== '' && v != null && !(Array.isArray(v) && !v.length)) d[k] = v; });
   // modelo Standard (site simples): só para quem entrou no funil novo; quem já ouviu "design com animações" continua no Premium
   if (!d.pl && visualStandard(l, d)) d.pl = 's';
+  // usuário, 17/12: entregável é quase sempre Premium; links novos abrem no modelo Signature do nicho (demo.html escolhe pela categoria). Links antigos não mudam.
+  if (!d.pro && (!l.linkPrevia || l.visualNovo)) d.sg = 1;
   return { ...d, ...extra };
 }
 

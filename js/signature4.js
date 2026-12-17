@@ -54,7 +54,7 @@
     /* a fonte do h2 entra em style="…": aspas duplas no nome da família fechavam o atributo e o título caía na fonte do corpo */
     cfg.h2 = String(cfg.h2 || '').replace(/"/g, "'");
     return function (d, g) {
-      var N = d.n || cfg.def, T = cfg.t[g] || cfg.t.pt, W = wa(d, T.msg), K = cfg.k, dark = cfg.dark !== false;
+      var N = (function (n) { if (!n) return cfg.def; var p = String(n).split(/\s*[|•–]\s*|\s+-\s+/)[0].trim(); return p.length >= 3 ? p : n; })(d.n), /* 17/12: nome do Google sem as palavras-chave depois de | ou - */ T = cfg.t[g] || cfg.t.pt, W = wa(d, T.msg), K = cfg.k, dark = cfg.dark !== false;
       /* serviços reais do cliente (painel do dono ou cadastro) entram no lugar dos de demonstração */
       var SV = (d.sv || []).filter(function (x) { return x && x[0]; }).slice(0, 6); if (SV.length) T = Object.assign({}, T, { sv: SV.map(function (x) { return [x[0], x[1] || '']; }) }, d.svT ? { svT: d.svT } : {});
       /* título, subtítulo e "sobre" do cliente (já no idioma da visita, ver js/idiomas.js) no lugar dos de exemplo; texto longo demais para o espaço fica de fora */

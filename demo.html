@@ -25,10 +25,10 @@
 <script src="js/jornada.js?v=1244"></script>
 <script src="js/idiomas.js?v=1244"></script>
 <script src="js/site-pro.js?v=1612"></script>
-<script src="js/signature.js?v=1703"></script>
+<script src="js/signature.js?v=1718"></script>
 <script src="js/signature2.js?v=1703"></script>
 <script src="js/signature3.js?v=1702"></script>
-<script src="js/signature4.js?v=1702"></script>
+<script src="js/signature4.js?v=1718"></script>
 <script src="js/signature5.js?v=1240"></script>
 <script src="js/signature6.js?v=1717"></script>
 <script src="js/signature7.js?v=1718"></script>
@@ -63,6 +63,7 @@
   if (window.NexoConteudo) d = await window.NexoConteudo(d); /* edições feitas pelo dono no painel escondido */
   const d0 = d; if (window.NX_ID) d = NX_ID.usar(d); /* mesmo site em português, espanhol e inglês (js/idiomas.js) */
   /* modelo Signature (vídeo/animação): mesmo rastreio e mesmo painel do proprietário dos outros sites (usuário, 13/12) */
+  if (!d.pro && d.sg && window.NX_BIB && NX_BIB.sugerir) { const k = NX_BIB.sugerir({ categoria: d.c, nome: d.n }); if (k && NX_BIB.B[k].sig) { d.pro = k; delete d.pl; d.n = (String(d.n || '').split(/\s*[|•–]\s*|\s+-\s+/)[0].trim() || d.n); } } /* Premium automático nos links novos (17/12) */
   const sig = d.pro && window.NX_BIB && NX_BIB.B[d.pro] && NX_BIB.B[d.pro].sig && window.NX_SIG;
   const html = sig ? NX_SIG.page(d.pro, d) : LSite.page(d, { exported: false });
   const doc = new DOMParser().parseFromString(html, 'text/html');

@@ -38,7 +38,9 @@ var NX_SIG = (function () {
   }
   var LANG = { pt: 'pt-BR', en: 'en', es: 'es' };
   var DEMO = { pt: 'Demonstração', en: 'Demo', es: 'Demostración' };
-  function wa(d, msg) { return d.tw ? 'https://wa.me/' + String(d.tw).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg) : '#contato'; }
+  /* 17/12: sem d.tw, usa o celular do Google (Brasil: DDD + 9 + 8 dígitos) para o botão abrir o WhatsApp em vez de ligação */
+  function waNum(d) { if (d.tw) return String(d.tw).replace(/\D/g, ''); var n = String(d.t || '').replace(/\D/g, ''); return /^55\d{2}9\d{8}$/.test(n) ? n : /^\d{2}9\d{8}$/.test(n) ? '55' + n : ''; }
+  function wa(d, msg) { var n = waNum(d); return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg) : '#contato'; }
   function marca(d, cls) { return d.lg ? '<img class="' + cls + '" src="' + esc(d.lg) + '" alt="' + esc(d.n) + '">' : ''; }
 
   /* =====================================================================================
