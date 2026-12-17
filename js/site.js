@@ -844,6 +844,9 @@ var LSite = (function () {
     var B = document.body, R = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var full = B.classList.contains('prem') || B.classList.contains('std') || B.dataset.nxm === 'completo' || !!document.querySelector('.nxf,.pft');
     B.classList.add('nxm', full ? 'nxm-c' : 'nxm-l');
+    /* rolagem suave (skill scrolltide-ai-studio, padrão engine: Lenis lerp .09): só com mouse, nunca no celular nem com 'menos movimento'.
+       Vem do próprio site da Nexo; se não carregar, a página rola normal. Um modelo pode recusar com data-nx-nolenis no body */
+    try { if (!R && matchMedia('(pointer: fine)').matches && !window.Lenis && !B.hasAttribute('data-nx-nolenis')) { var ls = document.createElement('script'); ls.src = 'https://eiyago.github.io/leadsite-v2/js/vendor/lenis.min.js?v=1311'; ls.onload = function () { try { window.__nxLenis = new Lenis({ lerp: .09, smoothWheel: true, wheelMultiplier: .9, anchors: true, allowNestedScroll: true, autoRaf: true }); } catch (e) { } }; document.head.appendChild(ls); } } catch (e) { }
     if (R || !('IntersectionObserver' in window)) return;
     var quieto = function (el) { // já tem animação própria? então não mexe
       if (el.closest('.intro,.nxw,nav,.nav,.fwa,.pv,.pv2,.nxm-cv') || el.matches('[data-r],.rv,.rvl,.rvr,[data-a],[data-tilt],.reveal')) return false; // o bloco pode entrar pelo modelo; a palavra/foto ganha o detalhe Nexo
@@ -936,6 +939,7 @@ var LSite = (function () {
   var NXM_CSS = ':where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--ac,currentColor);outline-offset:3px}' +
     ':where(h2,h3,h4,blockquote){text-wrap:balance}:where(p,li,dd,figcaption){text-wrap:pretty}' +
     '::selection{background:color-mix(in srgb,var(--ac,#3628f9) 32%,transparent)}:where(a,button,label,summary){-webkit-tap-highlight-color:transparent}' +
+    'html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}.lenis.lenis-stopped{overflow:hidden}' +
     ':where(body){font-kerning:normal;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}' +
     '.nxm-cv{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0b0b0d;color:#f2f0ea;pointer-events:none;animation:nxmCv .75s .62s cubic-bezier(.76,0,.24,1) forwards}.nxm-cv span{font:500 clamp(22px,4vw,44px)/1 inherit;letter-spacing:-.02em;opacity:0;transform:translateY(14px);animation:nxmUp .5s .05s cubic-bezier(.16,1,.3,1) forwards}.nxm-cv i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#3628f9;transform-origin:left;transform:scaleX(0);animation:nxmLn .6s cubic-bezier(.65,0,.35,1) forwards}' +
     '@keyframes nxmCv{to{transform:translateY(-100%)}}@keyframes nxmUp{to{opacity:1;transform:none}}@keyframes nxmLn{to{transform:scaleX(1)}}' +

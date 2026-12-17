@@ -137,6 +137,8 @@ var NX_BIB = (function () {
       pt: { n: 'Vértice Training', c: 'Academia' }, en: { n: 'Vértice Training', c: 'Gym' }, es: { n: 'Vértice Training', c: 'Gimnasio' } },
     zeca: { id: 'S65', sig: true, cat: 'food', vit: 'Lanche Signature', seg: 'Lanchonete (fotos sobre a mesa, sem vídeo)', re: /lanchonete|lanche|snack|salgad|deli|sandwich/i, k: 'generico', ph: [],
       pt: { n: 'Lanche do Zeca', c: 'Lanchonete' }, en: { n: 'Lanche do Zeca', c: 'Snack bar' }, es: { n: 'Lanche do Zeca', c: 'Lonchería' } },
+    rolo: { id: 'S67', sig: true, cat: 'beleza', vit: 'Aura Signature', seg: 'Estúdio de beleza: sobrancelha, cílios e maquiagem (fotos passando ao rolar, sem vídeo)', re: /sobrancelh|c[ií]lios|maquiag|lash|brow|makeup|maquillaj|pesta[ñn]|cejas|micropigment|nanopigment|design de olhar/i, k: 'generico', ph: [],
+      pt: { n: 'Studio Aura', c: 'Estúdio de beleza' }, en: { n: 'Studio Aura', c: 'Beauty studio' }, es: { n: 'Studio Aura', c: 'Estudio de belleza' } },
     jornada: { id: 'S66', sig: true, cat: 'food', vit: 'Fior Signature', seg: 'Gelateria (o pote troca de sabor e viaja pela página, sem vídeo)', re: /gelat|sorvet|ice cream|helad/i, k: 'generico', ph: [],
       pt: { n: 'Fior di Gelo', c: 'Gelateria' }, en: { n: 'Fior di Gelo', c: 'Gelato' }, es: { n: 'Fior di Gelo', c: 'Heladería' } },
     logis: { id: '001', vit: 'Rota Pro', seg: 'Logística e transporte', re: /log[ií]stic|transport|frete|carga|armaz[eé]m|distribuidor|mudan[cç]|courier|freight|trucking|warehouse|log[ií]stica/i, k: 'generico', v: 33856,
