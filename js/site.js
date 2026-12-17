@@ -931,7 +931,13 @@ var LSite = (function () {
     }
     addEventListener('scroll', function () { if (!tk) tk = requestAnimationFrame(fr); }, { passive: true }); fr();
   }
-  var NXM_CSS = '.nxm-cv{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0b0b0d;color:#f2f0ea;pointer-events:none;animation:nxmCv .75s .62s cubic-bezier(.76,0,.24,1) forwards}.nxm-cv span{font:500 clamp(22px,4vw,44px)/1 inherit;letter-spacing:-.02em;opacity:0;transform:translateY(14px);animation:nxmUp .5s .05s cubic-bezier(.16,1,.3,1) forwards}.nxm-cv i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#3628f9;transform-origin:left;transform:scaleX(0);animation:nxmLn .6s cubic-bezier(.65,0,.35,1) forwards}' +
+  /* acabamento comum a todos os sites (auditoria unslop-anything, 17/12): foco visível no teclado, títulos e parágrafos sem palavra sozinha
+     na última linha, seleção na cor da marca e toque sem o flash cinza do celular. :where() tem peso zero: o estilo de cada modelo continua mandando */
+  var NXM_CSS = ':where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--ac,currentColor);outline-offset:3px}' +
+    ':where(h2,h3,h4,blockquote){text-wrap:balance}:where(p,li,dd,figcaption){text-wrap:pretty}' +
+    '::selection{background:color-mix(in srgb,var(--ac,#3628f9) 32%,transparent)}:where(a,button,label,summary){-webkit-tap-highlight-color:transparent}' +
+    ':where(body){font-kerning:normal;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}' +
+    '.nxm-cv{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0b0b0d;color:#f2f0ea;pointer-events:none;animation:nxmCv .75s .62s cubic-bezier(.76,0,.24,1) forwards}.nxm-cv span{font:500 clamp(22px,4vw,44px)/1 inherit;letter-spacing:-.02em;opacity:0;transform:translateY(14px);animation:nxmUp .5s .05s cubic-bezier(.16,1,.3,1) forwards}.nxm-cv i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#3628f9;transform-origin:left;transform:scaleX(0);animation:nxmLn .6s cubic-bezier(.65,0,.35,1) forwards}' +
     '@keyframes nxmCv{to{transform:translateY(-100%)}}@keyframes nxmUp{to{opacity:1;transform:none}}@keyframes nxmLn{to{transform:scaleX(1)}}' +
     '.nxm-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}.nxm-w>span{display:inline-block;transform:translateY(105%);transition:transform .9s cubic-bezier(.16,1,.3,1)}.nxm-h.nxm-in .nxm-w>span{transform:none}' +
     '.nxm-h1{opacity:0;transform:translateY(22px);transition:opacity .8s,transform .9s cubic-bezier(.16,1,.3,1)}.nxm-h1.nxm-in{opacity:1;transform:none}' +

@@ -34,7 +34,7 @@
 /* Brand assets & media */
 .lsp-drop{display:grid;place-items:center;gap:4px;padding:26px 16px;margin:12px 0;border:1.5px dashed var(--line2);border-radius:14px;text-align:center;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease)}
 .lsp-drop span{font-size:12.5px;color:var(--mut)}
-.lsp-drop:hover,.lsp-drop.on,.lsp-drop:focus-visible{border-color:var(--ac);background:var(--card2);outline:none}
+.lsp-drop:hover,.lsp-drop.on,.lsp-drop:focus-visible{border-color:var(--ac);background:var(--card2)}.lsp-drop:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .lsp-grid{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .lsp-grid li{display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:12px}
 .lsp-grid li.ruim{opacity:.6}
