@@ -71,7 +71,7 @@
   /* preço padrão do lead na moeda dele (quando o robô ainda não mandou "valor") */
   function precoPadrao(l, precoBR) {
     const m = mercadoDe(l), code = moedaDe(l);
-    if (m === 'br') { const ini = l.igInicio || l.abordadoEm; return !l.produto && ini && ini < CORTE_FUNIL2 ? Number(precoBR || 500) : PLANOS[planoDe(l)].brl; } // abordado antes de 12/12: ouviu R$ 500
+    if (m === 'br') { const ini = l.igInicio || l.abordadoEm; if (new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10) <= '2026-12-31' && (!ini || ini >= '2026-12-18T03:00:00Z')) return 547; /* usuário, 17/12: modelo Premium pronto por R$ 547 para quem for abordado a partir de 18/12 (bot/src/plano.js) */ return !l.produto && ini && ini < CORTE_FUNIL2 ? Number(precoBR || 500) : PLANOS[planoDe(l)].brl; } // abordado antes de 12/12: ouviu R$ 500
     const p = PRECO[m], sul = m === 'es' && ehSul(l); if (p[code] && !sul) return p[code];
     const alvo = sul ? p.sulBRL : p.outraBRL; // ES: América do Sul R$ 500, demais moedas locais R$ 1.127 (convertidos)
     const t = taxas()[code]; return t ? Math.round(alvo / t) : null;

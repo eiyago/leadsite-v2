@@ -30,5 +30,9 @@ export function planoDe(l) {
   if ((!ini || new Date(ini) >= new Date(CORTE_DIVISAO)) && (NOVO_PREMIUM.test(cat) || (ESTETICA.test(cat) && aval >= 100))) return 'premium';
   return 'standard';
 }
-export const precoPlano = (l) => (planoDe(l) === 'standard' && promoAtiva() ? PROMO.standard : PRECO_PLANO[planoDe(l)]);
-export const nomePlano = (l) => (planoDe(l) === 'premium' ? 'Premium' : 'Standard');
+/* usuário, 17/12 (Instagram bloqueado, foco na 1ª venda): no Brasil, quem for abordado a partir de 18/12 recebe o modelo Premium pronto
+   por R$ 547 na promoção de Natal e Ano Novo, até 31/12. Quem já ouviu outro preço continua com o mesmo. Mesma regra em js/cambio.js. */
+export const PREMIUM_547 = { preco: 547, desde: '2026-12-18T03:00:00Z' };
+export const premium547 = (l) => !!l && (!l.mercado || l.mercado === 'br') && promoAtiva() && (() => { const ini = l.igInicio || l.abordadoEm; return !ini || new Date(ini) >= new Date(PREMIUM_547.desde); })();
+export const precoPlano = (l) => (premium547(l) ? PREMIUM_547.preco : planoDe(l) === 'standard' && promoAtiva() ? PROMO.standard : PRECO_PLANO[planoDe(l)]);
+export const nomePlano = (l) => (premium547(l) || planoDe(l) === 'premium' ? 'Premium' : 'Standard');

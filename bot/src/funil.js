@@ -3,7 +3,7 @@
    Follow-up 1 (2 dias): quem ainda não ouviu o preço recebe o lembrete sem desconto; quem já ouviu, R$250 · Follow-up 2: mais 2 dias, "quanto caberia no seu bolso?".
    Regras dos textos: uma pergunta por mensagem, sem escassez inventada, sem afirmar perda de cliente nem prometer resultado. */
 import { CFG } from './config.js';
-import { planoDe, precoPlano, promoAtiva, PROMO, PRECO_PLANO } from './plano.js';
+import { planoDe, precoPlano, promoAtiva, PROMO, PRECO_PLANO, premium547 } from './plano.js';
 /* link Stripe do plano (bot/.env): só quando o valor combinado é exatamente o que o link cobra (Standard R$ 500, Premium R$ 1.127) */
 const linkCartao = (l, valor) => { const p = planoDe(l), link = process.env['LINK_PAGAMENTO_' + p.toUpperCase()]; return link && Number(valor || precoPlano(l)) === PRECO_PLANO[p] ? link : ''; };
 
@@ -61,7 +61,7 @@ ${pick(G_DETALHE)(l)}`;
    1 contato → 2 problema + convite para a prévia → 3 aceitou: materiais → 4 prévia guiada, sem preço → 5 gostou: investimento → 6 aceitou: pagamento.
    Quem pergunta o preço antes recebe o valor na hora. Follow-up em 1, 3 e 7 dias, só para quem já respondeu.
    Sem números inventados: o "até 30% das oportunidades" do rascunho ficou de fora (não temos fonte para esse dado). */
-export const precoTxt = (l) => money(precoPlano(l)) + (planoDe(l) === 'standard' && promoAtiva() ? ` (${PROMO.nome}, até 31/12)` : '');
+export const precoTxt = (l) => money(precoPlano(l)) + (premium547(l) ? ` (modelo Premium, ${PROMO.nome}, até 31/12)` : planoDe(l) === 'standard' && promoAtiva() ? ` (${PROMO.nome}, até 31/12)` : '');
 const M1_ELOGIO = [
   (l) => `Olá! Encontrei o perfil ${da(l)} *${l.nome}* e gostei muito do trabalho que vocês realizam.`,
   () => 'Olá! Encontrei o perfil de vocês e gostei muito do trabalho que realizam.',
@@ -98,7 +98,7 @@ const INCLUI = {
   standard: ['Serviços em destaque: o cliente toca no que quer e a mensagem já sai pronta no WhatsApp.', 'Galeria de fotos e avaliações de clientes.', 'Botão direto para o WhatsApp e para o Instagram.', 'Localização, horários e informações de contato.', 'Abertura animada e movimento em toda a página.', 'Otimização básica para o Google e adaptação para celulares.', 'Painel do dono com visitas e cliques no WhatsApp.', 'Site em português, espanhol e inglês, sem custo a mais.'],
   premium: ['Design feito sob medida, com vídeo na abertura e animações suaves.', 'Textos e seções próprios para a empresa, com mais ajustes até ficar do jeito de vocês.', 'Serviços interativos: o cliente toca no que quer e a mensagem já sai pronta no WhatsApp.', 'Galeria de fotos e avaliações reais do Google.', 'Localização, horários e informações de contato.', 'Otimização para o Google e experiência refinada no celular.', 'Painel do dono com visitas e cliques no WhatsApp.', 'Site em português, espanhol e inglês, sem custo a mais.'],
 };
-const lista = (l) => INCLUI[planoDe(l)].map((x) => '✅ ' + x).join('\n');
+const lista = (l) => INCLUI[premium547(l) ? 'standard' : planoDe(l)].map((x) => '✅ ' + x).join('\n'); // R$ 547 = modelo Premium pronto: não promete vídeo nem sob medida
 const M3 = [
   (l) => `Podemos criar um site profissional para ${o(l)} *${l.nome}*, feito para transmitir confiança e atrair novos clientes.
 

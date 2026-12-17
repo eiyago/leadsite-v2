@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { conectado, enviar, enviarAudio, enviarVideo, jidDoNumero, onMensagem, onMinhaMensagem } from './wa.js';
 import { execFile } from 'node:child_process';
 import path from 'node:path';
-import { planoDe, precoPlano } from './plano.js';
+import { planoDe, precoPlano, nomePlano } from './plano.js';
 
 const DIA = 864e5;
 const dias = (iso) => (iso ? (Date.now() - new Date(iso)) / DIA : 0);
@@ -236,7 +236,7 @@ async function processarResposta(id) {
   const pergunta = texto.includes('?');
   const aceitou = async () => {
     await etapa(id, 'materiais', F.materiais(l)); DB.upsert({ id, aguardaSite: true });
-    return avisar(`📸 *${l.nome}* aceitou a prévia (${l.ab ? 'funil ' + l.ab + ', ' : ''}${planoDe(l) === 'premium' ? 'Premium' : 'Standard'} R$ ${precoPlano(l)}). Monte a prévia e envie pelo app. Conversa: ${linkChat(l)}`);
+    return avisar(`📸 *${l.nome}* aceitou a prévia (${l.ab ? 'funil ' + l.ab + ', ' : ''}${nomePlano(l)} R$ ${precoPlano(l)}). Monte a prévia e envie pelo app. Conversa: ${linkChat(l)}`);
   };
   if (F.funil2(l) && ['valor', 'preco'].includes(l.etapa)) {
     const ouviu = l.etapa === 'preco';
