@@ -1,9 +1,10 @@
 /* painel local: o app (aba Pipeline → "Sincronizar robô") lê os leads daqui */
 import http from 'node:http';
+import fs from 'node:fs';
 import { CFG, agoraBR } from './config.js';
 import { DB } from './db.js';
 import QRCode from 'qrcode';
-import { conectado, qrAtual, enviar, jidDoNumero } from './wa.js';
+import { conectado, qrAtual, enviar, enviarVideo, jidDoNumero } from './wa.js';
 import * as F from './funil.js';
 import { placar as placarAB, MIN as MIN_AB } from './ab.js';
 import { enriquecer } from './places.js';
@@ -263,6 +264,21 @@ export function iniciarServidor() {
           else { if (foraDoPadrao(l).length) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') }, 409);
             if (l.txt?.frio) { const link = l.linkPrevia || await linkPrevia(l); if (!texto.includes(link)) return send({ ok: false, erro: 'o texto precisa levar o link da prévia: ' + link }, 400); DB.upsert({ id, linkPrevia: link, txt: frioTxt(l, 'mostrar', texto) }); }
             else await previaWhatsapp(id); }
+          send({ ok: true });
+        } catch (e) { send({ ok: false, erro: e.message }, 409); }
+      });
+      return;
+    }
+    /* teste da prévia em movimento: {arquivo:.mp4} vai SÓ para o número do dono (MEU_WHATS), nunca para lead */
+    if (req.method === 'POST' && url.pathname === '/teste-video') {
+      let body = ''; req.on('data', (c) => { body += c; if (body.length > 4e3) req.destroy(); });
+      req.on('end', async () => {
+        try {
+          const d = JSON.parse(body || '{}'), arq = String(d.arquivo || '');
+          if (!/\.mp4$/i.test(arq) || !fs.existsSync(arq)) return send({ ok: false, erro: 'arquivo .mp4 não encontrado' }, 400);
+          const jid = await jidDoNumero(CFG.meuWhats.startsWith('55') ? CFG.meuWhats : '55' + CFG.meuWhats);
+          if (!jid) return send({ ok: false, erro: 'MEU_WHATS sem WhatsApp' }, 409);
+          await enviarVideo(jid, arq, String(d.legenda || '').slice(0, 300));
           send({ ok: true });
         } catch (e) { send({ ok: false, erro: e.message }, 409); }
       });

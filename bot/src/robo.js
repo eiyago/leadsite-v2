@@ -2,12 +2,14 @@
 import { CFG, agoraBR } from './config.js';
 import { DB } from './db.js';
 import { buscar, enriquecer, buscarNegocio, telefoneInfo, pontuar } from './places.js';
-import { linkPrevia } from './site-link.js';
+import { linkPrevia, linkLongo } from './site-link.js';
 import { modoSemIA } from './ai.js';
 import * as F from './funil.js';
 import * as AB from './ab.js';
 import fs from 'node:fs';
-import { conectado, enviar, enviarAudio, jidDoNumero, onMensagem, onMinhaMensagem } from './wa.js';
+import { conectado, enviar, enviarAudio, enviarVideo, jidDoNumero, onMensagem, onMinhaMensagem } from './wa.js';
+import { execFile } from 'node:child_process';
+import path from 'node:path';
 import { planoDe, precoPlano } from './plano.js';
 
 const DIA = 864e5;
@@ -175,7 +177,23 @@ async function mandarValor(id) {
   const link = await linkPrevia(l);
   DB.upsert({ ...l, linkPrevia: link });
   const atual = DB.lead(id);
+  const video = await videoPrevia(atual); // gera antes, para o vídeo chegar logo depois do link
   await etapa(id, 'valor', F.valor(atual, link));
+  if (video) {
+    try { await new Promise((ok) => setTimeout(ok, 4000 + Math.random() * 4000)); await enviarVideo(atual.jid, video); DB.log(id, 'eu', '[vídeo da prévia]'); log(`🎞️  ${atual.nome}: vídeo da prévia enviado`); }
+    catch (e) { log('[vídeo da prévia] não saiu:', e.message); }
+  }
+}
+/* prévia em movimento (usuário, 17/12: testado no WhatsApp, "tocou certinho"): MP4 curto que toca em repetição.
+   Falhou ou demorou mais de 2 min → segue só com o link, como antes */
+function videoPrevia(l) {
+  const dir = path.resolve('data', 'previas'); fs.mkdirSync(dir, { recursive: true });
+  const base = path.join(dir, String(l.id).replace(/[^\w-]/g, '_'));
+  try { fs.rmSync(base + '.mp4', { force: true }); } catch { /* ok */ }
+  return new Promise((ok) => execFile(process.execPath, ['tools/gif-previa.mjs', linkLongo(l), base, '--mp4'], { timeout: 120e3 }, (e, out) => {
+    if (!e && fs.existsSync(base + '.mp4') && fs.statSync(base + '.mp4').size > 20e3) return ok(base + '.mp4');
+    log('[vídeo da prévia] não gerou:', (e?.message || String(out || '')).slice(0, 160)); ok(null);
+  }));
 }
 async function passarParaDono(id, resumo) {
   const l = DB.lead(id);

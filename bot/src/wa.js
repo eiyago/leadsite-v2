@@ -119,6 +119,15 @@ export async function enviarAudio(jid, arquivo) {
     if (r?.key?.id) { enviadasPeloRobo.add(r.key.id); guardar(r.key.id, r.message); }
   } finally { setTimeout(() => enviandoPara.delete(jid), 6000); }
 }
+/* vídeo curto que toca em repetição, como GIF (prévia em movimento). Sem "digitando": quem chama decide o momento */
+export async function enviarVideo(jid, arquivo, legenda = '') {
+  if (!pronto) throw new Error('WhatsApp desconectado');
+  enviandoPara.add(jid);
+  try {
+    const r = await sock.sendMessage(jid, { video: fs.readFileSync(arquivo), gifPlayback: true, mimetype: 'video/mp4', ...(legenda ? { caption: legenda } : {}) });
+    if (r?.key?.id) { enviadasPeloRobo.add(r.key.id); guardar(r.key.id, r.message); }
+  } finally { setTimeout(() => enviandoPara.delete(jid), 6000); }
+}
 export async function enviar(jid, texto) {
   if (!pronto) throw new Error('WhatsApp desconectado');
   try { await sock.presenceSubscribe(jid); } catch { /* ok */ }
