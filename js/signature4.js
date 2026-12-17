@@ -5,7 +5,7 @@
   if (typeof NX_SIG === 'undefined') return;
   var H = NX_SIG.H, esc = H.esc, words = H.words, doc = H.doc, wa = H.wa, Y = new Date().getFullYear();
   var SB = (typeof location !== 'undefined' && /^(localhost|127\.)/.test(location.hostname)) ? '/sig/' : 'https://eiyago.github.io/leadsite-v2/sig/';
-  var IMG = function (n) { return SB + 'w/' + n + '.webp'; }, VID = function (n) { return SB + 'v/' + n + '.mp4'; };
+  var IMG = function (n) { return /^https?:/.test(n) ? n : SB + 'w/' + n + '.webp'; }, VID = function (n) { return SB + 'v/' + n + '.mp4'; };
   var FT = { pt: 'Todos os direitos reservados.', en: 'All rights reserved.', es: 'Todos los derechos reservados.' };
   var L = function (o, g) { return o && typeof o === 'object' && !Array.isArray(o) && ('pt' in o) ? (o[g] || o.pt) : o; };
   function logo(d, def) { return d.lg ? '<img src="' + esc(d.lg) + '" alt="' + esc(d.n || def) + '" style="height:28px;width:auto">' : esc(d.n || def); }

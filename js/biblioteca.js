@@ -5,6 +5,15 @@
    Para adicionar um modelo: acrescente uma entrada aqui (e o estilo em js/site-pro.js); os outros não mudam. */
 var NX_BIB = (function () {
   var B = {
+    /* lote 8 (17/12): Premium sem vídeo para serviços e comércio de dezembro (js/signature8.js) */
+    cestas: { id: 'S75', sig: true, cat: 'varejo', vit: 'Afeto Signature', seg: 'Cestas e presentes (parede de fotos em movimento, sem vídeo)', re: /cesta|presentes? personaliz|loja de presentes|caf[eé] da manh[aã]|gift basket|canasta/i, k: 'generico', ph: [],
+      pt: { n: 'Laço de Afeto', c: 'Cestas e presentes' }, en: { n: 'Laço de Afeto', c: 'Gift baskets' }, es: { n: 'Laço de Afeto', c: 'Canastas y regalos' } },
+    natal: { id: 'S76', sig: true, cat: 'varejo', vit: 'Natalina Signature', seg: 'Decoração de Natal e festas (parede de fotos em movimento, sem vídeo)', re: /natalin|decora[cç][aã]o de natal|christmas|navide|navidad/i, k: 'generico', ph: [],
+      pt: { n: 'Casa Natalina', c: 'Decoração de Natal' }, en: { n: 'Casa Natalina', c: 'Christmas decoration' }, es: { n: 'Casa Natalina', c: 'Decoración navideña' } },
+    arcond: { id: 'S73', sig: true, cat: 'serv', vit: 'Polar Signature', seg: 'Ar-condicionado e climatização (foto que abre com a rolagem, sem vídeo)', re: /ar.?condicionado|climatiza|refrigera[cç][aã]o|\bsplit\b|hvac|air.?condition|aire acondicionado/i, k: 'generico', ph: [],
+      pt: { n: 'Polar Climatização', c: 'Ar-condicionado' }, en: { n: 'Polar Climatização', c: 'Air conditioning' }, es: { n: 'Polar Climatização', c: 'Aire acondicionado' } },
+    piscina: { id: 'S74', sig: true, cat: 'serv', vit: 'Azul Signature', seg: 'Limpeza e manutenção de piscinas (foto que abre com a rolagem, sem vídeo)', re: /piscin|\bpool\b/i, k: 'generico', ph: [],
+      pt: { n: 'Azul Pleno Piscinas', c: 'Piscinas' }, en: { n: 'Azul Pleno Piscinas', c: 'Pool care' }, es: { n: 'Azul Pleno Piscinas', c: 'Piscinas' } },
     /* lote 7 (17/12): Premium sem vídeo para profissional solo de saúde e beleza (js/signature7.js). Ficam antes dos antigos para serem a 1ª escolha. */
     nutri: { id: 'S68', sig: true, cat: 'saude', vit: 'Clara Signature', seg: 'Nutricionista (parede de fotos em movimento, sem vídeo)', re: /nutricionist|nutri[cç][aã]o cl[ií]nica|nutrition(ist)?\b|dietitian|nutri[oó]log|nutricionista/i, k: 'generico', ph: [],
       pt: { n: 'Clara Nutrição', c: 'Nutricionista' }, en: { n: 'Clara Nutrição', c: 'Nutritionist' }, es: { n: 'Clara Nutrição', c: 'Nutricionista' } },
