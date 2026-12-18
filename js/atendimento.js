@@ -65,13 +65,15 @@
     return [...mapa.values()];
   }
   const leadCRM = (id) => CRM()[id] || null;
-  const leadQualquer = (id) => leadCRM(id) || todos().find((l) => l.id === id) || null;
+  /* resultados da última busca (aba Buscar leads) que ainda não estão no CRM: fonte dos leads novos */
+  const daBusca = () => { const crm = CRM(); const mk = window.Projetos?.atual?.() || 'br'; return ((typeof S !== 'undefined' && S.results) || []).filter((r) => r && r.id && !crm[r.id]).map((r) => ({ ...r, mercado: r.mercado || mk, _soRobo: true, _busca: true })); };
+  const leadQualquer = (id) => leadCRM(id) || todos().find((l) => l.id === id) || daBusca().find((l) => l.id === id) || null;
 
   /* ---------- estado da tela ---------- */
-  let aba = 'painel';
+  let aba = 'oport';
   const F = { pais: '', idioma: '', nicho: '', origem: '', etapa: '', dias: 0, busca: '' };
-  const UI = { id: null, tom: 'profissional', editar: false, ia: {}, erroIA: {}, resposta: '', avisoResp: {}, novoLinkUrl: '', novoLinkPlat: 'infinitepay' };
-  const ABAS = [['painel', 'Painel'], ['atender', 'Atendimento'], ['links', 'Links de pagamento'], ['ajustes', 'Etapas e ajustes']];
+  const UI = { id: null, tom: 'profissional', editar: false, ia: {}, erroIA: {}, resposta: '', avisoResp: {}, novoLinkUrl: '', novoLinkPlat: 'infinitepay', temp: '', leitura: null };
+  const ABAS = [['oport', 'Oportunidades'], ['painel', 'Painel'], ['atender', 'Atendimento'], ['links', 'Links de pagamento'], ['ajustes', 'Etapas e ajustes']];
   const ORIGENS = { robo: 'Robô', instagram: 'Instagram', organico: 'Orgânico', anuncio: 'Anúncio', indicacao: 'Indicação', manual: 'Manual' };
   const IDIOMAS = { pt: 'Português', en: 'Inglês', es: 'Espanhol' };
   const vazio = (t) => `<div class="ws-vazio">${t}</div>`;
@@ -88,6 +90,49 @@
     const robo = R.carregando ? '<span class="cc-dot cc-dot-w"></span>Lendo o robô…' : R.erro ? `<span class="cc-dot cc-dot-off"></span>${esc(R.erro)}` : R.em ? `<span class="cc-dot cc-dot-ok"></span>Robô online · ${esc(dt(R.em))}` : 'Robô ainda não lido';
     const wa = R.wa ? ` · WhatsApp: ${R.wa.esperandoSite?.length || 0} esperando site, ${R.wa.soAutomatica?.length || 0} só resposta automática` : '';
     el.innerHTML = `${robo}<span class="muted">${esc(wa)}</span><button class="btn sm" data-sc="recarregar" ${R.carregando ? 'disabled' : ''}>Atualizar</button>`;
+  }
+
+  /* ---------- 0. Oportunidades: novos leads do filtro cirúrgico, em cards ---------- */
+  const TEMP_NOME = { quente: 'Quente', morno: 'Morno', frio: 'Frio' };
+  function renderOport(el) {
+    const L0 = [...todos(), ...daBusca()], cards = A.oportunidadesNovas(L0, { temperatura: UI.temp, opts: optsPreco });
+    const total = UI.temp ? A.oportunidadesNovas(L0, { opts: optsPreco }).length : cards.length;
+    el.innerHTML = `<div class="sc-op-top"><div class="sc-tons" role="group" aria-label="Filtrar por temperatura">${[['', 'Todos'], ['quente', 'Quente'], ['morno', 'Morno'], ['frio', 'Frio']].map(([v, n]) => `<button class="ws-chip ${UI.temp === v ? 'on' : ''}" data-sctemp="${v}">${n}</button>`).join('')}</div>
+      <b class="sc-cont">${cards.length} ${cards.length === 1 ? 'oportunidade' : 'oportunidades'}${UI.temp ? ` <span class="muted small">de ${total}</span>` : ''}</b></div>
+      <p class="muted small">Só leads ainda não contatados, com WhatsApp válido e sem site próprio, que somam pelo menos mais um critério do filtro cirúrgico (marca cuidada, prova de caixa, ticket médio/alto, dono decide). Critério sem dado não pontua. Valor = pacote recomendado pela tabela real. Nada é enviado daqui.</p>
+      ${cards.length ? `<div class="sc-cards">${cards.slice(0, 150).map((c) => `<article class="sc-card">
+        <header><div><h4>${esc(c.nome)}</h4><p>${esc(c.nicho || '—')}</p></div><span class="sc-selo sc-${c.temperatura}">${TEMP_NOME[c.temperatura]}</span></header>
+        <div class="sc-valor"><b>${esc(c.valorTxt)}</b><span>${esc(c.pacote)}</span></div>
+        <p class="sc-motivo">${esc(c.motivo)}</p>
+        <dl><dt>Cidade</dt><dd>${esc(c.cidade || '—')}</dd><dt>Telefone</dt><dd>${esc(c.telefone)}</dd></dl>
+        <div class="sc-tags">${c.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+        <button class="sc-abrir" data-sc="abrir-conversa" data-id="${esc(c.id)}">Abrir conversa</button></article>`).join('')}</div>${cards.length > 150 ? '<p class="muted small">Mostrando as 150 de maior nota.</p>' : ''}`
+        : vazio(R.carregando ? 'Lendo os leads…' : 'Nenhuma oportunidade nova com esses critérios. Os leads do robô já foram todos abordados; faça uma busca em <a href="#/buscar">Buscar leads</a> ou mande leads novos para o CRM.')}`;
+  }
+  /* Abrir conversa: abre o wa.me (nova aba), copia o link e abre o roteiro grande para ler enquanto grava. Nada é enviado */
+  function abrirConversa(id) {
+    let l = leadQualquer(id); if (!l) return;
+    const url = A.linkWa(l); if (!url) return aviso(A.numeroWa(l).motivo);
+    /* copia antes de abrir a aba nova (depois dela a página perde o foco e o navegador recusa a cópia) */
+    let ok = false; const x = document.createElement('textarea'); x.value = url; x.setAttribute('readonly', ''); x.style.position = 'fixed'; x.style.opacity = '0'; document.body.appendChild(x); x.select();
+    try { ok = document.execCommand('copy'); } catch { /* segue */ } x.remove();
+    if (!ok) navigator.clipboard?.writeText(url).catch(() => {});
+    window.open(url, '_blank', 'noopener');
+    aviso('Link copiado');
+    if (!leadCRM(id) && typeof addToCRM === 'function') { const { _soRobo, ...rest } = l; addToCRM({ ...rest, robo: !!rest.etapaRobo || rest.robo }, 'base', true); }
+    const lc = leadCRM(id);
+    if (lc && !lc.cc?.roteiro?.texto) { const cc = ccDe(lc); cc.roteiro = { texto: A.roteiroModelo(lc, { tom: UI.tom, operador: cfg().operador }), tom: UI.tom, em: new Date().toISOString(), origem: 'modelo', versao: 1 }; hist(lc, 'roteiro', 'Roteiro v1 (modelo, aberto em Oportunidades)'); salvarLead(); }
+    UI.leitura = id; atender(id);
+  }
+  function leituraHTML(l, crm) {
+    const rot = l.cc?.roteiro?.texto || A.roteiroModelo(l, { tom: UI.tom, operador: cfg().operador });
+    const iaR = UI.ia[l.id + ':roteiro'];
+    return `<section class="sc-leitura" aria-label="Roteiro do áudio para ler">
+      <div class="sc-leitura-top"><span>Roteiro do áudio · ${esc(l.nome)} · ~${A.estimarSegundos(rot)} s</span><button class="btn sm" data-sc="fechar-leitura">Fechar</button></div>
+      <p class="sc-leitura-txt">${esc(rot)}</p>
+      ${/\[[^\]]+\]/.test(rot) ? '<p class="sc-warn">Troque os campos [entre colchetes] no Script abaixo antes de gravar.</p>' : ''}
+      <div class="sc-acts"><button class="btn primary sc-big" data-sc="audio-enviado" ${crm && A.podeContatar(l) ? '' : 'disabled'}>Áudio enviado</button><button class="btn" data-sc="gerar" ${!crm || iaR ? 'disabled' : ''}>${iaR ? 'Gerando com IA… (até 4 min)' : 'Gerar com IA'}</button><button class="btn" data-sc="copiar-wa-link">Copiar link do WhatsApp</button></div>
+    </section>`;
   }
 
   /* ---------- 1. Painel ---------- */
@@ -166,11 +211,12 @@
 
     el.innerHTML = `
       <div class="sc-head">
-        <div><button class="btn sm" data-sc="voltar">← Painel</button>
+        <div><button class="btn sm" data-sc="voltar">← Voltar</button>
           <h3>${esc(l.nome)}</h3><p class="muted small">${esc([l.categoria, l.cidade, A.paisDe(l)].filter(Boolean).join(' · '))}</p></div>
         <div class="sc-head-r">${tempTag(n)}
           <label class="f sc-etapa"><span>Etapa</span><select data-scetapa ${crm ? '' : 'disabled'}>${A.ETAPAS.map((e) => `<option value="${e.id}" ${e.id === et ? 'selected' : ''}>${esc(nomeEt(e.id))}</option>`).join('')}</select></label></div>
       </div>
+      ${UI.leitura === l.id ? leituraHTML(l, crm) : ''}
       ${!crm ? `<div class="cc-trava">Este lead está só no robô. Para salvar roteiro, histórico e etapa, traga-o para o CRM. <button class="btn sm primary" data-sc="sincronizar">Sincronizar robô</button></div>` : ''}
       ${!pode ? `<div class="cc-kill">Não contatar: o cliente pediu para não receber mensagens. Nenhuma ação comercial.</div>` : ''}
       <div class="sc-cols">
@@ -300,7 +346,7 @@
   }
 
   /* ---------- navegação ---------- */
-  const PANES = { painel: renderPainel, atender: renderAtender, links: renderLinks, ajustes: renderAjustes };
+  const PANES = { oport: renderOport, painel: renderPainel, atender: renderAtender, links: renderLinks, ajustes: renderAjustes };
   function montar() {
     const nav = $('#scNav'); if (!nav || nav.childElementCount) return;
     nav.innerHTML = ABAS.map(([id, n]) => `<button type="button" data-scaba="${id}">${esc(n)}</button>`).join('');
@@ -315,7 +361,7 @@
   }
   function ir(a) { if (PANES[a]) { aba = a; pintar(); } }
   function render() { montar(); pintar(); if (!R.carregando && (!R.em || Date.now() - new Date(R.em) > 60e3)) carregar(); }
-  function atender(id) { if (UI.id !== id) { UI.resposta = ''; UI.editar = false; } UI.id = id; aba = 'atender'; pintar(); $('#view-atendimento')?.scrollIntoView({ block: 'start' }); }
+  function atender(id) { if (UI.id !== id) { UI.resposta = ''; UI.editar = false; if (UI.leitura !== id) UI.leitura = null; } if (aba !== 'atender') UI.veioDe = aba; UI.id = id; aba = 'atender'; pintar(); $('#view-atendimento')?.scrollIntoView({ block: 'start' }); }
 
   /* ---------- ações ---------- */
   function trocarEtapa(l, para, motivo) {
@@ -398,11 +444,15 @@
     const ab = e.target.closest('[data-scaba]'); if (ab) return ir(ab.dataset.scaba);
     const tom = e.target.closest('[data-sctom]');
     if (tom && !tom.disabled) { UI.tom = tom.dataset.sctom; const l = leadCRM(UI.id); if (l) return gerarRoteiro(l, 'ia'); return pintar(); }
+    const tp = e.target.closest('[data-sctemp]'); if (tp) { UI.temp = tp.dataset.sctemp; return pintar(); }
     const b = e.target.closest('[data-sc]'); if (!b || b.disabled) return;
+    if (b.dataset.sc === 'abrir-conversa') return abrirConversa(b.dataset.id);
+    if (b.dataset.sc === 'fechar-leitura') { UI.leitura = null; return pintar(); }
+    if (b.dataset.sc === 'copiar-wa-link') { const x = UI.id && A.linkWa(leadQualquer(UI.id)); if (x) copiar(x, 'Link copiado'); return; }
     const ac = b.dataset.sc, l = UI.id ? leadQualquer(UI.id) : null, lc = UI.id ? leadCRM(UI.id) : null;
     if (ac === 'recarregar') return carregar();
     if (ac === 'atender') return atender(b.dataset.id);
-    if (ac === 'voltar') return ir('painel');
+    if (ac === 'voltar') { UI.leitura = null; return ir(UI.veioDe || 'oport'); }
     if (ac === 'sincronizar') { if (typeof syncRobo === 'function') { b.disabled = true; b.textContent = 'Sincronizando…'; await syncRobo(); } return pintar(); }
     if (ac === 'editar') { UI.editar = !UI.editar; return pintar(); }
     if (ac === 'copiar-wa' && l) { const n = A.numeroWa(l); if (n.num) copiar('+' + n.num, 'Número copiado'); return; }
@@ -411,10 +461,11 @@
     if (ac === 'gerar' && lc) return gerarRoteiro(lc, 'ia');
     if (ac === 'modelo' && lc) return gerarRoteiro(lc, 'modelo');
     if (ac === 'audio-enviado' && lc) {
-      const cc = ccDe(lc), agora = new Date().toISOString();
+      const cc = ccDe(lc), agora = new Date().toISOString(), antes = A.etapaDe(lc);
+      if (A.ordem(antes) < A.ordem('audio_enviado')) trocarEtapa(lc, 'audio_enviado', 'áudio enviado');
       cc.audioEnviadoEm = agora; cc.ultimoContatoEm = agora; lc.abordadoEm ||= agora; lc.lastContact = agora;
       hist(lc, 'contato', 'Áudio enviado pelo operador (registro manual)');
-      if (A.ordem(A.etapaDe(lc)) < A.ordem('audio_enviado')) trocarEtapa(lc, 'audio_enviado', 'áudio enviado'); else salvarLead();
+      salvarLead();
       aviso('Registrado. O envio é sempre feito por você no WhatsApp.'); return pintar();
     }
     if (ac === 'fu-feito' && lc) { const f = ccDe(lc).followups.find((x) => x.id === b.dataset.fu); if (f) { f.feito = true; f.feitoEm = new Date().toISOString(); hist(lc, 'followup', `Lembrete de ${dia(f.data)} concluído`); salvarLead(); } return pintar(); }

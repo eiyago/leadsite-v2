@@ -155,5 +155,37 @@ console.log('resumo executivo');
 t('resumo diz o que não sabemos e não inventa investimento', () => { const r = A.resumoExecutivo(lead(), HOJE); assert.equal(r.investimento, 'não sabemos'); assert.equal(r.precisa, 'não sabemos'); assert.equal(r.falta.length, 7); assert.match(r.estrategia, /Primeiro contato/); });
 t('resumo de "não contatar" não sugere ação', () => assert.match(A.resumoExecutivo(lead({ cc: { naoContatar: true } }), HOJE).estrategia, /Não contatar/));
 
+console.log('oportunidades (novos leads, filtro cirúrgico)');
+const novo = (o = {}) => lead({ id: 'n' + Math.random().toString(36).slice(2, 7), telefone: '(45) 99999-8888', categoria: 'Clínica de estética', fotos: [1, 2, 3, 4], ...o });
+t('passa só com gargalo visível + algum outro critério; quente com 3 outros', () => {
+  const f = A.filtroCirurgico(novo()); assert.equal(f.passa, true); assert.equal(f.temperatura, 'quente');
+  assert.equal(A.filtroCirurgico(novo({ siteTipo: 'tem' })).passa, false);
+  const so = A.filtroCirurgico(novo({ categoria: 'Barbearia', fotos: [], reviews: 0 })); assert.equal(so.passa, false);
+  assert.equal(A.filtroCirurgico(novo({ categoria: 'Barbearia', fotos: [], reviews: 50, rating: 4.6 })).temperatura, 'frio');
+});
+t('campo que não existe não pontua (sem fotos, sem avaliações, sem dono)', () => { const f = A.filtroCirurgico({ siteTipo: 'sem', categoria: 'Barbearia' }); assert.equal(f.pontos, 1); assert.ok(!f.criterios.some((c) => ['marca', 'caixa', 'dono'].includes(c.id))); });
+t('só não contatados, com telefone válido e fora de "não contatar"', () => {
+  const ls = [novo({ id: 'ok' }), novo({ id: 'ab', abordadoEm: HOJE }), novo({ id: 'resp', respondeuEm: HOJE }), novo({ id: 'conv', conversa: [{ papel: 'eu', texto: 'oi' }] }), novo({ id: 'st', stage: 'abordado' }), novo({ id: 'sem', telefone: '', wa: '', telDigits: '' }), novo({ id: 'nc', cc: { naoContatar: true } }), novo({ id: 'opt', etapaRobo: 'optout' }), novo({ id: 'aud', cc: { audioEnviadoEm: HOJE } })];
+  assert.deepEqual(J(A.oportunidadesNovas(ls, { quando: HOJE }).map((c) => c.id)), ['ok']);
+});
+t('nunca mostra Geraal, Lucas (GRL Masso), Priscilla nem Empório com Arte', () => {
+  const ls = ['Geraal Arquitetura', 'GRL Masso Estética', 'Studio Lucas', 'Clínica Priscilla', 'Empório com Arte', 'Emporio com Arte Buffet'].map((nome) => novo({ nome }));
+  assert.equal(A.oportunidadesNovas(ls, { quando: HOJE }).length, 0);
+  assert.equal(A.oportunidadesNovas([novo({ nome: 'Clínica X', contato: 'Priscilla' })], { quando: HOJE }).length, 0);
+});
+t('card: valor só da tabela real, motivo, tags e link wa.me sem texto', () => {
+  const c = A.oportunidadesNovas([novo({ reviews: 120, rating: 4.8 })], { quando: HOJE })[0];
+  assert.equal(c.valorTxt, 'R$ 547'); assert.equal(c.pacote, 'Profissional'); assert.match(c.motivo, /sem site próprio.*4,8★ com 120 avaliações/);
+  assert.equal(c.link, 'https://wa.me/5545999998888'); assert.ok(c.tags.includes('Gargalo visível'));
+  assert.ok(!/mensal|recorr|\/m[eê]s/i.test(JSON.stringify(c)));
+  assert.equal(A.oportunidadesNovas([novo()], { quando: '2027-01-05T12:00:00Z' })[0].valorTxt, 'a confirmar');
+});
+t('sem avaliações no dado, o motivo não cita avaliações', () => { const c = A.cardOportunidade(novo({ reviews: 0, rating: 0 }), HOJE); assert.ok(!/avalia/.test(c.motivo)); });
+t('filtro por temperatura e ordem por nota', () => {
+  const ls = [novo({ id: 'f', categoria: 'Barbearia', fotos: [], reviews: 50, rating: 4.6 }), novo({ id: 'q', reviews: 200, rating: 4.9 }), novo({ id: 'm', categoria: 'Barbearia', reviews: 40, rating: 4.5 })];
+  assert.deepEqual(J(A.oportunidadesNovas(ls, { quando: HOJE }).map((c) => c.id)), ['q', 'm', 'f']);
+  assert.deepEqual(J(A.oportunidadesNovas(ls, { quando: HOJE, temperatura: 'morno' }).map((c) => c.id)), ['m']);
+});
+
 console.log(`\n${ok} ok, ${falhou} falharam`);
 process.exit(falhou ? 1 : 0);

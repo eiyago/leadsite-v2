@@ -88,6 +88,39 @@
 #view-atendimento .cc-form .row{display:flex;flex-wrap:wrap;gap:10px}
 #view-atendimento .cc-form .row .f{flex:1 1 160px}
 
+/* Oportunidades: cards compactos, 5 → 4 → 3 → 2 → 1 por linha */
+.sc-op-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sc-cont{font:600 18px/1.2 var(--font-d);font-variant-numeric:tabular-nums}
+.sc-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.sc-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px;border-radius:var(--r2);border:1px solid var(--line);background:var(--card)}
+.sc-card header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.sc-card header>div{min-width:0}
+.sc-card h4{margin:0;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.sc-card header p{margin:2px 0 0;font-size:12px;color:var(--mut)}
+.sc-selo{flex:none;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.sc-selo.sc-quente{background:var(--win2);color:var(--win)}.sc-selo.sc-morno{background:var(--warm2);color:var(--warm)}.sc-selo.sc-frio{background:var(--ice2);color:var(--ice)}
+.sc-valor{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sc-valor b{font:600 22px/1.1 var(--font-d);font-variant-numeric:tabular-nums}
+.sc-valor span{font-size:12px;color:var(--mut)}
+.sc-motivo{margin:0;font-size:13px;color:var(--ink2);line-height:1.35}
+.sc-card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12px}
+.sc-card dt{color:var(--mut)}.sc-card dd{margin:0;overflow-wrap:anywhere}
+.sc-tags{display:flex;flex-wrap:wrap;gap:4px}
+.sc-tags span{padding:2px 8px;border-radius:99px;border:1px solid var(--line);font-size:11px;color:var(--ink2)}
+.sc-abrir{margin-top:auto;width:100%;min-height:44px;padding:12px;border:0;border-radius:12px;background:var(--wa);color:#06140c;font:600 15px var(--font);cursor:pointer;transition:filter .2s,transform .15s}
+.sc-abrir:hover{filter:brightness(1.08)}.sc-abrir:active{transform:scale(.98)}
+.sc-abrir:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:1399px){.sc-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1180px){.sc-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.sc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.sc-cards{grid-template-columns:1fr}}
+
+/* roteiro grande para ler no monitor enquanto grava no celular */
+.sc-leitura{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:var(--r2);border:1px solid var(--line2);background:#0b0c0f}
+.sc-leitura-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.sc-leitura-txt{margin:0;font:500 clamp(22px,2.3vw,32px)/1.55 var(--font);color:#f4f6fa;max-width:62ch;white-space:pre-wrap}
+.sc-leitura .sc-big{flex:0 1 260px}
+
 @media (max-width:1180px){.sc-intel{grid-template-columns:1fr 1fr}.sc-intel>section:last-child{grid-column:1/-1}}
 @media (max-width:980px){.sc-cols,.sc-intel{grid-template-columns:1fr}.sc-pag{grid-template-columns:1fr}}
 @media (max-width:560px){.sc-hist li{grid-template-columns:1fr;gap:2px}.sc-etapa select{min-width:0;width:100%}.sc-head-r{width:100%}.sc-head-r .sc-etapa{flex:1}}

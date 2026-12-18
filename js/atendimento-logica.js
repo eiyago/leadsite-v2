@@ -510,6 +510,53 @@
     };
   }
 
+  /* ---------- OPORTUNIDADES (novos leads, filtro cirúrgico da Nexo) ----------
+     Só quem ainda não foi contatado, com WhatsApp/telefone válido e gargalo visível (sem site próprio).
+     Os outros critérios só pontuam se o dado existir no lead; nada é suposto. */
+  const EXCLUIDOS = /geraal|grl\s*masso|\blucas\b|priscill?a|emp[oó]rio\s+com\s+arte/i;
+  const TICKET = /cl[ií]nica|odonto|dent|est[eé]tica|harmoniza|advoga|advocacia|jur[ií]dic|imobili|constru|arquitet|engenh|contab|energia solar|solar|ar[- ]condicionado|climatiza|piscina|veterin|fisioter|psic[oó]log|nutri|dermat|oftalm|ortoped|m[eé]dic|laborat|buffet|eventos|marcenaria|planejad|vidra[cç]aria|serralheria|automotiv|funilaria|estofa|reforma|pilates|studio|spa\b|cerimonial|fot[oó]graf/i;
+  function naoContatado(l) {
+    if (!l || l.abordadoEm || l.respondeuEm || l.pessoaRespondeu === true || l.cc?.audioEnviadoEm || l.cc?.ultimoContatoEm) return false;
+    if ((l.conversa || []).some((m) => m && m.papel === 'eu')) return false;
+    if (l.stage && l.stage !== 'base') return false;
+    return NAO_ABORDADO.includes(etapaDe(l));
+  }
+  function filtroCirurgico(l) {
+    const c = [];
+    const fotos = Array.isArray(l?.fotos) ? l.fotos.length : 0, rev = Number(l?.reviews) || 0, nota = Number(l?.rating) || 0;
+    if (l?.marcaCuidada === true || fotos >= 3) c.push({ id: 'marca', nome: 'Marca cuidada', ev: l?.marcaCuidada === true ? 'marcado pelo operador' : `${fotos} fotos no perfil` });
+    if (rev >= 30 && nota >= 4.3) c.push({ id: 'caixa', nome: 'Prova de caixa', ev: `${String(nota).replace('.', ',')}★ com ${rev} avaliações` });
+    if (l?.siteTipo === 'sem' || l?.siteTipo === 'social') c.push({ id: 'gargalo', nome: 'Gargalo visível', ev: l.siteTipo === 'social' ? 'só Instagram/link, sem site próprio' : 'sem site próprio no Google' });
+    if (TICKET.test(`${l?.categoria || ''} ${l?.tipoGoogle || ''}`)) c.push({ id: 'ticket', nome: 'Ticket médio/alto', ev: l.categoria || l.tipoGoogle });
+    if (l?.donoDecide === true || l?.cc?.dossie?.decisor?.valor === 'sim') c.push({ id: 'dono', nome: 'Dono decide', ev: 'confirmado' });
+    const gargalo = c.some((x) => x.id === 'gargalo'), outros = c.filter((x) => x.id !== 'gargalo').length;
+    return { criterios: c, pontos: c.length, passa: gargalo && outros >= 1, temperatura: outros >= 3 ? 'quente' : outros === 2 ? 'morno' : 'frio' };
+  }
+  function cardOportunidade(l, quando = new Date(), opts = {}) {
+    const fc = filtroCirurgico(l), rec = recomendarPacote(l, quando, opts);
+    const desempate = Math.min(0.9, (Number(l?.reviews) || 0) / 1000);
+    return {
+      id: l.id, nome: l.nome, nicho: l.categoria || '', cidade: l.cidade || '', telefone: l.telefone || ('+' + numeroWa(l).num),
+      temperatura: fc.temperatura, nota: Math.round((fc.pontos * 2 + desempate) * 10) / 10,
+      valor: rec.preco, moeda: rec.moeda, pacote: rec.nome, valorTxt: rec.preco != null ? fmtMoeda(rec.preco, rec.moeda) : 'a confirmar',
+      motivo: fc.criterios.find((x) => x.id === 'gargalo')?.ev + (fc.criterios.find((x) => x.id === 'caixa') ? ' · ' + fc.criterios.find((x) => x.id === 'caixa').ev : ''),
+      tags: fc.criterios.map((x) => x.nome), link: linkWa(l),
+    };
+  }
+  function oportunidadesNovas(leads, { temperatura = '', quando = new Date(), opts } = {}) {
+    const vistos = new Set(), out = [];
+    for (const l of leads || []) {
+      if (!l || !l.id || vistos.has(l.id)) continue; vistos.add(l.id);
+      if (EXCLUIDOS.test(`${l.nome || ''} ${l.contato || ''}`)) continue;
+      if (!podeContatar(l) || !naoContatado(l) || !numeroWa(l).num) continue;
+      if (!filtroCirurgico(l).passa) continue;
+      const c = cardOportunidade(l, quando, typeof opts === 'function' ? opts(l) : opts || {});
+      if (temperatura && c.temperatura !== temperatura) continue;
+      out.push(c);
+    }
+    return out.sort((a, b) => b.nota - a.nota || a.nome.localeCompare(b.nome));
+  }
+
   /* estado inicial da configuração (lv2_cc) */
   const configInicial = () => ({ v: 1, operador: '', etapas: {}, followupDias: 2 });
 
@@ -519,6 +566,7 @@
     estimarSegundos, verificarTexto, lerValorMonetario, aplicarDossie, sabe, valorDe,
     tabelaPrecos, recomendarPacote, nota, proximaPerguntaOrcamento, prontoParaProposta, oportunidades, kpis, filtrar,
     followupsPendentes, novoFollowup, normalizarLink, sugerirLink, fmtMoeda, mensagemFechamento,
-    roteiroModelo, promptRoteiro, promptResposta, lerRoteiroIA, lerRecomendacaoIA, classificarResposta, recomendacaoModelo, resumoExecutivo, configInicial };
+    roteiroModelo, promptRoteiro, promptResposta, lerRoteiroIA, lerRecomendacaoIA, classificarResposta, recomendacaoModelo, resumoExecutivo, configInicial,
+    EXCLUIDOS, naoContatado, filtroCirurgico, cardOportunidade, oportunidadesNovas };
   raiz.AtLogica = API;
 })(typeof window !== 'undefined' ? window : globalThis);
