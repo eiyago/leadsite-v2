@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://eiyago.github.io/leadsite-v2/studio/sitemap.xml
