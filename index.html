@@ -10,7 +10,9 @@
   <link rel="stylesheet" href="css/visao.css?v=1303">
   <link rel="stylesheet" href="css/studio.css?v=1300">
   <link rel="stylesheet" href="css/premium.css?v=1701">
-  <link rel="stylesheet" href="css/shell.css?v=1300">
+  <link rel="stylesheet" href="css/shell.css?v=1802">
+  <link rel="stylesheet" href="css/campanhas.css?v=1802">
+  <link rel="stylesheet" href="css/atendimento.css?v=1801">
   <link rel="icon" href="img/mascara.webp">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -23,6 +25,8 @@
       <a href="#/metas" data-view="metas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span class="lbl">Vendas &amp; Meta</span></a>
       <a href="#/buscar" data-view="buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="lbl">Buscar leads</span></a>
       <a href="#/pipeline" data-view="pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg><span class="lbl">Pipeline</span> <span class="pill" id="navFollow" hidden></span></a>
+      <a href="#/campanhas" data-view="campanhas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="lbl">Campanhas</span></a>
+      <a href="#/atendimento" data-view="atendimento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></svg><span class="lbl">Atendimento</span></a>
       <a href="#/en" data-view="en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M4 12h5M4 17h7M4 7v10"/><path d="M14 17V9l6 8V9"/></svg><span class="lbl">Nexo English</span></a>
       <a href="#/es" data-view="es"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M4 12h5M4 17h7M4 7v10"/><path d="M20 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.6"/></svg><span class="lbl">Nexo Español</span></a>
       <a href="#/gerar" data-view="gerar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 2 2 3-4"/></svg><span class="lbl">Website Studio</span></a>
@@ -150,6 +154,27 @@
       <h2 style="margin:4px 0 6px">Motor de IA</h2>
       <p class="muted" style="margin:0 0 18px">Vários provedores de IA com escolha automática do modelo, fallback, controle de custo e agentes que montam o site Premium. As chaves ficam só no robô do PC (bot/.env).</p>
       <div id="motorBox"></div>
+    </section>
+    <!-- CAMPANHAS (Campaign Center): js/campanhas.js + js/campanhas-logica.js. Modo PREPARAÇÃO, nada publica nem gasta daqui -->
+    <section class="view" id="view-campanhas" hidden>
+      <div class="cc">
+        <header class="cc-head"><div><h2 class="ws-h2">Campanhas</h2>
+          <p class="muted">Modo preparação: estratégia, criativos e rascunhos. Nada é publicado nem gasto daqui; publicar só registra o que o dono fez. Números sem fonte aparecem como "sem dados".</p></div></header>
+        <div class="cc-status" id="ccStatus" role="status" aria-live="polite"></div>
+        <div class="cc-kill" id="ccKill" hidden>Parada geral ligada: nenhuma campanha pode ser registrada como publicada.</div>
+        <nav class="ws-nav" id="ccNav" aria-label="Seções de Campanhas"></nav>
+        <div id="ccPanes"></div>
+      </div>
+    </section>
+    <!-- ATENDIMENTO (Sales Command Center): js/atendimento.js + js/atendimento-logica.js. Atendimento 1x1 sobre o CRM; nada é enviado daqui -->
+    <section class="view" id="view-atendimento" hidden>
+      <div class="cc sc">
+        <header class="cc-head"><div><h2 class="ws-h2">Atendimento</h2>
+          <p class="muted">Um lead por vez: dados, roteiro de áudio, próxima ação, dossiê e fechamento. A IA só recomenda; quem envia e quem confirma a venda é você.</p></div></header>
+        <div class="cc-status" id="scStatus" role="status" aria-live="polite"></div>
+        <nav class="ws-nav" id="scNav" aria-label="Seções do Atendimento"></nav>
+        <div id="scPanes"></div>
+      </div>
     </section>
     <section class="view" id="view-premium" hidden>
       <div class="ws-eyb">Lead Site Premium</div>
@@ -373,9 +398,13 @@
   <script src="js/bib-painel.js?v=1223"></script>
   <script src="js/precos.js?v=1221"></script>
   <script src="js/config-publica.js?v=1212h"></script>
-  <script src="js/sync.js?v=1212h"></script>
-  <script src="js/projetos.js?v=1300"></script>
-  <script src="js/app.js?v=1310"></script>
+  <script src="js/sync.js?v=1802"></script>
+  <script src="js/projetos.js?v=1802"></script>
+  <script src="js/campanhas-logica.js?v=1801"></script>
+  <script src="js/campanhas.js?v=1803"></script>
+  <script src="js/atendimento-logica.js?v=1801"></script>
+  <script src="js/atendimento.js?v=1801"></script>
+  <script src="js/app.js?v=1802"></script>
   <script src="js/topo.js?v=1300"></script>
   <script type="module" src="js/visao.js?v=1303"></script>
 </body>

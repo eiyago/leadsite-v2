@@ -57,6 +57,8 @@ function route() {
   if (v === 'insta') renderInsta();
   if (v === 'gerar') window.Studio?.render(); // Website Studio (js/studio.js)
   if (v === 'motor') window.Motor?.render(); // Nexo AI Engine (js/motor.js)
+  if (v === 'campanhas') window.Campanhas?.render(); // Campaign Center (js/campanhas.js)
+  if (v === 'atendimento') window.Atendimento?.render(); // Sales Command Center (js/atendimento.js)
   if (v === 'premium') { window.Premium?.render(); window.BibPainel?.render(); } // Lead Site Premium (js/premium.js) + biblioteca de prévias (js/bib-painel.js)
   if (tela === 'pipeline') { if (S.roboTxt) $('#roboStatus').textContent = S.roboTxt[S.mercado] || ''; renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
   if (v === 'config') { renderConfig(); window.Disp?.render(); window.Precos?.render(); }

@@ -1,0 +1,62 @@
+/* Aba CAMPANHAS (js/campanhas.js). Reaproveita .ws-nav/.ws-pane/.ws-box/.ws-bars (studio.css) e .mt-tab/.mt-st (premium.css); aqui só o que falta. Tokens do titanium. */
+.cc{display:flex;flex-direction:column;gap:14px}
+.cc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.cc-head p{margin:4px 0 0;max-width:760px}
+.cc-status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--ink2);padding:12px 14px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card2)}
+.cc-status .btn{margin-left:auto}
+.cc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut2)}
+.cc-dot-ok{background:var(--win)}.cc-dot-off{background:var(--bad)}.cc-dot-w{background:var(--warm)}
+.cc-kill{padding:12px 14px;border-radius:var(--r2);border:1px solid rgba(219,163,156,.35);background:var(--bad2);color:var(--bad);font-weight:500}
+.cc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.cc-k{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:var(--r2);background:var(--card);border:1px solid var(--line);min-width:0}
+.cc-k .cc-kl{color:var(--mut);font-size:13px}
+.cc-k>b{font:600 26px/1.15 var(--font-d);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cc-k small{color:var(--ink2);font-size:12px}
+.cc-src{font-style:normal;color:var(--mut2);font-size:11px;letter-spacing:.02em}
+.cc-sem{color:var(--warm);font-weight:500}
+.cc-k .cc-sem{font:500 16px/1.2 var(--font)}
+.cc-falta{color:var(--mut);font-size:12px;line-height:1.35}
+.cc-taxas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cc-taxas span{padding:8px 12px;border:1px solid var(--line);border-radius:99px;color:var(--mut);font-size:13px}
+.cc-taxas b{color:var(--ink);margin-left:4px;font-variant-numeric:tabular-nums}
+.cc-filtros select,#view-campanhas .ws-bar select{min-width:0;max-width:100%;text-overflow:ellipsis}
+.cc-ban{padding:12px 14px;margin:10px 0 14px;border-radius:var(--r2);border:1px solid}
+.cc-ofertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.cc-oferta header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cc-oferta h3{margin:0}.cc-oferta h4,.cc-editor h4{margin:16px 0 8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.cc-preco{font:600 22px/1 var(--font-d);font-variant-numeric:tabular-nums}
+.cc-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0 0;font-size:13px}
+.cc-dl dt{color:var(--mut)}.cc-dl dd{margin:0;color:var(--ink2)}
+.cc-val{display:grid;gap:8px}
+.cc-vrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.cc-vrow .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2)}
+.cc-vrow .chk input{width:auto}
+.cc-vrow input[type=text]{min-height:36px;padding:7px 10px;font:inherit;font-size:13px}
+.cc-trava{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(211,200,166,.25);background:var(--warm2);color:var(--warm);font-size:13px}
+.cc-trava.ok{border-color:rgba(95,207,143,.3);background:var(--win2);color:var(--win)}
+.cc-form{display:flex;flex-direction:column;gap:10px}
+.cc-form h3{margin:0 0 2px}
+.cc-form input,.cc-form select,.cc-form textarea{font:inherit;padding:9px 12px;min-height:40px}
+.cc-form .actions{align-items:center}
+.cc-editor{margin-top:12px}
+.cc-eh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cc-eh h3{margin:0}
+.cc-st{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(255,255,255,.07);color:var(--ink2);white-space:nowrap}
+.cc-st-em_revisao{background:var(--warm2);color:var(--warm)}
+.cc-st-aprovada{background:var(--ice2);color:var(--ice)}
+.cc-st-publicada{background:var(--win2);color:var(--win)}
+.cc-st-pausada,.cc-st-encerrada,.cc-st-off{background:var(--bad2);color:var(--bad)}
+.cc-ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px;color:var(--ink2)}
+.cc-utm code{display:block;padding:10px 12px;border-radius:10px;background:rgba(7,8,11,.62);border:1px solid var(--line);word-break:break-all;font-size:12px}
+.cc-fases{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.cc-fases b{margin-left:4px;font-variant-numeric:tabular-nums}
+.cc-leadf{padding:12px 4px}
+.cc-n{width:76px;min-height:34px;padding:6px 8px}
+.cc .mt-tab td .btn.sm{white-space:nowrap}
+#view-campanhas .ws-aviso{padding:12px 14px;border-radius:12px;border:1px solid rgba(219,163,156,.3);background:var(--bad2);color:var(--bad);font-size:13px}
+@media (max-width:640px){
+  .cc-vrow{grid-template-columns:1fr}
+  .cc-k>b{font-size:22px}
+  .cc-status .btn{margin-left:0}
+  .cc-ofertas{grid-template-columns:1fr}
+}

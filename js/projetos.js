@@ -4,12 +4,12 @@
    Nada de dado muda: é só organização da navegação. Usa do app.js: S, $, $$, esc. */
 (function () {
   const PROJ = {
-    br: { nome: 'Nexo Brasil', curto: 'Brasil', home: 'visao', desc: 'Sites em português · Standard R$ 500 ou Premium R$ 1.127', abas: ['visao', 'metas', 'buscar', 'pipeline', 'gerar', 'premium', 'motor', 'insta', 'config'] },
-    en: { nome: 'Nexo English', curto: 'English', home: 'en', desc: 'Sites em inglês americano · só Premium', abas: ['visao', 'metas', 'buscar', 'en', 'gerar', 'premium', 'motor', 'config'] },
-    es: { nome: 'Nexo Español', curto: 'Español', home: 'es', desc: 'Sites em espanhol · só Premium', abas: ['visao', 'metas', 'buscar', 'es', 'gerar', 'premium', 'motor', 'config'] },
+    br: { nome: 'Nexo Brasil', curto: 'Brasil', home: 'visao', desc: 'Sites em português · Standard R$ 500 ou Premium R$ 1.127', abas: ['visao', 'metas', 'buscar', 'pipeline', 'campanhas', 'atendimento', 'gerar', 'premium', 'motor', 'insta', 'config'] },
+    en: { nome: 'Nexo English', curto: 'English', home: 'en', desc: 'Sites em inglês americano · só Premium', abas: ['visao', 'metas', 'buscar', 'en', 'atendimento', 'gerar', 'premium', 'motor', 'config'] },
+    es: { nome: 'Nexo Español', curto: 'Español', home: 'es', desc: 'Sites em espanhol · só Premium', abas: ['visao', 'metas', 'buscar', 'es', 'atendimento', 'gerar', 'premium', 'motor', 'config'] },
   };
   /* abas que pertencem a um só projeto; Visão geral, Vendas & Meta e Buscar leads existem nos três */
-  const DONO = { pipeline: 'br', insta: 'br', en: 'en', es: 'es' };
+  const DONO = { pipeline: 'br', insta: 'br', campanhas: 'br', en: 'en', es: 'es' };
   let atual = localStorage.getItem('lv2_proj'); if (!PROJ[atual]) atual = 'br';
   const flag = (m) => window.Studio?.FL?.[m] || '';
 

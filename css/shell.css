@@ -10,7 +10,7 @@ main{max-width:2100px;padding:0 var(--mg) 56px 0}
 .logo video,.logo img{position:absolute;inset:11%;width:78%;height:78%;object-fit:contain;mix-blend-mode:screen;filter:brightness(1.45) contrast(1.05)}
 .tabs{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:2px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:4px 0}
 .tabs::-webkit-scrollbar{display:none}
-.tabs a{position:relative;flex:none;display:grid;place-items:center;width:calc(var(--rail) - 32px);height:min(58px,calc(var(--rail) - 24px),calc((100vh - 270px)/10));min-height:40px;padding:0;border-radius:17px;color:#b9c1cf;transition:background .25s,color .25s,box-shadow .25s}
+.tabs a{position:relative;flex:none;display:grid;place-items:center;width:calc(var(--rail) - 32px);height:min(58px,calc(var(--rail) - 24px),calc((100vh - 270px)/12));min-height:40px;padding:0;border-radius:17px;color:#b9c1cf;transition:background .25s,color .25s,box-shadow .25s}
 .tabs a[hidden]{display:none}
 .tabs a svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.45;opacity:1;transition:transform .3s var(--ease)}
 .tabs a:hover{color:#fff;background:rgba(190,205,235,.05)}.tabs a:hover svg{transform:scale(1.06)}
@@ -72,7 +72,7 @@ main{max-width:2100px;padding:0 var(--mg) 56px 0}
 /* ---------- telas menores ---------- */
 @media (max-width:1000px) and (min-width:761px){.barra{flex-wrap:wrap}.busca{flex:1 1 calc(100% - 80px);order:0}.sino{order:1}.barra .proj-sel{order:2;margin:0 auto 0 0}.barra .proj-sel .lbl{display:inline!important}.periodo{order:3}}
 @media (max-width:1320px){.barra .proj-sel .lbl{display:none}.busca{flex:1 1 auto}}
-@media (max-height:700px) and (min-width:761px){.top{inset:14px auto 14px var(--mg)}.tabs a{height:min(58px,calc((100vh - 215px)/10))}.logo{width:54px;height:54px}.conta{width:40px;height:40px}}
+@media (max-height:700px) and (min-width:761px){.top{inset:14px auto 14px var(--mg)}.tabs a{height:min(58px,calc((100vh - 215px)/12))}.logo{width:54px;height:54px}.conta{width:40px;height:40px}}
 @media (max-width:760px){
   :root{--side:0px;--mg:14px}
   body{padding-left:0;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
