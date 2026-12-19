@@ -30,6 +30,16 @@
       "source": "/quiz/",
       "destination": "/?quiz",
       "permanent": false
+    },
+    {
+      "source": "/3",
+      "destination": "/?utm_source=instagram&utm_medium=anuncio&utm_campaign=desistiu",
+      "permanent": false
+    },
+    {
+      "source": "/3/",
+      "destination": "/?utm_source=instagram&utm_medium=anuncio&utm_campaign=desistiu",
+      "permanent": false
     }
   ],
   "headers": [
