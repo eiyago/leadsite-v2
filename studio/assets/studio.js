@@ -96,12 +96,10 @@
   }
 
   /* ── movimento ligado à rolagem ── */
-  const pars = calm ? [] : $$('[data-par]'), stage = $('.stage');
   let tick = false;
   const onScroll = () => {
     tick = false;
     nav && nav.classList.toggle('scrolled', scrollY > 8);
-    if (stage && scrollY < stage.offsetTop + stage.offsetHeight) for (const el of pars) el.style.setProperty('--py', (scrollY * el.dataset.par).toFixed(1) + 'px');
   };
   const ask = () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } };
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); onScroll();
@@ -118,31 +116,35 @@
     once($$('[data-sec]'), (el) => track(el.dataset.sec === 'portfolio' ? 'portfolio_view' : 'section_view', { section: el.dataset.sec }), { rootMargin: '0px 0px -40% 0px' });
   }
 
-  /* ── abertura: os projetos se alternam nas telas, sem parar ── */
   const hero = $('.hero');
-  if (stage) {
-    const views = ['.fr-c', '.ph'].map((s) => {
-      const im = $(s + ' img', stage), v = document.createElement('div'); v.className = 'hs-v'; im.replaceWith(v); v.append(im); return v;
-    });
-    const make = (p) => {
-      const a = new Image(), m = new Image();
-      a.sizes = '(min-width: 900px) 54vw, 80vw'; a.srcset = `${p.s} 640w, ${p.d} 1280w`; a.src = p.s; m.src = p.m; a.alt = m.alt = '';
-      return [a, m];
+  /* ── abertura: os celulares giram e o site do centro rola de verdade ── */
+  const show = $('.show');
+  if (show && !root.classList.contains('solo')) {
+    const ph = $$('.sp', show), N = ph.length, half = N >> 1;
+    let cur = 0, timer = 0, seen = true;
+    const film = (f) => {
+      if (calm || !f.dataset.v || (navigator.connection && navigator.connection.saveData)) return null; // economia de dados: fica a foto
+      let v = $('video', f);
+      if (!v) { v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.tabIndex = -1; v.src = f.dataset.v; v.addEventListener('playing', () => v.classList.add('on')); $('.sp-in', f).append(v); }
+      return v;
     };
-    if (!calm) {
-      let cur = 0;
-      if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => hero.classList.toggle('away', !e.isIntersecting)).observe(stage);
-      const turn = async () => {
-        if (!document.hidden && !hero.classList.contains('away')) {
-          const pair = make(I.show[cur = (cur + 1) % I.show.length]);
-          await Promise.all(pair.map((x) => x.decode().catch(() => {})));
-          pair.forEach((x, k) => { x.className = 'sw'; views[k].append(x); while (views[k].children.length > 2) views[k].firstChild.remove(); });
-        }
-        setTimeout(turn, 2600);
-      };
-      const go1 = () => setTimeout(turn, 2200); // começa depois que a página terminou de carregar
-      document.readyState === 'complete' ? go1() : addEventListener('load', go1, { once: true });
-    }
+    const go = (n) => {
+      cur = (n + N) % N;
+      ph.forEach((f, i) => { f.dataset.p = Math.max(-2, Math.min(2, ((i - cur + N + half) % N) - half)); });
+      ph.forEach((f, i) => { const v = $('video', f); if (v && i !== cur) v.pause(); });
+      const v = film(ph[cur]);
+      if (v) { v.currentTime = 0; v.play().catch(() => {}); film(ph[(cur + 1) % N]); } // o próximo já vai carregando
+      clearTimeout(timer); if (!calm) timer = setTimeout(next, 3200);
+    };
+    const next = () => { if (seen && !document.hidden) go(cur + 1); else timer = setTimeout(next, 800); };
+    ph.forEach((f, i) => f.addEventListener('click', () => { if (i !== cur) go(i); }));
+    let x0 = null;
+    show.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    show.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x0; if (x0 !== null && Math.abs(d) > 36) go(cur + (d < 0 ? 1 : -1)); x0 = null; }, { passive: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { seen = e.isIntersecting; hero.classList.toggle('away', !seen); }).observe(show);
+    const start = () => go(0); // os vídeos só entram depois que a página carregou
+    document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
+    if (!calm && matchMedia('(hover:hover) and (pointer:fine)').matches) hero.addEventListener('pointermove', (e) => { show.style.setProperty('--ry', ((e.clientX / innerWidth - 0.5) * 12).toFixed(1) + 'deg'); show.style.setProperty('--rx', ((0.5 - e.clientY / innerHeight) * 8).toFixed(1) + 'deg'); }, { passive: true });
   }
 
   /* ── ímã: o botão principal se aproxima do cursor e volta ao lugar ── */

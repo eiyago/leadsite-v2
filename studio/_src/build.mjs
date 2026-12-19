@@ -11,7 +11,7 @@ import { Q, SAY, EXAMPLE, SIDES } from './quiz.mjs';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(SRC, '..');
-const V = SITE.updated.replace(/-/g, '') + 'b'; // versão dos arquivos estáticos, para o navegador não usar cópia antiga
+const V = SITE.updated.replace(/-/g, '') + 'c'; // versão dos arquivos estáticos, para o navegador não usar cópia antiga
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const write = (rel, txt) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, txt); return rel; };
 const pad = (n) => String(n).padStart(2, '0');
@@ -26,10 +26,15 @@ const I = {
   menu: ic('<path d="M4 8h16M4 16h16"/>'),
   back: ic('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
 };
-/* abertura: faixas de fotos dos modelos e projetos que se alternam nas telas */
-const PHOTOS = ['pizza-3 kf-lavajato flores-1 autoel-3 petshop-1 agro-3 rest-3 kf-neuro', 'lanche-3 salao-1 kf-agro buffet-2 lavajato-1 manicure-3 kf-fracture pizza-1'].map((x) => x.split(' '));
-const SHOW = ['zenith', 'aurevon', 'restaurante', 'lumen', 'bespoke'];
-const reel = (l, c) => `<div class="reel ${c}"><div class="reel-in">${[...l, ...l].map((x) => `<img src="{A}img/hero/${x}.webp" width="480" height="360" alt="" decoding="async" fetchpriority="low">`).join('')}</div></div>`;
+/* abertura: sites em movimento nos celulares. Em português, gravações dos modelos (assets/vid/<id>.mp4 + capa img/hero/m-<id>.webp);
+   em espanhol e inglês, as telas já traduzidas do portfólio. */
+const SHOW = {
+  pt: ['salao', 'auto', 'estetica', 'burger', 'solar', 'restaurante', 'agro', 'fitness'],
+  es: ['restaurante', 'lumen', 'zenith', 'clinica', 'aurevon'],
+  en: ['restaurante', 'lumen', 'zenith', 'clinica', 'aurevon'],
+};
+const GOLD = { pt: 'à altura', es: 'a la altura', en: 'equal to' }; // daqui em diante o título fica dourado
+const gilt = (s, from) => { const n = s.slice(0, s.indexOf(from)).split(' ').length - 1; return s.split(' ').map((w, i) => `<span class="w${i >= n ? ' au' : ''}" style="--i:${i}">${esc(w)}</span>`).join(' '); };
 const words = (s) => s.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ');
 const PX = { pt: '', es: '.es', en: '.en' };
 const SEAL = `<svg class="seal" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="${[...Array(72).keys()].map((k) => { const a = k * Math.PI / 36, r = 10.5 + 1.1 * Math.cos(a * 10); return (k ? 'L' : 'M') + (12 + r * Math.sin(a)).toFixed(1) + ' ' + (12 - r * Math.cos(a)).toFixed(1); }).join('')}Z"/><path fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="m7.6 12.4 3 3 5.8-6.2"/></svg>`;
@@ -46,8 +51,6 @@ let LG = 'pt';
 const shot = (id, kind) => { const f = `${id}-${kind}.${LG}.webp`; return LG !== 'pt' && fs.existsSync(path.join(OUT, 'assets/img', f)) ? f : `${id}-${kind}.webp`; };
 const frame = (id, { eager = false, sizes = '(min-width: 900px) 46vw, 92vw', cls = '', attr = '' } = {}) =>
   `<figure class="fr${cls ? ' ' + cls : ''}"${attr}><div class="fr-bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="{A}img/${shot(id, 'd-sm')}" srcset="{A}img/${shot(id, 'd-sm')} 640w, {A}img/${shot(id, 'd')} 1280w" sizes="${sizes}" width="1280" height="800" alt=""${eager ? ' fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async"'}></figure>`;
-const phone = (id, { eager = false, cls = '', attr = '' } = {}) =>
-  `<figure class="ph${cls ? ' ' + cls : ''}"${attr}><img src="{A}img/${shot(id, 'm')}" width="480" height="1039" alt=""${eager ? ' decoding="async"' : ' loading="lazy" decoding="async"'}></figure>`;
 
 function diagram(n, label) {
   const box = (x, y, t, main) => `<g><rect x="${x}" y="${y}" width="132" height="46" rx="5" class="${main ? 'dg-main' : 'dg-box'}"/><text x="${x + 66}" y="${y + 28}" text-anchor="middle" class="${main ? 'dg-tm' : 'dg-t'}">${esc(t)}</text></g>`;
@@ -85,7 +88,6 @@ function page(lang) {
       labels: { name: t.form.name, company: t.form.company, email: t.form.email, phone: t.form.phone, country: t.form.country, segment: t.form.segment, ptype: t.form.ptype, hasSite: t.form.hasSite, goal: t.form.goal, budget: t.form.budget, notes: t.form.notes },
       ptypes: Object.fromEntries(t.form.ptypes), hasSite: Object.fromEntries(t.form.hasSiteOpts), budgets: Object.fromEntries(t.form.budgets) },
     consent: t.consent, close: t.nav.close,
-    show: SHOW.map((id) => ({ s: '{A}img/' + shot(id, 'd-sm'), d: '{A}img/' + shot(id, 'd'), m: '{A}img/' + shot(id, 'm') })),
     quiz: { ...q, say: SAY[lang], sides: SIDES, mids: EXAMPLE, phones: Object.fromEntries([...new Set([...Object.values(EXAMPLE), ...Object.values(SIDES).flat()])].map((id) => [id, '{A}img/' + shot(id, 'm')])), why: q.why.talk, material: undefined, notes: undefined, caveat: undefined, thumbs: Object.fromEntries(['autoridade', 'contatos', 'vender', 'integrar'].map((k) => [k, `{A}img/quiz/${k}.webp`])), examples: Object.fromEntries(Object.entries(EXAMPLE).map(([k, id]) => [k, demo(PROJECTS.find((p) => p.id === id)).replace('&amp;', '&')])) },
   };
 
@@ -151,26 +153,19 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
 <main id="main">
 <section class="hero" id="top" data-sec="hero">
   <div class="wrap hero-grid">
-    <h1 data-ab="hero_headline" data-b="${esc(t.hero.h1b)}">${words(t.hero.h1)}</h1>
-    <div class="hero-side">
+    <h1 data-ab="hero_headline" data-b="${esc(t.hero.h1b)}">${gilt(t.hero.h1, GOLD[lang])}</h1>
+    <div class="show" role="img" aria-label="${esc(t.hero.stage)}">
+      <div class="show-3d">${SHOW[lang].map((id, k, all) => `<figure class="sp" data-p="${k < 3 ? k : Math.max(-2, k - all.length)}"${lang === 'pt' ? ` data-v="{A}vid/${id}.mp4"` : ''}><div class="sp-in"><img src="{A}img/${lang === 'pt' ? `hero/m-${id}.webp` : shot(id, 'm')}" width="480" height="1039" alt=""${k ? ' decoding="async"' : ' fetchpriority="high"'}></div></figure>`).join('')}</div>
+    </div>
+    <div class="hero-do">
       <p class="lead">${esc(t.hero.sub)}</p>
-      <div class="hero-do">
       <a class="hq qz-hero" href="#quiz" data-ev="hero_quiz_click">
-        <span class="hq-p" aria-hidden="true">${['salao-1', 'lavajato-1', 'flores-1', 'petshop-1'].map((x) => `<img src="{A}img/hero/${x}.webp" width="480" height="360" alt="">`).join('')}</span>
         <span class="hq-t">${esc(t.hero.quizP.slice(0, t.hero.quizP.indexOf('? ') + 1))}</span>
         <span class="hq-s">${esc(t.hero.quizP.slice(t.hero.quizP.indexOf('? ') + 2))}</span>
         <span class="btn btn-w btn-x hq-b">${esc(SAY[lang].start)}${I.arrow}</span>
       </a>
-      <div class="cta-row">
-        <a class="btn btn-g hero-wa" href="${wa(t.final.waMsg)}" target="_blank" rel="noopener" data-wa="hero"><span data-ab="cta_label" data-b="${esc(t.hero.cta1b)}">${esc(t.hero.cta1)}</span></a>
-      </div></div>
+      <a class="lnk hero-wa" href="${wa(t.final.waMsg)}" target="_blank" rel="noopener" data-wa="hero"><span data-ab="cta_label" data-b="${esc(t.hero.cta1b)}">${esc(t.hero.cta1)}</span>${I.arrow}</a>
     </div>
-  </div>
-  <div class="stage" role="img" aria-label="${esc(t.hero.stage)}">
-    ${reel(PHOTOS[0], 'reel-a')}
-    ${reel(PHOTOS[1], 'reel-b')}
-    ${frame('zenith', { eager: true, cls: 'fr-c', sizes: '(min-width: 900px) 58vw, 80vw', attr: ' data-par="-0.02"' })}
-    ${phone('restaurante', { eager: true, attr: ' data-par="-0.07"' })}
   </div>
 </section>
 
