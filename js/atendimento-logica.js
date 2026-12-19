@@ -152,16 +152,17 @@
   const estimarSegundos = (t) => Math.round(palavras(t) / 2.6); // fala natural ≈ 155 palavras por minuto
   function verificarTexto(texto, ctx = {}) {
     const t = String(texto || ''), av = [];
-    if (/\d+([.,]\d+)?\s?%/.test(t)) av.push('percentual/estatística sem fonte: tire ou cite a fonte real');
+    if (/\d+([.,]\d+)?\s?%/.test(t) && !/conforme a refer[eê]ncia utilizada/i.test(t)) av.push('percentual/estatística sem fonte: tire ou cite a fonte real');
     if (/(estudos|pesquisas|studies|research|estudios)\s+(mostram|comprovam|show|prove|muestran)|comprovad[oa]s?\b|garantid[oa]s?\b|garantimos|guaranteed|garantizad/i.test(t)) av.push('promessa ou "comprovado" sem dado: reescreva sem garantir resultado');
     if (!ctx.siteAnalisado && /analis(ei|amos)\s+(o\s+)?(seu|teu|o)\s+site|analy[sz]ed\s+your\s+(web)?site|analic[eé]\s+(tu|su)\s+(sitio|web|p[aá]gina)/i.test(t)) av.push('diz que analisou o site sem análise registrada');
     if (/s[oó]\s+hoje|somente\s+hoje|[uú]ltimas?\s+vagas?|[uú]ltimas\s+unidades|acaba\s+hoje|corr[ae]\s+que|\d+\s?%\s?off|today\s+only|last\s+(spot|chance)|solo\s+hoy|[uú]ltima\s+plaza/i.test(t)) av.push('urgência falsa ("só hoje", "última vaga", "% off")');
     if (ctx.primeiroContato && /(R\$|US\$|€)\s?\d|\$\s?\d|\bpre[cç]o\b|\bprice\b|\bprecio\b/i.test(t)) av.push('preço no primeiro contato sem contexto');
     if ((t.match(/\b(mensagem|op[cç][aã]o|vers[aã]o|message|option|mensaje|opci[oó]n)\s*[0-9]+/gi) || []).length >= 2 || /\n-{3,}\n/.test(t)) av.push('mais de uma mensagem: entregue uma só');
     if (/[\w.+-]+@[\w-]+\.[\w.-]+/.test(t) || /\+?\d[\d\s().-]{8,}\d/.test(t.replace(/(R\$|US\$|€|\$)\s?\d[\d.,]*/g, ''))) av.push('contém telefone ou e-mail');
-    const seg = estimarSegundos(t);
-    if (ctx.audio && seg < 15) av.push(`curto demais para áudio (~${seg} s; ideal 15–35 s)`);
-    if (ctx.audio && seg > 35) av.push(`longo demais para áudio (~${seg} s; ideal 15–35 s)`);
+    const seg = estimarSegundos(t), [mn, mx] = ctx.faixa || [15, 35];
+    if (ctx.audio && seg < mn) av.push(`curto demais para áudio (~${seg} s; ideal ${mn}–${mx} s)`);
+    if (ctx.audio && seg > mx) av.push(`longo demais para áudio (~${seg} s; ideal ${mn}–${mx} s)`);
+    if (ctx.fluxo) for (const f of conferirScript(t, ctx.fluxo).falta) av.push('faltou do script: ' + f);
     return { ok: !av.length, avisos: av, segundos: seg };
   }
 
@@ -408,15 +409,29 @@
       const oi = { descontraido: '¡Hola! ¿Qué tal?', profissional: 'Hola, ¿cómo estás?', direto: '¡Hola!', consultivo: 'Hola, espero que vaya bien la semana.' }[tom] || 'Hola, ¿cómo estás?';
       return `${oi} Soy ${eu}, de Nexo Digital. Encontré ${emp} y vi ${obs}. ${semSite ? 'No encontré una web propia de ustedes en Google; ' : ''}hacemos páginas que ayudan a mostrar mejor lo que hacen y a que nuevos clientes los contacten fácil. Tuve una idea para ustedes. ¿Te puedo mandar un ejemplo rapidito?`;
     }
-    const oi = { descontraido: 'Oi, tudo certo?', profissional: 'Oi, tudo bem?', direto: 'Oi!', consultivo: 'Oi, tudo bem? Espero que a semana esteja boa aí.' }[tom] || 'Oi, tudo bem?';
-    const meio = tom === 'consultivo' ? 'Fiquei pensando em como fica para um cliente novo achar vocês e entender os serviços rapidinho.' : 'A gente faz páginas para empresas apresentarem melhor o que fazem e facilitarem o contato de clientes novos.';
-    return `${oi} Aqui é ${eu}, da Nexo Digital. Encontrei a ${emp}${l?.cidade ? ' aí de ' + l.cidade : ''} e vi ${obs}. ${semSite ? 'Não achei um site próprio de vocês no Google. ' : ''}${meio} Tive uma ideia para o caso de vocês. Posso te mandar um exemplo rapidinho?`;
+    /* português: script de vendas final (v2), Fluxo 1 ativo ou Fluxo 2 inbound */
+    return roteiroScript(l, { operador });
   }
 
   /* ---------- prompts para a IA (curtos: cabem em ~2.500 tokens) ---------- */
   const SISTEMA = 'Você é o copiloto de vendas da Nexo Digital, que faz sites para negócios locais. Escreva como uma pessoa falando com outra, sem tom de locutor nem de telemarketing. Regras: entregue UMA única mensagem; nunca invente fatos, números, estatísticas, clientes, depoimentos ou resultados; não diga que analisou o site; sem urgência falsa ("só hoje", "última vaga", "% off"); não prometa mais clientes nem faturamento; não use nome de pessoa (se precisar, escreva [nome]); onde faltar um dado verdadeiro, escreva um campo entre colchetes para o operador preencher. Responda só com JSON válido.';
   function promptRoteiro(l, { tom = 'profissional', versao = 1, anterior = '' } = {}) {
     const lg = idiomaDe(l), nomes = [l?.contato];
+    if (lg === 'pt') {
+      const fluxo = fluxoDe(l), base = roteiroScript({ ...l, contato: '' }, { paraIA: true });
+      const p = [
+        `Tarefa: reescrever com palavras levemente diferentes o roteiro de ÁUDIO de WhatsApp abaixo (primeiro contato, ${fluxo === 'inbound' ? 'Fluxo 2: a pessoa chamou a gente' : 'Fluxo 1: nós achamos a empresa'}), em português do Brasil, 20 a 30 segundos falados.`,
+        `Tom: ${TONS[tom] || TONS.profissional}.`,
+        'Mantenha TODOS os blocos e a MESMA ORDEM: saudação com [nome]; "[seu nome], da Nexo Digital"; ' + (fluxo === 'inbound' ? 'que a pessoa chamou querendo saber de site; ' : 'a observação verdadeira sobre a empresa (só os fatos do roteiro); ') + 'o problema (cliente não acha serviços/diferenciais/onde pedir orçamento); a ressalva dos 30%; o que a gente faz; o retorno; a pergunta final.',
+        `Copie LITERALMENTE estas ressalvas: ${RESSALVAS[fluxo].map(([n]) => n).join(', ')}. Não acrescente nenhum outro número, estatística, fato ou promessa. Sem preço.`,
+        'Escreva exatamente "[nome]" e "[seu nome]" onde entram os nomes.',
+        'Empresa (só dados públicos): ' + JSON.stringify(dadosPublicos(l)),
+        `Roteiro base: """${base}"""`,
+        ...(versao > 1 && anterior ? [`Versão ${versao}: não repita frases desta: "${sanitizarParaIA(anterior, nomes).slice(0, 300)}"`] : []),
+        'Devolva JSON: {"roteiro": string, "observacao_usada": string, "segundos": number}',
+      ].join('\n');
+      return { sistema: SISTEMA, prompt: p };
+    }
     const p = [
       `Tarefa: roteiro de ÁUDIO de WhatsApp para o PRIMEIRO contato, 15 a 35 segundos (45 a 85 palavras), em ${NOME_IDIOMA[lg]}.`,
       `Tom: ${TONS[tom] || TONS.profissional}.`,
@@ -557,8 +572,180 @@
     return out.sort((a, b) => b.nota - a.nota || a.nome.localeCompare(b.nome));
   }
 
+  /* ---------- SCRIPT DE VENDAS FINAL (docs/script-vendas-final-2026-12-18.md) ----------
+     2 fluxos × 5 etapas: 1 Áudio → 2 Necessidade → 3 Investimento → 4 Prévia + CTA → 5 Fechamento. Por enquanto só Brasil (pt).
+     As palavras variam um pouco por lead (determinístico pelo id, contra ban); o contexto e a ordem dos blocos nunca mudam. */
+  const SCRIPT_VERSAO = 2;
+  const ORIGEM_INBOUND = /^(quiz|site|anuncio|indicacao|inbound)$/;
+  function fluxoDe(l) {
+    const f = l?.cc?.fluxo || l?.fluxo;
+    if (f === 'inbound' || f === 'ativo') return f;
+    return ORIGEM_INBOUND.test(norm(l?.origem)) ? 'inbound' : 'ativo';
+  }
+  /* só Brasil por enquanto: mercado br e telefone +55 */
+  const ehBrasil = (l) => (l?.mercado || 'br') === 'br' && /^55\d{10,11}$/.test(numeroWa(l).num || '');
+  function hashId(s) { let h = 2166136261; for (const c of String(s || '')) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+  const escolher = (id, bloco, ops) => ops[hashId(id + ':' + bloco) % ops.length];
+  /* [observação verdadeira]: só com dado real do lead (observação do operador, nota/avaliações, sem site/só Instagram, nicho) */
+  function observacaoVerdadeira(l) {
+    const op = txt(l?.cc?.observacao, 160).replace(/[.!]+$/, '');
+    if (op) return /^que\b/i.test(op) ? op : 'que ' + op.charAt(0).toLowerCase() + op.slice(1);
+    const rev = Number(l?.reviews) || 0, nota = Number(l?.rating) || 0;
+    const boa = rev >= 10 && nota >= 4 ? `${String(nota).replace('.', ',')} estrelas no Google` : '';
+    const gargalo = l?.siteTipo === 'social' ? 'só o Instagram, sem site próprio' : l?.siteTipo === 'sem' ? 'nenhum site próprio' : '';
+    if (boa && gargalo) return `que vocês têm ${boa}, mas ${gargalo}`;
+    if (boa) return `que vocês têm ${boa}`;
+    if (gargalo) return l.siteTipo === 'social' ? 'que vocês aparecem só pelo Instagram, sem site próprio' : 'que não aparece um site próprio de vocês no Google';
+    const nicho = txt(l?.categoria, 50).toLowerCase();
+    return nicho ? `que vocês trabalham com ${nicho}${l?.cidade ? ' em ' + txt(l.cidade, 40) : ''}` : '';
+  }
+  /* [nome]: nome do contato se existir; senão some ", [nome]" sem deixar vírgula sobrando */
+  function aplicarNome(t, contato) {
+    const n = txt(contato, 40);
+    return n ? String(t).replace(/\[nome\]/gi, n) : String(t).replace(/,?\s*\[nome\]\s*,?/gi, ',').replace(/(Oi|Olá),(\s*tudo)/g, '$1,$2').replace(/,\s*,/g, ',').replace(/(Oi|Olá),\s*(?=[A-Z])/g, '$1! ').replace(/\s+,/g, ',');
+  }
+  const AUDIO = {
+    ativo: [
+      ['saudacao', ['Oi, [nome], tudo bem?', 'Oi, [nome], tudo certo?', 'Olá, [nome], tudo bem?']],
+      ['quem', ['Aqui é [seu nome], da Nexo Digital.', 'Quem fala é [seu nome], da Nexo Digital.']],
+      ['observacao', ['Vi a [empresa] e percebi [observação verdadeira].', 'Dei uma olhada na [empresa] e reparei [observação verdadeira].']],
+      ['problema', ['Quando alguém procura uma empresa como a de vocês e não acha rápido os serviços e onde pedir orçamento, pode acabar indo para outra opção.',
+        'Se alguém procura uma empresa como a de vocês e não encontra rápido os serviços e onde pedir orçamento, pode acabar indo para outra opção.']],
+      ['ressalva', ['Em alguns cenários, estudos apontam perdas de até 30%, conforme a referência utilizada.', 'Em alguns cenários, estudos apontam até 30% de oportunidades perdidas, conforme a referência utilizada.']],
+      ['solucao', ['A gente cria páginas que apresentam melhor a empresa e transformam o interesse em contato.', 'A gente cria páginas pra isso: apresentar melhor a empresa e transformar o interesse em contato.']],
+      ['retorno', ['E, dependendo do valor de cada novo cliente, um ou dois clientes podem pagar o investimento.', 'E, dependendo do valor de cada novo cliente, um ou dois clientes já podem pagar o investimento.']],
+      ['cta', ['Posso te fazer duas perguntas rápidas e te mostrar uma ideia?', 'Posso te fazer duas perguntinhas rápidas e te mostrar uma ideia?', 'Posso te fazer duas perguntas rápidas e depois te mostrar uma ideia?']],
+    ],
+    inbound: [
+      ['saudacao', ['Oi, [nome], tudo bem?', 'Oi, [nome], tudo certo?', 'Olá, [nome], tudo bem?']],
+      ['quem', ['Aqui é [seu nome], da Nexo Digital.', 'Quem fala é [seu nome], da Nexo Digital.']],
+      ['contexto', ['Vi que você chamou a gente querendo saber sobre um site.', 'Vi que você chamou a gente pra saber sobre um site.']],
+      ['problema', ['Sem uma presença digital bem estruturada, a empresa pode perder oportunidades, porque o cliente não encontra os serviços ou não sabe onde pedir orçamento.',
+        'Uma empresa sem presença digital bem estruturada pode perder oportunidades: o cliente não acha os serviços ou não sabe onde pedir orçamento.']],
+      ['ressalva', ['Em determinados contextos, esse impacto pode chegar a até 30%, conforme a referência utilizada.', 'Em alguns contextos, esse impacto pode chegar a até 30%, conforme a referência utilizada.']],
+      ['solucao', ['Nosso trabalho é organizar isso numa página que apresente bem sua empresa e facilite o contato.', 'A gente organiza isso numa página que apresenta bem sua empresa e facilita o contato.']],
+      ['retorno', ['E, dependendo do ticket do negócio, um ou dois novos clientes podem pagar o investimento.', 'E, dependendo do ticket do negócio, um ou dois novos clientes já podem pagar o investimento.']],
+      ['cta', ['Quero entender seu caso: você está começando do zero ou já tem um site?', 'Pra eu entender seu caso: você está começando do zero ou já tem um site?']],
+    ],
+  };
+  /* trechos que não podem sumir de jeito nenhum (ressalvas do script) */
+  const RESSALVAS = {
+    ativo: [['"em alguns cenários"', /em alguns cen[aá]rios/i], ['"conforme a referência utilizada"', /conforme a refer[eê]ncia utilizada/i], ['"dependendo do valor de cada novo cliente"', /dependendo do valor de cada novo cliente/i]],
+    inbound: [['"conforme a referência utilizada"', /conforme a refer[eê]ncia utilizada/i], ['"dependendo do ticket do negócio"', /dependendo do ticket do neg[oó]cio/i]],
+  };
+  function roteiroScript(l, { operador = '', fluxo = fluxoDe(l), paraIA = false } = {}) {
+    const id = l?.id || l?.nome || '', obs = observacaoVerdadeira(l);
+    const partes = AUDIO[fluxo === 'inbound' ? 'inbound' : 'ativo'].map(([bloco, ops]) => {
+      if (bloco === 'observacao' && !obs) return escolher(id, bloco, ['Vi a [empresa] aqui.', 'Dei uma olhada na [empresa].']);
+      return escolher(id, bloco, ops);
+    });
+    let t = partes.join(' ').replace(/\[empresa\]/g, txt(l?.nome, 80) || 'empresa de vocês').replace(/\[observação verdadeira\]/g, obs);
+    if (operador) t = t.replace(/\[seu nome\]/g, operador);
+    return paraIA ? t : aplicarNome(t, l?.contato);
+  }
+  function conferirScript(texto, fluxo = 'ativo') {
+    const t = String(texto || ''), falta = [];
+    for (const [nome, re] of RESSALVAS[fluxo === 'inbound' ? 'inbound' : 'ativo']) if (!re.test(t)) falta.push('ressalva ' + nome);
+    if (!/Nexo Digital/i.test(t)) falta.push('identificação (Nexo Digital)');
+    if (!/\?\s*$/.test(t.trim())) falta.push('pergunta final (CTA)');
+    return { ok: !falta.length, falta };
+  }
+  /* biblioteca das etapas 2–5 e objeções (texto do script, copiar com um clique) */
+  const BIBLIOTECA = {
+    ativo: [
+      { etapa: 2, nome: 'Necessidade', itens: [
+        ['Pergunta', 'Hoje vocês recebem mais clientes pelo Instagram, indicação ou já têm um site trazendo contatos?'],
+        ['Se já tem site', 'Boa. Então talvez seja uma melhoria, não começar do zero. O que você mais gostaria que funcionasse melhor nele?'],
+        ['Se não tem site', 'Entendi. E hoje vocês sentem falta de um lugar onde a pessoa consiga conhecer os serviços e pedir orçamento com facilidade?']] },
+      { etapa: 3, nome: 'Investimento', itens: [
+        ['Pergunta', 'Perfeito. Pra eu pensar numa estrutura que faça sentido e já adaptar a prévia ao que vocês precisam, quanto você imaginaria investir em algo assim? Pode ser uma faixa aproximada mesmo.'],
+        ['Se não sabe', 'Tranquilo. Você imaginava algo mais enxuto, só com o essencial, ou uma estrutura mais completa? Assim consigo te mostrar algo dentro da realidade de vocês.']] },
+      { etapa: 4, nome: 'Prévia + CTA', itens: [
+        ['Prévia', 'Preparei uma ideia pensando na [empresa], olha só: [LINK DA PRÉVIA]. A proposta é deixar os serviços mais claros, destacar os diferenciais e facilitar o pedido de orçamento. O que achou? Você se vê usando uma estrutura assim na empresa?']] },
+      { etapa: 5, nome: 'Fechamento', itens: [
+        ['Proposta', 'Que bom que gostou! Pelo que conversamos, eu seguiria com [escopo recomendado], por [valor], incluindo [entregáveis principais], com prazo estimado de [prazo]. Considerando o valor de um novo cliente para vocês, um ou dois novos clientes podem cobrir esse investimento, desde que a conta faça sentido com o ticket e a margem do negócio. Faz sentido começarmos? Se estiver tudo certo, te envio o resumo e o link de pagamento.'],
+        ['Se achar caro', 'Entendo. Posso ajustar o escopo e priorizar o que mais importa agora, sem comprometer o essencial. Você prefere uma versão inicial mais enxuta?']] },
+    ],
+    inbound: [
+      { etapa: 2, nome: 'Necessidade', itens: [
+        ['Pergunta', 'Legal! E qual é o principal objetivo desse site: apresentar a empresa, divulgar os serviços, receber pedidos de orçamento ou gerar agendamentos?'],
+        ['Se já tem site', 'Legal! Me passa o endereço do site de vocês? E o que você gostaria de melhorar nele?']] },
+      { etapa: 3, nome: 'Investimento', itens: [
+        ['Pergunta', 'Perfeito. Pra eu adaptar a estrutura e a prévia ao que você está buscando, quanto você imaginava investir nesse projeto? Pode me falar uma média ou faixa, sem compromisso.'],
+        ['Se não sabe', 'Sem problema. Você está pensando em algo mais básico e direto ou numa estrutura mais completa, com várias seções e recursos?']] },
+      { etapa: 4, nome: 'Prévia + CTA', itens: [
+        ['Prévia', 'Montei uma referência pra você visualizar como seu site poderia ficar: [LINK DA PRÉVIA]. Pensei numa estrutura focada em [objetivo que o cliente mencionou], com os serviços bem apresentados e o contato fácil de encontrar. Gostou dessa direção? Quer que eu adapte essa ideia para a sua empresa?']] },
+      { etapa: 5, nome: 'Fechamento', itens: [
+        ['Proposta', 'Perfeito! Então minha recomendação é seguir com [escopo], por [valor], incluindo [entregáveis], com prazo estimado de [prazo]. A ideia é que o site ajude a empresa a apresentar melhor o que oferece e facilite a chegada de novos contatos. Se um ou dois novos clientes cobrirem o investimento, como pode acontecer dependendo do ticket e da margem, o projeto já pode se pagar. Vamos colocar isso em prática? Posso te enviar o resumo e o link de pagamento.'],
+        ['Se ainda está avaliando', 'Claro. O que falta pra você se sentir seguro pra avançar: ajustar o escopo, entender melhor o que está incluído ou avaliar o investimento?']] },
+    ],
+    objecoes: [
+      ['Está caro', 'Entendo. Podemos ajustar a estrutura ao investimento que você tinha em mente. O que é indispensável ter nessa primeira versão?'],
+      ['Já tenho Instagram', 'Ótimo, não é pra substituir o Instagram. É pra ter um espaço próprio que organize os serviços, passe confiança e facilite o orçamento.'],
+      ['Já tenho site', 'Perfeito. Me manda o link e eu vejo se faz sentido melhorar algo ou se você já está bem atendido.'],
+      ['Vou pensar', 'Claro. Só pra eu não ficar supondo: sua dúvida é mais sobre o investimento ou sobre o que a gente entregaria?'],
+      ['Não sei se funciona', 'Justo. O site não garante vendas sozinho. Ele melhora a apresentação e o caminho até o contato; oferta, divulgação e atendimento também contam.'],
+      ['Não sei quanto investir', 'Sem problema. Posso te mostrar uma opção essencial e outra mais completa, e você avalia qual faz sentido.'],
+      ['Um ou dois clientes pagam mesmo?', 'Depende do ticket e da margem. Se você me disser quanto costuma sobrar por cliente novo, fazemos essa conta juntos, sem prometer resultado.'],
+    ],
+  };
+  function bibliotecaDe(l) {
+    const fluxo = fluxoDe(l), emp = txt(l?.nome, 80);
+    const tr = (t) => (emp ? t.replace(/\[empresa\]/g, emp) : t);
+    return { fluxo, etapas: BIBLIOTECA[fluxo].map((e) => ({ ...e, itens: e.itens.map(([rotulo, texto]) => ({ rotulo, texto: tr(texto) })) })), objecoes: BIBLIOTECA.objecoes.map(([rotulo, texto]) => ({ rotulo, texto })) };
+  }
+  /* fechamento do robô (etapa 5) com os valores reais preenchidos: mostrado ao operador antes de confirmar */
+  function mensagemFechamentoScript(fluxo, { escopo, valor, moeda = 'BRL', prazo, entregaveis, link } = {}) {
+    const v = Number(valor) > 0 ? fmtMoeda(Number(valor), moeda) : '[valor]';
+    const e = txt(escopo, 120) || '[escopo]', p = txt(prazo, 60) || '[prazo]', inc = txt(entregaveis, 200);
+    const base = fluxo === 'inbound'
+      ? `Perfeito! Então minha recomendação é seguir com ${e}, por ${v}${inc ? ', incluindo ' + inc : ''}, com prazo estimado de ${p}. A ideia é que o site ajude a empresa a apresentar melhor o que oferece e facilite a chegada de novos contatos. Se um ou dois novos clientes cobrirem o investimento, como pode acontecer dependendo do ticket e da margem, o projeto já pode se pagar. Vamos colocar isso em prática?`
+      : `Que bom que gostou! Pelo que conversamos, eu seguiria com ${e}, por ${v}${inc ? ', incluindo ' + inc : ''}, com prazo estimado de ${p}. Considerando o valor de um novo cliente para vocês, um ou dois novos clientes podem cobrir esse investimento, desde que a conta faça sentido com o ticket e a margem do negócio. Faz sentido começarmos?`;
+    return base + (link ? `\nSe estiver tudo certo, o link de pagamento é este: ${link}` : '\nSe estiver tudo certo, te envio o resumo e o link de pagamento.');
+  }
+
+  /* ---------- RODADAS (quem gravar e quando) ----------
+     Padrão: 5 rodadas × 4 leads = 20/dia. Nada antes das 7h nem a partir das 18h; domingo não tem rodada. Horário de Brasília. */
+  const RODADAS_PADRAO = ['08:00', '09:30', '11:00', '13:30', '15:30'], POR_RODADA_PADRAO = 4;
+  function validarHorarios(lista) {
+    const ok = [], invalidos = [];
+    for (const h0 of Array.isArray(lista) ? lista : String(lista || '').split(/[\s,;]+/)) {
+      const h = String(h0 || '').trim(); if (!h) continue;
+      const m = /^(\d{1,2})(?::|h)?(\d{2})?$/.exec(h); const hh = m ? Number(m[1]) : -1, mm = m ? Number(m[2] || 0) : -1;
+      if (!m || mm > 59 || hh < 7 || hh >= 18) { invalidos.push(h); continue; }
+      ok.push(`${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`);
+    }
+    return { ok: [...new Set(ok)].sort(), invalidos };
+  }
+  const diaSemana = (iso) => new Date(iso + 'T12:00:00Z').getUTCDay();
+  const somaDias = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  /* próximo dia com rodada depois de hoje (domingo pula para segunda) */
+  function proximoDiaUtil(agora = new Date()) { let d = somaDias(diaISO(agora), 1); if (diaSemana(d) === 0) d = somaDias(d, 1); return d; }
+  /* itens já ordenados (pendentes primeiro); um lead só aparece uma vez */
+  function montarRodadas(pendentes, cards, { horarios = RODADAS_PADRAO, porRodada = POR_RODADA_PADRAO, dia } = {}) {
+    const hs = validarHorarios(horarios).ok, n = Math.max(1, Math.min(20, Number(porRodada) || POR_RODADA_PADRAO));
+    if (dia && diaSemana(dia) === 0) return { dia, rodadas: [], total: 0, aviso: 'domingo não tem rodada' };
+    const vistos = new Set(), fila = [];
+    for (const [origem, arr] of [['pendente', pendentes], ['card', cards]]) for (const x of arr || []) {
+      if (!x || !x.id || vistos.has(x.id)) continue; vistos.add(x.id); fila.push({ id: x.id, nome: x.nome || x.id, origem });
+    }
+    const rodadas = hs.map((hora, i) => ({ hora, itens: fila.slice(i * n, i * n + n) })).filter((r) => r.itens.length);
+    return { dia, rodadas, total: rodadas.reduce((s, r) => s + r.itens.length, 0) };
+  }
+
+  /* ---------- robô local: POST /script/iniciar e fila quando ele estiver desligado ----------
+     Para o robô local pode ir telefone (é ele quem manda as etapas 2–5); para a IA, nunca. */
+  function payloadIniciar(l, { roteiro, audioEnviadoEm = new Date().toISOString(), fluxo = fluxoDe(l) } = {}) {
+    const n = numeroWa(l).num || '';
+    return { id: l.id, nome: l.nome || '', wa: l.wa || (n ? n + '@c.us' : ''), telefone: l.telefone || (n ? '+' + n : ''), categoria: l.categoria || '', cidade: l.cidade || '',
+      siteTipo: l.siteTipo || '', site: l.site || '', rating: l.rating ?? null, reviews: l.reviews ?? null, endereco: l.endereco || '', maps: l.maps || '', contato: l.contato || '',
+      fluxo, audioEnviadoEm, roteiro: String(roteiro ?? l?.cc?.roteiro?.texto ?? '') };
+  }
+  /* fila local: um item por lead (o mais novo substitui) */
+  function enfileirar(fila, p) { const f = (Array.isArray(fila) ? fila : []).filter((x) => x && x.id !== p.id); f.push({ ...p, enfileiradoEm: new Date().toISOString() }); return f; }
+
   /* estado inicial da configuração (lv2_cc) */
-  const configInicial = () => ({ v: 1, operador: '', etapas: {}, followupDias: 2 });
+  const configInicial = () => ({ v: 1, operador: '', etapas: {}, followupDias: 2, rodadas: RODADAS_PADRAO.slice(), porRodada: POR_RODADA_PADRAO });
 
   const API = { NS, FIM_PROMO, ETAPAS, IDS, TIPOS_HIST, CAMPOS_DOSSIE, PERGUNTAS_ORC, TONS, PLATAFORMAS, MOEDAS, NOME_IDIOMA, SISTEMA, NAO_ABORDADO,
     diaISO, nomeEtapa, ordem, podeContatar, etapaDe, mudarEtapa, idiomaDe, paisDe, origemDe, numeroWa, linkWa,
@@ -567,6 +754,8 @@
     tabelaPrecos, recomendarPacote, nota, proximaPerguntaOrcamento, prontoParaProposta, oportunidades, kpis, filtrar,
     followupsPendentes, novoFollowup, normalizarLink, sugerirLink, fmtMoeda, mensagemFechamento,
     roteiroModelo, promptRoteiro, promptResposta, lerRoteiroIA, lerRecomendacaoIA, classificarResposta, recomendacaoModelo, resumoExecutivo, configInicial,
-    EXCLUIDOS, naoContatado, filtroCirurgico, cardOportunidade, oportunidadesNovas };
+    EXCLUIDOS, naoContatado, filtroCirurgico, cardOportunidade, oportunidadesNovas,
+    SCRIPT_VERSAO, fluxoDe, ehBrasil, observacaoVerdadeira, aplicarNome, roteiroScript, conferirScript, bibliotecaDe, mensagemFechamentoScript,
+    RODADAS_PADRAO, POR_RODADA_PADRAO, validarHorarios, proximoDiaUtil, montarRodadas, payloadIniciar, enfileirar };
   raiz.AtLogica = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -149,7 +149,7 @@ t('roteiro da IA lido de JSON ou texto', () => { assert.equal(A.lerRoteiroIA({ r
 t('classifica pedido para parar → não contatar', () => { for (const s of ['Para de me mandar mensagem', 'não quero receber', 'stop', 'no me escribas más']) assert.equal(A.classificarResposta(s), 'parar', s); assert.equal(A.recomendacaoModelo(lead(), 'pare por favor').rec.etapaSugerida, 'nao_contatar'); });
 t('classifica preço, já tem site e positivo', () => { assert.equal(A.classificarResposta('Quanto custa?'), 'preco'); assert.equal(A.classificarResposta('Já tenho site'), 'ja_tem'); assert.equal(A.classificarResposta('Pode mandar sim'), 'positivo'); });
 t('modelo sem IA no idioma do lead e com campos marcados', () => { const m = A.roteiroModelo(lead({ mercado: 'es' }), { tom: 'direto' }); assert.match(m, /Nexo Digital/); assert.match(m, /\[seu nome\]/); assert.match(m, /\[observación|\[observação/); assert.equal(A.verificarTexto(m, { primeiroContato: true }).avisos.filter((a) => !/áudio/.test(a)).length, 0); });
-t('modelo pt dentro de 15–35 s em todos os tons', () => { for (const tom of Object.keys(A.TONS)) { const s = A.estimarSegundos(A.roteiroModelo(lead({ cc: { observacao: 'as fotos dos cortes no Instagram' } }), { tom })); assert.ok(s >= 15 && s <= 35, tom + ' ' + s); } });
+t('modelo pt agora é o script final (v2) e segue as regras do texto', () => { const m = A.roteiroModelo(lead(), { operador: 'Yago Oliveira' }); assert.match(m, /Aqui é Yago Oliveira|Quem fala é Yago Oliveira/); assert.equal(A.verificarTexto(m, { primeiroContato: true, fluxo: 'ativo' }).avisos.length, 0); });
 
 console.log('resumo executivo');
 t('resumo diz o que não sabemos e não inventa investimento', () => { const r = A.resumoExecutivo(lead(), HOJE); assert.equal(r.investimento, 'não sabemos'); assert.equal(r.precisa, 'não sabemos'); assert.equal(r.falta.length, 7); assert.match(r.estrategia, /Primeiro contato/); });
@@ -185,6 +185,97 @@ t('filtro por temperatura e ordem por nota', () => {
   const ls = [novo({ id: 'f', categoria: 'Barbearia', fotos: [], reviews: 50, rating: 4.6 }), novo({ id: 'q', reviews: 200, rating: 4.9 }), novo({ id: 'm', categoria: 'Barbearia', reviews: 40, rating: 4.5 })];
   assert.deepEqual(J(A.oportunidadesNovas(ls, { quando: HOJE }).map((c) => c.id)), ['q', 'm', 'f']);
   assert.deepEqual(J(A.oportunidadesNovas(ls, { quando: HOJE, temperatura: 'morno' }).map((c) => c.id)), ['m']);
+});
+
+console.log('script de vendas final (v2)');
+const TEL = { telefone: '+55 45 99999-1234' };
+t('fluxo: ativo por padrão; inbound pela origem ou marcado à mão', () => {
+  assert.equal(A.fluxoDe(lead()), 'ativo'); assert.equal(A.fluxoDe(lead({ origem: 'robo' })), 'ativo');
+  for (const o of ['quiz', 'site', 'anuncio', 'anúncio', 'indicacao', 'Indicação', 'inbound']) assert.equal(A.fluxoDe(lead({ origem: o })), 'inbound', o);
+  assert.equal(A.fluxoDe(lead({ cc: { fluxo: 'inbound' } })), 'inbound'); assert.equal(A.fluxoDe(lead({ origem: 'quiz', cc: { fluxo: 'ativo' } })), 'ativo');
+});
+t('os dois fluxos mantêm todos os blocos, na ordem, com as ressalvas', () => {
+  const at = A.roteiroScript(lead({ id: 'a1' }), { operador: 'Yago Oliveira' });
+  const ordem = [/tudo (bem|certo)\?/, /Yago Oliveira, da Nexo Digital/, /Barbearia Teste/, /pedir orçamento/, /em alguns cenários, estudos apontam/i, /conforme a referência utilizada/, /páginas/, /dependendo do valor de cada novo cliente/, /duas pergunt/];
+  let pos = -1; for (const re of ordem) { const i = at.search(re); assert.ok(i > pos, 'fora de ordem: ' + re); pos = i; }
+  assert.ok(A.conferirScript(at, 'ativo').ok); assert.match(at, /\?$/);
+  const ib = A.roteiroScript(lead({ id: 'b1', origem: 'quiz' }), { operador: 'Yago Oliveira' });
+  pos = -1; for (const re of [/Nexo Digital/, /chamou a gente/, /pedir orçamento/, /conforme a referência utilizada/, /página/, /dependendo do ticket do negócio/, /começando do zero ou já tem um site\?$/]) { const i = ib.search(re); assert.ok(i > pos, 'inbound fora de ordem: ' + re); pos = i; }
+  assert.ok(A.conferirScript(ib, 'inbound').ok);
+});
+t('variação determinística pelo id (mesmo id = mesmo texto; ids diferentes variam)', () => {
+  const l = lead({ id: 'fixo' }); assert.equal(A.roteiroScript(l), A.roteiroScript(l));
+  const textos = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id) => A.roteiroScript(lead({ id })))); assert.ok(textos.size >= 3, 'pouca variação: ' + textos.size);
+});
+t('[observação verdadeira] só com dado real; nada inventado quando falta dado', () => {
+  assert.match(A.observacaoVerdadeira(lead()), /4,8 estrelas no Google, mas nenhum site próprio/);
+  assert.match(A.observacaoVerdadeira(lead({ siteTipo: 'social', reviews: 3 })), /Instagram/);
+  assert.match(A.observacaoVerdadeira(lead({ cc: { observacao: 'As fotos dos cortes no Instagram.' } })), /^que as fotos dos cortes no Instagram$/);
+  const vazio = { id: 'v', nome: 'Loja X' }; assert.equal(A.observacaoVerdadeira(vazio), '');
+  const r = A.roteiroScript(vazio); assert.doesNotMatch(r, /percebi|reparei|\[observa/); assert.doesNotMatch(r, /estrelas|avaliaç/);
+});
+t('[nome]: usa o contato; sem contato some sem deixar vírgula', () => {
+  assert.match(A.roteiroScript(lead({ id: 'n1', contato: 'Ana' })), /^(Oi|Olá), Ana, tudo (bem|certo)\?/);
+  const sem = A.roteiroScript(lead({ id: 'n1' })); assert.match(sem, /^(Oi|Olá), tudo (bem|certo)\?/); assert.doesNotMatch(sem, /\[nome\]|,,|, ,/);
+  assert.match(A.roteiroScript(lead()), /\[seu nome\]/, 'sem operador fica [seu nome] para Etapas e ajustes');
+});
+t('verificarTexto aceita os 30% com a ressalva e acusa quando a ressalva some', () => {
+  const at = A.roteiroScript(lead(), { operador: 'Yago' });
+  assert.equal(A.verificarTexto(at, { primeiroContato: true }).avisos.filter((a) => /percentual/.test(a)).length, 0);
+  const cortado = at.replace(/, conforme a referência utilizada/, '');
+  assert.match(A.verificarTexto(cortado, { fluxo: 'ativo' }).avisos.join(), /percentual/); assert.match(A.verificarTexto(cortado, { fluxo: 'ativo' }).avisos.join(), /faltou do script/);
+});
+t('tempo do áudio: script completo cabe na faixa de 20–45 s estimados (~30 s falados)', () => {
+  for (const id of ['a', 'b', 'c', 'd']) for (const o of [{}, { origem: 'quiz' }, { siteTipo: 'social' }]) { const sg = A.estimarSegundos(A.roteiroScript(lead({ id, contato: 'Ana', ...o }), { operador: 'Yago Oliveira' })); assert.ok(sg >= 20 && sg <= 45, id + ' ' + sg); }
+});
+t('inglês e espanhol continuam no modelo antigo (script novo só no Brasil)', () => { assert.doesNotMatch(A.roteiroModelo(lead({ mercado: 'en' })), /30%/); assert.doesNotMatch(A.roteiroModelo(lead({ mercado: 'es' })), /30%/); });
+t('prompt da IA (pt): segue o script, sem telefone nem nome do contato', () => {
+  const l = lead({ contato: 'Mariana Souza', ...TEL }); const { sistema, prompt } = A.promptRoteiro(l);
+  assert.match(prompt, /20 a 30 segundos/); assert.match(prompt, /conforme a referência utilizada/); assert.match(prompt, /MESMA ORDEM/);
+  assert.doesNotMatch(prompt, /Mariana|99999/); assert.ok(A.promptSemDadoPessoal(sistema + prompt, l));
+});
+t('biblioteca: etapas 2–5 do fluxo certo + 7 objeções, com a empresa preenchida', () => {
+  const b = A.bibliotecaDe(lead()); assert.equal(b.fluxo, 'ativo'); assert.deepEqual(J(b.etapas.map((e) => e.etapa)), [2, 3, 4, 5]); assert.equal(b.objecoes.length, 7);
+  assert.match(b.etapas[2].itens[0].texto, /pensando na Barbearia Teste/); assert.match(b.etapas[0].itens[0].texto, /Instagram, indicação/);
+  const bi = A.bibliotecaDe(lead({ origem: 'quiz' })); assert.equal(bi.fluxo, 'inbound'); assert.match(bi.etapas[0].itens[0].texto, /principal objetivo/);
+});
+t('fechamento do robô: valores reais preenchidos e link no fim', () => {
+  const m = A.mensagemFechamentoScript('ativo', { escopo: 'site Premium', valor: 547, prazo: '7 dias úteis', link: 'https://exemplo.test/pg' });
+  assert.match(m, /site Premium, por R\$\s?547\b/); assert.match(m, /7 dias úteis/); assert.match(m, /https:\/\/exemplo\.test\/pg$/);
+  assert.match(A.mensagemFechamentoScript('inbound', {}), /\[escopo\].*\[valor\]/);
+});
+
+console.log('rodadas');
+t('horários: padrão 5 rodadas × 4; só 07:00–17:59', () => {
+  assert.deepEqual(J(A.RODADAS_PADRAO), ['08:00', '09:30', '11:00', '13:30', '15:30']); assert.equal(A.POR_RODADA_PADRAO, 4);
+  const v = A.validarHorarios('6:30, 7:00, 9h30, 17:59, 18:00, 25:00, abc, 08:00, 8:00'); assert.deepEqual(J(v.ok), ['07:00', '08:00', '09:30', '17:59']); assert.deepEqual(J(v.invalidos), ['6:30', '18:00', '25:00', 'abc']);
+});
+t('amanhã de sexta 18/12 é sábado 19/12; de sábado pula o domingo', () => {
+  assert.equal(A.proximoDiaUtil(new Date('2026-12-18T22:00:00Z')), '2026-12-19');
+  assert.equal(A.proximoDiaUtil(new Date('2026-12-19T15:00:00Z')), '2026-12-21');
+  assert.equal(A.proximoDiaUtil(new Date('2026-12-19T02:30:00Z')), '2026-12-19', '23h30 de sexta em Brasília');
+});
+t('montarRodadas: pendentes primeiro, sem repetir, 20 por dia; domingo vazio', () => {
+  const pend = [{ id: 'p1', nome: 'P1' }, { id: 'p2', nome: 'P2' }], cards = Array.from({ length: 30 }, (_, i) => ({ id: i === 0 ? 'p1' : 'c' + i, nome: 'C' + i }));
+  const r = A.montarRodadas(pend, cards, { dia: '2026-12-19' });
+  assert.equal(r.rodadas.length, 5); assert.equal(r.total, 20); assert.deepEqual(J(r.rodadas[0].itens.map((i) => i.id)), ['p1', 'p2', 'c1', 'c2']); assert.equal(r.rodadas[0].itens[0].origem, 'pendente');
+  assert.equal(A.montarRodadas(pend, cards, { dia: '2026-12-20' }).total, 0);
+  const r2 = A.montarRodadas(pend, cards, { horarios: ['07:00', '19:00'], porRodada: 3 }); assert.equal(r2.rodadas.length, 1); assert.equal(r2.total, 3);
+});
+t('só Brasil: mercado br com telefone +55', () => {
+  assert.ok(A.ehBrasil(lead(TEL))); assert.ok(!A.ehBrasil(lead({ mercado: 'en', telefone: '+1 305 555 0101' }))); assert.ok(!A.ehBrasil(lead({ telefone: '+351 912 345 678' })));
+});
+
+console.log('robô local: /script/iniciar e fila');
+t('payload com os campos pedidos (telefone vai só para o robô local)', () => {
+  const p = A.payloadIniciar(lead({ ...TEL, contato: 'Ana', site: '', maps: 'https://maps.test/x', endereco: 'Rua A' }), { roteiro: 'texto', audioEnviadoEm: HOJE });
+  assert.deepEqual(Object.keys(p).sort(), ['audioEnviadoEm', 'categoria', 'cidade', 'contato', 'endereco', 'fluxo', 'id', 'maps', 'nome', 'rating', 'reviews', 'roteiro', 'site', 'siteTipo', 'telefone', 'wa'].sort());
+  assert.equal(p.fluxo, 'ativo'); assert.equal(p.wa, '5545999991234@c.us'); assert.equal(p.roteiro, 'texto'); assert.equal(p.audioEnviadoEm, HOJE);
+  assert.equal(A.payloadIniciar(lead({ ...TEL, origem: 'quiz' })).fluxo, 'inbound');
+});
+t('fila: um item por lead, o mais novo substitui', () => {
+  let f = A.enfileirar([], { id: 'a', roteiro: '1' }); f = A.enfileirar(f, { id: 'b' }); f = A.enfileirar(f, { id: 'a', roteiro: '2' });
+  assert.equal(f.length, 2); assert.equal(f.find((x) => x.id === 'a').roteiro, '2'); assert.ok(f[1].enfileiradoEm);
 });
 
 console.log(`\n${ok} ok, ${falhou} falharam`);
