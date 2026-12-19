@@ -657,7 +657,7 @@ var LSite = (function () {
     /* em todo site (usuário, 16/12): jornada animada do ramo, perguntas e pedido guiado */
     var escu = 1, nomes = P.svc.map(function (s) { return s[0]; }), hT = { pt: 'fechado', en: 'closed', es: 'cerrado' }[LG];
     var horT = P.ag ? [1, 2, 3, 4, 5, 6, 0].map(function (i) { var iv = P.ag[i]; return iv ? DIAS_LG[LG][i] + ' ' + (iv.length ? iv.map(function (x) { var f = function (m) { m = m % 1440; return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }; return f(x[0]) + '–' + f(x[1]); }).join(', ') : hT) : ''; }).filter(Boolean).join(' · ') : '';
-    var jornada = typeof NX_JOR !== 'undefined' ? NX_JOR.html({ lg: LG, nk: P.nk, ac: P.pal.ac, escuro: escu, cls: 'disp', wa: temWa ? wa : '', ic: ICW }) : '';
+    var jornada = typeof NX_JOR !== 'undefined' ? NX_JOR.html({ lg: LG, nk: d.jk || P.nk, ac: P.pal.ac, escuro: escu, cls: 'disp', wa: temWa ? wa : '', ic: ICW }) : '';
     var perguntas = typeof NX_JOR !== 'undefined' ? NX_JOR.faq({ lg: LG, loc: d.a, hor: horT, cls: 'disp', ac: P.pal.ac, escuro: escu }) : '';
     var pedido = typeof NX_PED !== 'undefined' ? NX_PED.html({ lg: LG, escuro: escu, wa: temWa ? wa : '', svcs: nomes, ac: P.pal.ac, cls: 'disp', ic: ICW }) : '';
     var SECS = { jornada: jornada, perguntas: perguntas, pedido: pedido, hero: hero, services: services, marcas: marcas, pratos: pratos, conversa: conversa, team: team, gallery: gallery, about: about, reviews: reviews, perks: perks, fim: fim, contact: contact };
