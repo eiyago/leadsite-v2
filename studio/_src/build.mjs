@@ -121,7 +121,7 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
 <link rel="apple-touch-icon" href="{A}img/icon-512.png">
 <link rel="preload" href="{A}fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{A}studio.css?v=${V}">
-<script>document.documentElement.classList.add('js');if(/[?&]quiz(&|=|$)/.test(location.search))document.documentElement.classList.add('solo')</script>
+<script>document.documentElement.classList.add('js');(function(h,l){function c(){if(l.hash==='#quiz'||/[?&]quiz(&|=|$)/.test(l.search))h.replaceState(null,'',l.pathname+l.search.replace(/([?&])quiz(=[^&]*)?(&|$)/,'$1').replace(/[?&]$/,''))}h.scrollRestoration='manual';c();addEventListener('hashchange',c)})(history,location)</script>
 <script defer src="${up}config.js?v=${V}"></script>
 <script defer src="{A}studio.js?v=${V}"></script>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>

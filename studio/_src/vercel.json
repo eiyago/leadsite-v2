@@ -23,12 +23,12 @@
     },
     {
       "source": "/quiz",
-      "destination": "/?quiz",
+      "destination": "/",
       "permanent": false
     },
     {
       "source": "/quiz/",
-      "destination": "/?quiz",
+      "destination": "/",
       "permanent": false
     },
     {
