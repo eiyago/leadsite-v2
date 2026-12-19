@@ -94,12 +94,22 @@ p{text-wrap:pretty}
 .w{display:inline-block}
 .js .w{animation:word .8s var(--ease) both;animation-delay:calc(var(--i)*38ms)}
 @keyframes word{from{opacity:0;transform:translateY(.55em) rotate(2deg)}}
-.hero-q{margin:0 0 20px;font-size:1.12rem;font-weight:500;line-height:1.45;max-width:46ch}
-.qz-hero{padding-left:16px}
-.qz-pics{display:flex;flex:none}
-.qz-pics img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff;transition:transform .35s var(--ease)}
-.qz-pics img+img{margin-left:-14px}
-@media (hover:hover){.qz-hero:hover .qz-pics img:first-child{transform:translateX(-3px) rotate(-8deg) scale(1.12)}.qz-hero:hover .qz-pics img:last-child{transform:translateX(3px) rotate(8deg) scale(1.12)}}
+/* convite para o quiz: a peça mais forte da abertura, no azul dos anúncios */
+.hero-do{flex:0 1 700px}
+.hq{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 250px;column-gap:28px;grid-template-rows:auto auto 1fr;padding:30px 30px 30px 34px;border-radius:26px;color:#fff;background:radial-gradient(90% 130% at 88% 100%,#7a6fff,transparent 62%),linear-gradient(120deg,#2a1cf0,#4336ff);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 34px 90px -26px rgba(64,50,255,.95);transition:transform .45s var(--ease),box-shadow .45s}
+.hq::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px) 0 0/100% 40px,linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px) 0 0/40px 100%;mask-image:linear-gradient(100deg,transparent 20%,#000)}
+.hq>:not(.hq-p){grid-column:1}
+.hq-t{font-size:clamp(1.7rem,2.5vw,2.3rem);font-weight:650;line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
+.hq-s{margin-top:12px;font-size:1.08rem;line-height:1.4;color:#e6e4ff;text-wrap:pretty}
+.hq-b{justify-self:start;align-self:end;margin-top:22px;border-radius:14px;box-shadow:0 14px 34px -10px rgba(5,2,70,.75)}
+.hq-b::after{border-color:#fff!important}
+.hq-p{grid-column:2;grid-row:1/4;align-self:center;display:grid;grid-template-columns:1fr 1fr;gap:10px;transform:rotate(5deg) scale(1.1)}
+.hq-p img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;box-shadow:0 12px 26px -10px rgba(5,2,70,.8);transition:transform .5s var(--ease)}
+.hq-p img:nth-child(even){translate:0 14px}
+.hq:active{transform:scale(.985)}
+@media (hover:hover){.hq:hover{transform:translateY(-4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 44px 110px -24px rgba(80,66,255,1)}.hq:hover .hq-p img{transform:scale(1.05)}.hq:hover .ic-arrow{transform:translateX(4px)}}
+.hero-do .cta-row{margin-top:14px}
+.hero-wa{flex:1}
 .hero-grid{display:grid;gap:clamp(28px,3.4vw,48px)}
 .hero-side{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:28px 64px}
 .hero-side .lead{flex:1 1 320px;max-width:40ch}
@@ -137,7 +147,7 @@ p{text-wrap:pretty}
 .bn{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,4.4vw,72px);align-items:center}
 .own{position:relative}
 .own .fr{box-shadow:0 34px 80px -24px rgba(0,0,0,.85)}
-.own .fr img{width:100%;height:auto;aspect-ratio:auto}
+.own .fr img{width:100%;height:auto;aspect-ratio:1360/1179} /* reserva o espaço: sem isto, a foto empurra o quiz quando carrega */
 .own-b{position:absolute;right:-10px;top:-18px;display:inline-flex;align-items:center;gap:8px;padding:8px 18px 8px 10px;border-radius:30px;background:#fff;color:#0b0b10;font-size:1.1rem;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:beat 1.9s var(--ease) infinite}
 .seal{flex:none;width:30px;height:30px;color:var(--brand)}
 .bn figcaption{margin-top:12px;color:var(--mut);font-size:.95rem}
@@ -201,7 +211,7 @@ p{text-wrap:pretty}
 .quotes figcaption{margin-top:18px;color:var(--mut)}
 
 /* quiz */
-html:not(.js) :is(.quiz,.hero-q,.qz-hero){display:none}
+html:not(.js) :is(.quiz,.qz-hero){display:none}
 .quiz{scroll-margin-top:calc(94px - clamp(48px,5vw,80px));padding-top:clamp(48px,5vw,80px)} /* o botão da abertura cai com a pergunta inteira na tela */
 .quiz{position:relative;isolation:isolate;overflow:hidden;background:#05050f;--gold:#ffc65c}
 /* o palco dos anúncios: grade fina e luz azul subindo do chão */
@@ -436,6 +446,7 @@ textarea.in{resize:vertical;min-height:112px}
   .nav .nav-cta{padding:7px 16px;font-size:.96rem}
   .cta-l{display:none}.cta-s{display:inline}
   .own-b{right:-6px}
+  .own .fr img{aspect-ratio:780/1240}
   .bn .btn,.foot-brand .btn{width:100%}
   .nav.scrolled .brand span{display:none}
   .nav:not(.scrolled) .nav-cta{display:none} /* no topo, o botão da abertura já está à vista */
@@ -453,7 +464,20 @@ textarea.in{resize:vertical;min-height:112px}
   .solo .quiz .head .lead{display:none}
   .qz-go,.final .cta-row .btn{width:100%}
   .qz-go{padding-inline:16px;min-height:70px;font-size:1.16rem}
-  .hero-do{width:100%}
+  .hero-do{flex:1 1 100%;width:100%}
+  .hero h1{font-size:2.3rem}
+  .hero .lead{flex-basis:100%;font-size:1rem;line-height:1.45}
+  .hero-grid{gap:18px}
+  .quiz{scroll-margin-top:34px}
+  .quiz .head{margin-bottom:16px}
+  .quiz .head .lead{display:none}
+  .hq{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:16px 18px 20px;border-radius:24px;margin-inline:-6px}
+  .hq-p{grid-column:1;grid-row:1;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;transform:none}
+  .hq-p img{border-radius:13px}
+  .hq-p img:nth-child(even){translate:none}
+  .hq-t{font-size:1.6rem}
+  .hq-s{margin-top:8px;font-size:1.02rem}
+  .hq-b{justify-self:stretch;margin-top:16px;min-height:62px;font-size:1.16rem}
   .btn-x{padding-inline:18px;font-size:1.06rem}
   .hero-side{gap:22px}
   .qz-opts.pics{gap:10px}

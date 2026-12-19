@@ -11,7 +11,7 @@ import { Q, SAY, EXAMPLE, SIDES } from './quiz.mjs';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(SRC, '..');
-const V = SITE.updated.replace(/-/g, ''); // versão dos arquivos estáticos, para o navegador não usar cópia antiga
+const V = SITE.updated.replace(/-/g, '') + 'b'; // versão dos arquivos estáticos, para o navegador não usar cópia antiga
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const write = (rel, txt) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, txt); return rel; };
 const pad = (n) => String(n).padStart(2, '0');
@@ -154,10 +154,15 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
     <h1 data-ab="hero_headline" data-b="${esc(t.hero.h1b)}">${words(t.hero.h1)}</h1>
     <div class="hero-side">
       <p class="lead">${esc(t.hero.sub)}</p>
-      <div class="hero-do"><p class="hero-q">${esc(t.hero.quizP)}</p>
+      <div class="hero-do">
+      <a class="hq qz-hero" href="#quiz" data-ev="hero_quiz_click">
+        <span class="hq-p" aria-hidden="true">${['salao-1', 'lavajato-1', 'flores-1', 'petshop-1'].map((x) => `<img src="{A}img/hero/${x}.webp" width="480" height="360" alt="">`).join('')}</span>
+        <span class="hq-t">${esc(t.hero.quizP.slice(0, t.hero.quizP.indexOf('? ') + 1))}</span>
+        <span class="hq-s">${esc(t.hero.quizP.slice(t.hero.quizP.indexOf('? ') + 2))}</span>
+        <span class="btn btn-w btn-x hq-b">${esc(SAY[lang].start)}${I.arrow}</span>
+      </a>
       <div class="cta-row">
-        <a class="btn btn-p btn-x qz-hero" href="#quiz" data-ev="hero_quiz_click"><span class="qz-pics" aria-hidden="true">${['pizza-3', 'flores-1', 'petshop-1'].map((x) => `<img src="{A}img/hero/${x}.webp" width="34" height="34" alt="">`).join('')}</span><span>${esc(t.hero.quiz)}</span>${I.arrow}</a>
-        <a class="btn btn-w btn-x" href="${wa(t.final.waMsg)}" target="_blank" rel="noopener" data-wa="hero"><span data-ab="cta_label" data-b="${esc(t.hero.cta1b)}">${esc(t.hero.cta1)}</span></a>
+        <a class="btn btn-g hero-wa" href="${wa(t.final.waMsg)}" target="_blank" rel="noopener" data-wa="hero"><span data-ab="cta_label" data-b="${esc(t.hero.cta1b)}">${esc(t.hero.cta1)}</span></a>
       </div></div>
     </div>
   </div>

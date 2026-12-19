@@ -180,7 +180,7 @@ export const Q = {
 /* Mensagem do WhatsApp: cada resposta vira uma frase, e o conjunto precisa soar como alguém escrevendo. */
 export const SAY = {
   pt: {
-    making: 'Montando a sua página', has: 'O que a sua página teria', demo: 'Demonstração', cta: 'Prévia gratuita', site: 'Ver o site da Nexo', edit: 'Suas respostas já vão escritas na mensagem.',
+    making: 'Montando a sua página', has: 'O que a sua página teria', demo: 'Demonstração', cta: 'Prévia gratuita', start: 'Fazer o quiz agora', site: 'Ver o site da Nexo', edit: 'Suas respostas já vão escritas na mensagem.',
     hi: 'Olá, Nexo! Fiz o quiz no site de vocês.',
     need: { autoridade: 'Quero que minha empresa transmita mais confiança.', contatos: 'Quero receber mais pedidos de orçamento.', vender: 'Quero vender online.', integrar: 'Quero organizar meu atendimento e meus processos.', naosei: 'Ainda não sei bem por onde começar.' },
     detail: {
@@ -196,7 +196,7 @@ export const SAY = {
     askTalk: 'O quiz sugeriu conversar antes de definir o projeto. Podem me dizer o que vale a pena melhorar?',
   },
   es: {
-    making: 'Armando tu página', has: 'Lo que tendría tu página', demo: 'Demostración', cta: 'Vista previa gratis', site: 'Ver el sitio de Nexo', edit: 'Tus respuestas ya van escritas en el mensaje.',
+    making: 'Armando tu página', has: 'Lo que tendría tu página', demo: 'Demostración', cta: 'Vista previa gratis', start: 'Hacer el quiz ahora', site: 'Ver el sitio de Nexo', edit: 'Tus respuestas ya van escritas en el mensaje.',
     hi: '¡Hola, Nexo! Hice el quiz en su sitio.',
     need: { autoridade: 'Quiero que mi empresa transmita más confianza.', contatos: 'Quiero recibir más pedidos de presupuesto.', vender: 'Quiero vender en línea.', integrar: 'Quiero organizar mi atención y mis procesos.', naosei: 'Todavía no sé bien por dónde empezar.' },
     detail: {
@@ -212,7 +212,7 @@ export const SAY = {
     askTalk: 'El quiz sugirió conversar antes de definir el proyecto. ¿Me pueden decir qué conviene mejorar?',
   },
   en: {
-    making: 'Putting your page together', has: 'What your page would have', demo: 'Demo', cta: 'Free preview', site: 'See the Nexo website', edit: 'Your answers are already written in the message.',
+    making: 'Putting your page together', has: 'What your page would have', demo: 'Demo', cta: 'Free preview', start: 'Take the quiz now', site: 'See the Nexo website', edit: 'Your answers are already written in the message.',
     hi: 'Hi, Nexo! I took the quiz on your website.',
     need: { autoridade: 'I want my business to look more trustworthy.', contatos: 'I want to get more quote requests.', vender: 'I want to sell online.', integrar: 'I want to organize my customer service and processes.', naosei: 'I’m not sure where to start yet.' },
     detail: {
