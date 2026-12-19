@@ -11,7 +11,9 @@ import { Q, SAY, EXAMPLE, SIDES } from './quiz.mjs';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(SRC, '..');
-const V = SITE.updated.replace(/-/g, '') + 'e'; // versão dos arquivos estáticos, para o navegador não usar cópia antiga
+// quem chega pelo endereço antigo (GitHub) vai para o novo, sem perder o idioma nem a origem do anúncio
+const MOVED = `<script>if(location.hostname==="eiyago.github.io")location.replace("${SITE.url}"+location.pathname.replace(/^\\/leadsite-v2\\/studio\\/?/,"")+location.search+location.hash)</script>`;
+const V = SITE.updated.replace(/-/g, '') + 'f'; // versão dos arquivos estáticos, para o navegador não usar cópia antiga
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const write = (rel, txt) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, txt); return rel; };
 const pad = (n) => String(n).padStart(2, '0');
@@ -98,6 +100,7 @@ function page(lang) {
 <html lang="${L.code}">
 <head>
 <meta charset="utf-8">
+${MOVED}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(t.meta.title)}</title>
 <meta name="description" content="${esc(t.meta.desc)}">
@@ -325,6 +328,7 @@ function legal(lang, kind) {
 <html lang="${L.code}">
 <head>
 <meta charset="utf-8">
+${MOVED}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(doc.title)} — Nexo Digital</title>
 <meta name="robots" content="noindex,follow">

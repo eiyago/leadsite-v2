@@ -3,7 +3,7 @@
    Depoimentos e casos reais entram em proof.items (só com autorização do cliente). */
 
 export const SITE = {
-  url: 'https://eiyago.github.io/leadsite-v2/studio/', // trocar quando houver domínio próprio
+  url: 'https://nexodigitalweb.vercel.app/', // trocar quando houver domínio próprio
   whatsapp: '554588147585',
   email: 'nexodigitall.web@gmail.com',
   instagram: { pt: 'nexo.digitallbr', es: 'nexo.digitalles', en: 'nexo.digitalen' },
