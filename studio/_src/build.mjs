@@ -155,7 +155,7 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
   <div class="wrap hero-grid">
     <h1 data-ab="hero_headline" data-b="${esc(t.hero.h1b)}">${gilt(t.hero.h1, GOLD[lang])}</h1>
     <div class="show" role="img" aria-label="${esc(t.hero.stage)}">
-      <div class="show-3d">${SHOW[lang].map((id, k, all) => `<figure class="sp" data-p="${k < 3 ? k : Math.max(-2, k - all.length)}"${lang === 'pt' ? ` data-v="{A}vid/${id}.mp4"` : ''}><div class="sp-in"><img src="{A}img/${lang === 'pt' ? `hero/m-${id}.webp` : shot(id, 'm')}" width="480" height="1039" alt=""${k < 2 || k === all.length - 1 ? ' fetchpriority="high"' : ' decoding="async" fetchpriority="low"'}></div></figure>`).join('')}</div>
+      <div class="show-3d">${SHOW[lang].map((id, k, all) => `<figure class="sp" data-p="${k < 3 ? k : Math.max(-2, k - all.length)}"${lang === 'pt' ? ` data-v="{A}vid/${id}.mp4?2"` : ''}><div class="sp-in"><img src="{A}img/${lang === 'pt' ? `hero/m-${id}.webp` : shot(id, 'm')}" width="480" height="1039" alt=""${k < 2 || k === all.length - 1 ? ' fetchpriority="high"' : ' decoding="async" fetchpriority="low"'}></div></figure>`).join('')}</div>
     </div>
     <div class="hero-do">
       <p class="lead">${esc(t.hero.sub)}</p>
