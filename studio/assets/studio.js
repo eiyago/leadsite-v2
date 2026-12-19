@@ -148,6 +148,28 @@
     if (!calm && matchMedia('(hover:hover) and (pointer:fine)').matches) hero.addEventListener('pointermove', (e) => { show.style.setProperty('--ry', ((e.clientX / innerWidth - 0.5) * 12).toFixed(1) + 'deg'); show.style.setProperty('--rx', ((0.5 - e.clientY / innerHeight) * 8).toFixed(1) + 'deg'); }, { passive: true });
   }
 
+  /* ── comparador: arrastar, tocar nos botões ou usar as setas do teclado ── */
+  const cm = $('.cm');
+  if (cm) {
+    const f = $('.cm-f', cm), inp = $('input', cm), bt = $$('.cm-t button', cm);
+    let raf = 0, drag = false, used = false;
+    const set = (v) => { v = Math.max(4, Math.min(96, v)); cm.style.setProperty('--x', v.toFixed(2) + '%'); inp.value = Math.round(v); bt[0].setAttribute('aria-pressed', v >= 50); bt[1].setAttribute('aria-pressed', v < 50); };
+    const to = (v, ms, then) => { cancelAnimationFrame(raf); if (calm) { set(v); return; } const a = parseFloat(cm.style.getPropertyValue('--x')), t0 = performance.now(); const st = (n) => { const k = Math.min(1, (n - t0) / ms); set(a + (v - a) * (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)); if (k < 1) raf = requestAnimationFrame(st); else if (then) then(); }; raf = requestAnimationFrame(st); };
+    const at = (e) => { const r = f.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+    const stop = () => { used = true; cancelAnimationFrame(raf); };
+    const rest = innerWidth > 680 ? 60 : 84; // parado, o título do site continua inteiro
+    set(rest);
+    f.addEventListener('pointerdown', (e) => { if (e.button) return; stop(); drag = true; try { f.setPointerCapture(e.pointerId); } catch (_) {} if (e.pointerType === 'mouse') at(e); });
+    f.addEventListener('pointermove', (e) => { if (drag) at(e); });
+    for (const n of ['pointerup', 'pointercancel']) f.addEventListener(n, (e) => { if (drag && n === 'pointerup') at(e); drag = false; });
+    inp.addEventListener('input', () => { stop(); set(+inp.value); });
+    bt.forEach((x) => x.addEventListener('click', () => { stop(); to(+x.dataset.x, 700); }));
+    if (!calm && 'IntersectionObserver' in window) { // ao aparecer, mostra os dois lados sozinho uma vez
+      set(8);
+      new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); setTimeout(() => { if (!used) to(93, 1700, () => setTimeout(() => { if (!used) to(rest, 900); }, 900)); }, 500); }, { threshold: 0.55 }).observe(f);
+    }
+  }
+
   /* ── ímã: o botão principal se aproxima do cursor e volta ao lugar ── */
   if (!calm && matchMedia('(hover:hover) and (pointer:fine)').matches) {
     const mags = $$('.btn-p,.btn-w').filter((b) => !b.closest('.rfp,.consent')).map((b) => ({ b, x: 0, y: 0 }));

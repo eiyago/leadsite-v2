@@ -11,7 +11,7 @@ import { Q, SAY, EXAMPLE, SIDES } from './quiz.mjs';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(SRC, '..');
-const V = SITE.updated.replace(/-/g, '') + 'd'; // versão dos arquivos estáticos, para o navegador não usar cópia antiga
+const V = SITE.updated.replace(/-/g, '') + 'e'; // versão dos arquivos estáticos, para o navegador não usar cópia antiga
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const write = (rel, txt) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, txt); return rel; };
 const pad = (n) => String(n).padStart(2, '0');
@@ -36,7 +36,6 @@ const SHOW = {
 const GOLD = { pt: 'à altura', es: 'a la altura', en: 'equal to' }; // daqui em diante o título fica dourado
 const gilt = (s, from) => { const n = s.slice(0, s.indexOf(from)).split(' ').length - 1; return s.split(' ').map((w, i) => `<span class="w${i >= n ? ' au' : ''}" style="--i:${i}">${esc(w)}</span>`).join(' '); };
 const words = (s) => s.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ');
-const PX = { pt: '', es: '.es', en: '.en' };
 const SEAL = `<svg class="seal" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="${[...Array(72).keys()].map((k) => { const a = k * Math.PI / 36, r = 10.5 + 1.1 * Math.cos(a * 10); return (k ? 'L' : 'M') + (12 + r * Math.sin(a)).toFixed(1) + ' ' + (12 - r * Math.cos(a)).toFixed(1); }).join('')}Z"/><path fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="m7.6 12.4 3 3 5.8-6.2"/></svg>`;
 const ONE = {
   pt: { lead: 'Estudos de design navegáveis, com marcas fictícias. Abra e veja como o seu site pode ficar.', what: 'O que criamos', how: 'Como funciona', prev: 'Projetos anteriores', next: 'Próximos projetos' },
@@ -169,19 +168,30 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
   </div>
 </section>
 
-<section class="sec paper bonus" id="bonus" data-sec="bonus">
-  <div class="wrap head"><h2>${esc(t.bonus.h2)}</h2><p class="lead">${esc(t.bonus.lead)}</p></div>
-  <div class="wrap bn">
-    <figure>
-      <div class="own"><div class="fr"><div class="fr-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-        <picture><source media="(max-width:680px)" srcset="{A}img/painel/m${PX[lang]}.webp" width="780" height="1240"><img src="{A}img/painel/d${PX[lang]}.webp" width="1360" height="1179" alt="${esc(t.bonus.own.alt)}" loading="lazy"></picture></div>
-        <span class="own-b">${SEAL}${esc(t.bonus.tag)}</span></div>
-      <figcaption>${esc(t.bonus.own.cap)}</figcaption>
-    </figure>
-    <div>
-      <ul class="gains">${t.bonus.items.map(([h, p, b]) => `<li>${SEAL}<div><h3>${esc(h)}${b ? ` <span>${esc(t.bonus.tag)}</span>` : ''}</h3><p>${esc(p)}</p></div></li>`).join('')}</ul>
-      <div class="cta-row"><a class="btn btn-p btn-x" href="${wa(t.final.waMsg)}" target="_blank" rel="noopener" data-wa="bonus">${esc(t.nav.cta)}${I.arrow}</a></div>
+<section class="sec cmp" id="antes" data-sec="comparar">
+  <div class="wrap cmw">
+    <div class="head"><h2>${esc(t.cmp.h2)}</h2><p class="lead">${esc(t.cmp.lead)}</p></div>
+    <div class="cm" style="--x:62%">
+      <div class="cm-t"><button type="button" data-x="96">${esc(t.cmp.b)}</button><button type="button" data-x="4">${esc(t.cmp.a)}</button></div>
+      <div class="cm-f">
+        <picture><source media="(max-width:680px)" srcset="{A}img/cmp/m-${lang}.webp" width="780" height="1080"><img src="{A}img/cmp/d-${lang}.webp" width="1500" height="750" alt="${esc(t.cmp.alt)}" loading="lazy" draggable="false"></picture>
+        <div class="cm-a" aria-hidden="true"><i>CA</i><b>${esc(t.cmp.name)}</b><small>${esc(t.cmp.bio)}</small>${t.cmp.links.map((l) => `<span>${esc(l)}</span>`).join('')}</div>
+        <div class="cm-l" aria-hidden="true"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div>
+        <input type="range" min="4" max="96" value="62" aria-label="${esc(t.cmp.range)}">
+      </div>
+      <p class="cm-c">${esc(t.cmp.cap)}</p>
     </div>
+  </div>
+</section>
+
+<section class="sec bonus" id="bonus" data-sec="bonus">
+  <div class="wrap head"><h2>${esc(t.bonus.h2)}</h2><p class="lead">${esc(t.bonus.lead)}</p></div>
+  <div class="wrap">
+    <div class="gl"><table role="table">
+      <thead role="rowgroup"><tr role="row">${t.bonus.cols.map((c) => `<th scope="col" role="columnheader">${esc(c)}</th>`).join('')}</tr></thead>
+      <tbody role="rowgroup">${t.bonus.items.map(([h, p, b]) => `<tr role="row"${b ? ' class="bo"' : ''}><th scope="row" role="rowheader">${SEAL}${esc(h)}</th><td role="cell">${esc(p)}</td><td role="cell"><span>${esc(b ? t.bonus.tag : t.bonus.inc)}</span></td></tr>`).join('')}</tbody>
+    </table></div>
+    <div class="cta-row"><a class="btn btn-p btn-x" href="${wa(t.final.waMsg)}" target="_blank" rel="noopener" data-wa="bonus">${esc(t.nav.cta)}${I.arrow}</a></div>
   </div>
 </section>
 

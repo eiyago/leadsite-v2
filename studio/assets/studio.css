@@ -128,24 +128,50 @@ p{text-wrap:pretty}
 .js .show{animation:rise2 1.2s .15s var(--ease) both}
 @keyframes rise2{from{opacity:0;transform:translateY(90px)}}
 
-/* bônus e vantagens */
-.bonus{padding-top:clamp(48px,5vw,80px)}
-.bonus .head{margin-bottom:clamp(26px,2.6vw,40px)}
-.bonus .head h2{max-width:30ch;font-size:clamp(1.9rem,3.6vw,3.1rem)}
-.bonus .head .lead{margin-top:16px}
-.bn{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,4.4vw,72px);align-items:center}
-.own{position:relative}
-.own .fr{box-shadow:0 34px 80px -24px rgba(0,0,0,.85)}
-.own .fr img{width:100%;height:auto;aspect-ratio:1360/1179} /* reserva o espaço: sem isto, a foto empurra o quiz quando carrega */
-.own-b{position:absolute;right:-10px;top:-18px;display:inline-flex;align-items:center;gap:8px;padding:8px 18px 8px 10px;border-radius:30px;background:#fff;color:#0b0b10;font-size:1.1rem;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.5);animation:beat 1.9s var(--ease) infinite}
+/* comparador */
+.cmp{padding-block:clamp(44px,5vw,80px) clamp(30px,4vw,64px)}
+@media (min-width:1000px){.cmw{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:clamp(32px,4vw,64px);align-items:center}.cmw .head{margin:0}.cmp .cmw h2{font-size:clamp(1.95rem,3.1vw,2.9rem)}}
+.cmp .head,.bonus .head{margin-bottom:clamp(22px,2.4vw,36px)}
+.cmp .head h2,.bonus .head h2{max-width:22ch;font-size:clamp(1.95rem,4vw,3.5rem);font-weight:600}
+.cmp .head .lead,.bonus .head .lead{margin-top:14px}
+.cm-t{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px}
+.cm-t button{text-align:center;min-height:46px;padding:8px 20px;border:1px solid var(--line2);border-radius:40px;background:rgba(255,255,255,.05);color:var(--mut);font:600 1rem/1.2 inherit;font-family:inherit;cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.cm-t button[aria-pressed=true]{background:#fff;border-color:#fff;color:#0b0b16}
+.cm-t button:first-child[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.cm-f{position:relative;overflow:hidden;aspect-ratio:2/1;border-radius:26px;background:#0d0a08;box-shadow:0 50px 120px -40px rgba(64,50,255,.75),0 0 0 1px rgba(255,255,255,.14);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.cm-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cm-a{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:#dcdce0;color:#4b4b55;clip-path:inset(0 0 0 var(--x))}
+.cm-a i{flex:none;font-style:normal!important;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#b9b9c1;color:#fff;font:600 1.6rem/1 inherit;font-family:inherit}
+.cm-a b{margin-top:4px;font-size:1.25rem;font-weight:600}
+.cm-a small{margin-bottom:12px;font-size:1rem}
+.cm-a span{width:min(78%,380px);padding:14px;border-radius:6px;background:#c8c8cf;text-align:center;font-size:1rem}
+@media (min-width:681px) and (max-width:1400px){.cm-a{gap:6px;padding-block:12px}.cm-a i{width:56px;height:56px;font-size:1.15rem}.cm-a b{font-size:1.1rem}.cm-a small{margin-bottom:4px}.cm-a span{padding:9px}}
+@media (min-width:681px){.cm-a{padding-left:60%}.cm-a span{width:86%}}
+.cm-l{position:absolute;inset-block:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 24px rgba(0,0,0,.6);pointer-events:none}
+.cm-l span{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:60px;height:60px;margin:-30px;border-radius:50%;background:#fff;color:var(--brand);box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 0 8px rgba(255,255,255,.2)}
+.cm-f input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.cm-f:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:4px}
+.cm-c{margin-top:12px;color:var(--mut);font-size:.95rem}
+
+/* tabela de vidro: o que o cliente recebe */
+.bonus{padding-block:clamp(44px,5vw,88px);position:relative;isolation:isolate;overflow:hidden;background:#05050f}
+.bonus::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(34% 40% at 16% 46%,rgba(84,66,255,.95),transparent 72%),radial-gradient(36% 44% at 88% 74%,rgba(54,40,249,.9),transparent 72%),radial-gradient(26% 26% at 78% 24%,rgba(122,96,255,.55),transparent 74%)}
 .seal{flex:none;width:30px;height:30px;color:var(--brand)}
-.bn figcaption{margin-top:12px;color:var(--mut);font-size:.95rem}
-.gains{display:grid;gap:18px}
-.gains li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px}
-.gains h3{font-size:1.2rem;line-height:1.3}
-.gains h3 span{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:20px;background:#fff;color:#0b0b10;font-size:.85rem;font-weight:500;letter-spacing:0;vertical-align:.1em}
-.gains p{margin-top:2px;color:var(--mut);line-height:1.45}
-.bn .cta-row{margin-top:30px}
+.gl{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 42%,rgba(255,255,255,.12));-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.16),0 50px 110px -40px rgba(0,0,0,.9)}
+.gl table{width:100%;border-collapse:collapse;text-align:left}
+.gl th,.gl td{padding:19px clamp(18px,2.4vw,34px);vertical-align:middle}
+.gl thead th{padding-block:16px;font-size:.98rem;font-weight:500;color:#d3d1ea;background:rgba(5,4,24,.28)}
+.gl tbody tr{border-top:1px solid rgba(255,255,255,.15);transition:background .3s}
+.gl tbody th{width:33%;font-size:1.2rem;font-weight:600;line-height:1.25}
+.gl tbody th .seal{display:inline-block;margin-right:14px;vertical-align:middle;color:#6b5fff}
+.gl td{color:#e0dff0;line-height:1.45}
+.gl :is(th,td):last-child{width:1%;text-align:right;white-space:nowrap}
+.gl td span{display:inline-block;padding:6px 15px;border-radius:30px;background:rgba(255,255,255,.14);color:#fff;font-size:.95rem;font-weight:600}
+.gl .bo td span{background:linear-gradient(180deg,#ffdf98,#ffbb3d);color:#2a1a00}
+.gl .bo{background:rgba(255,206,110,.07)}
+.gl .bo .seal{color:#e89a12}
+@media (hover:hover){.gl tbody tr:hover{background:rgba(255,255,255,.08)}}
+.bonus .cta-row{margin-top:28px}
 
 /* molduras */
 .fr{overflow:hidden;border-radius:10px;background:var(--s2);border:1px solid #2c2c37;box-shadow:0 30px 70px -20px rgba(0,0,0,.7)}
@@ -299,7 +325,7 @@ html:not(.js) :is(.quiz,.qz-hero){display:none}
 /* chegada pelo anúncio (?quiz): só o quiz, em tela cheia */
 .solo-x,.solo-f,.cta-s{display:none}
 .solo .quiz:has(.qz.done) .head{display:none}
-.solo :is(.hero,.bonus,.work,.faq,.final,.foot,.nav-links,.nav-end .lang,.nav .nav-cta,.nav-tog){display:none}
+.solo :is(.hero,.cmp,.bonus,.work,.faq,.final,.foot,.nav-links,.nav-end .lang,.nav .nav-cta,.nav-tog){display:none}
 .solo .nav{background:#05050f;border-color:transparent}
 .solo .nav.scrolled .brand span{display:inline}
 .solo .solo-x{display:inline-flex;color:#c3c3d2;font-weight:400}
@@ -434,8 +460,6 @@ textarea.in{resize:vertical;min-height:112px}
   .nav-end{gap:8px}
   .nav .nav-cta{padding:7px 16px;font-size:.96rem}
   .cta-l{display:none}.cta-s{display:inline}
-  .own-b{right:-6px}
-  .own .fr img{aspect-ratio:780/1240}
   .bn .btn,.foot-brand .btn{width:100%}
   .nav.scrolled .brand span{display:none}
   .nav:not(.scrolled) .nav-cta{display:none} /* no topo, o botão da abertura já está à vista */
@@ -497,6 +521,22 @@ textarea.in{resize:vertical;min-height:112px}
   .hq-t{font-size:1.45rem}
   .hq-s{grid-row:auto;font-size:1rem}
   .hq-b{grid-area:auto;width:100%;min-height:62px;margin-top:8px;font-size:1.18rem}
+}
+@media (max-width:680px){
+  .cm-f{aspect-ratio:390/540;border-radius:22px}
+  .cm-t{gap:8px}
+  .cm-t button{flex:1 1 auto;padding-inline:8px;font-size:clamp(.82rem,3.9vw,.98rem)}
+  .gl{border-radius:24px}
+  .gl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .gl table,.gl tbody{display:block}
+  .gl tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:12px 15px}
+  .gl tbody tr:first-child{border-top:0}
+  .gl tbody :is(th,td){display:block;width:auto;padding:0}
+  .gl tbody th{font-size:1.06rem;display:flex;align-items:center;gap:10px}
+  .gl tbody th .seal{width:26px;height:26px;margin:0}
+  .gl tbody td:nth-child(2){grid-area:2/1/3/3;padding-left:36px;font-size:.97rem;line-height:1.4}
+  .gl tbody td:last-child{grid-area:1/2}
+  .gl td span{padding:4px 11px;font-size:.86rem}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
