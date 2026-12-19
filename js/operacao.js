@@ -31,7 +31,7 @@
   const leve = (l) => { const c = { ...l }; for (const k of LEVE) delete c[k]; if (c.status != null) { c.statusFila = c.status; delete c.status; } return c; }; // 'status' da fila do minerador não é o status do app
   async function lerRobo(forcar) {
     if (OP.lendo || (!forcar && Date.now() - OP.lidoEm < 60e3)) return;
-    OP.lendo = true; pintar();
+    OP.lendo = true; pintar(true);
     const base = ROBO();
     const [h, f, c] = await Promise.allSettled([get(base + '/historico'), get(base + '/audio/fila'), get(base + '/operador/contagem?dia=' + hoje())]);
     if (h.status === 'fulfilled' && Array.isArray(h.value?.itens)) { OP.hist = h.value; gravar(K_HIST, OP.hist); }
@@ -42,7 +42,7 @@
     if (!OP.erro) AT()?.drenarFila?.(); // leads que ficaram aguardando o robô
     /* lista de hoje montada antes de a fila do áudio chegar: monta de novo com ela (quem já recebeu áudio não volta) */
     const p = campST().plano; if (p && p.dia === hoje() && !p.filaEm && OP.fila?.leads?.length) planoNovo();
-    pintar();
+    pintar(true);
   }
   /* índice do histórico (recalcula quando o CRM ou a leitura do robô mudam) */
   let sujo = 0, cache = { k: '', idx: null };
@@ -143,68 +143,57 @@
   function pendentesDoPlano(p = planoDeHoje()) { return p.rodadas.flatMap((r) => r.itens).map((i) => leadDe(i.id)).filter((l) => l && !enviado(l) && St.statusDe(l) === 'novo'); }
 
   /* ---------- telas ---------- */
+  /* acabamento = o do Início: superfícies .vx-glass, título em degradê, botões .btn/.btn.primary, avatar .vx-av (css/operacao.css só posiciona) */
   const vazio = (t) => `<div class="op-vazio">${t}</div>`;
+  const carregando = (t) => `<div class="op-vazio op-carrega" role="status"><i class="vx-spin" aria-hidden="true"></i><span>${t}</span></div>`;
+  const cabeca = (titulo, texto) => `<header class="op-head"><h1>${titulo}</h1>${texto ? `<p>${texto}</p>` : ''}</header>`;
+  const inicial = (n) => e((String(n || '').match(/[\p{L}\p{N}]/u) || ['•'])[0].toUpperCase());
+  const etqTemp = (t) => (t ? `<span class="op-t op-t-${t}">${TEMP[t]}</span>` : '');
+  const seta = '<svg class="op-ir" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+  /* linha de lista (Oportunidades e Clientes): quem é · onde · motivo · situação */
+  const linha = (l, { de = 'oportunidades', l2 = '', motivo = '', fim = '' } = {}) => `<a class="op-linha" href="#/lead/${encodeURIComponent(l.id)}" data-de="${de}"><span class="vx-av" aria-hidden="true">${inicial(l.nome)}</span>
+      <span class="op-l1"><b>${e(l.nome)}</b><span class="op-l2">${l2}</span></span>${motivo ? `<span class="op-l3">${e(motivo)}</span>` : ''}<span class="op-lf">${fim}${seta}</span></a>`;
   const chipStatus = (l) => { const s = St.statusDe(l); return `<span class="op-st op-st-${s}">${e(St.nome(s))}</span>`; };
   function faixaRobo() {
     const h = OP.hist?.em ? `Histórico conferido ${e(quando(OP.hist.em))}` : 'Histórico do robô ainda não lido';
-    const alerta = OP.erro ? `<span class="op-alerta">${e(OP.erro)}</span>` : !histFresco() ? '<span class="op-alerta">Histórico do robô não confirmado nas últimas 6 h: confira antes de enviar.</span>' : '';
-    return `<div class="op-faixa"><span class="op-dot ${OP.erro ? 'off' : histFresco() ? 'ok' : 'w'}"></span><span>${OP.lendo ? 'Lendo o robô…' : h}</span>${alerta}<button class="op-btn op-sm" data-op="ler" ${OP.lendo ? 'disabled' : ''}>Verificar agora</button></div>`;
+    const alerta = OP.erro ? `<span class="op-alerta">${e(OP.erro)}</span>` : !histFresco() && !OP.lendo ? '<span class="op-alerta">Histórico do robô não confirmado nas últimas 6 h: confira antes de enviar.</span>' : '';
+    return `<div class="op-faixa" role="status"><span class="op-dot ${OP.erro ? 'off' : histFresco() ? 'ok' : 'w'}"></span><span>${OP.lendo ? 'Lendo o robô…' : h}</span>${alerta}<button class="vx-link" data-op="ler" ${OP.lendo ? 'disabled' : ''}>Verificar agora</button></div>`;
   }
 
-  function renderInicio(el) {
-    const ls = Object.values(crm()).filter((l) => l && l.id && l.nome), c = St.contar(ls);
-    const quentes = ls.filter((l) => St.statusDe(l) === 'novo' && temp(l) === 'quente').length + (OP.fila?.leads || []).filter((f) => !crm()[f.id] && temp(f) === 'quente').length;
-    const contatos = ls.length - c.novo - (c.nao_contatar || 0) + ls.filter((l) => St.statusDe(l) === 'nao_contatar' && enviado(l)).length;
-    const p = campST().plano, hojeP = p && p.dia === hoje() ? p : null;
-    const tot = hojeP ? hojeP.rodadas.reduce((s, r) => s + r.itens.length, 0) : 0;
-    const feitos = ls.filter((l) => enviado(l) && D.diaSP(new Date(enviado(l))) === hoje()).length;
-    const num = (n, rot, href, dica) => `<a class="op-num" href="${href}"><b>${n.toLocaleString('pt-BR')}</b><span>${rot}</span>${dica ? `<small>${dica}</small>` : ''}</a>`;
-    el.innerHTML = `<div class="op"><header class="op-head"><h1>Início</h1><p>Busque empresas, crie a campanha, envie o 1º áudio pelo celular e acompanhe os clientes.</p></header>
-      <a class="op-cta" href="#/oportunidades"><span><b>Enviar áudios de hoje</b><small>${feitos} enviados hoje${tot ? ` · ${tot} na lista de hoje` : ''}</small></span><span aria-hidden="true">→</span></a>
-      <div class="op-nums">
-        ${num(ls.length, 'Leads encontrados', '#/clientes/todos')}
-        ${num(c.novo, 'Novos', '#/clientes/novo', 'ainda sem contato')}
-        ${num(quentes, 'Quentes', '#/oportunidades', 'novos com mais chance')}
-        ${num(Math.max(0, contatos), 'Contatos realizados', '#/clientes/contatado')}
-        ${num(c.interessado + c.previa + c.proposta, 'Interessados', '#/clientes/interessado', 'interesse, prévia ou proposta')}
-        ${num(c.cliente, 'Vendas', '#/clientes/cliente')}
-      </div>
-      <ol class="op-passos"><li><a href="#/buscar">Buscar empresas</a></li><li><a href="#/oportunidades">Escolher leads</a></li><li><a href="#/oportunidades">Enviar o 1º áudio</a></li><li><a href="#/clientes">Acompanhar clientes</a></li></ol></div>`;
-  }
-
-  function linhaLead(l, extra = '') {
-    const t = temp(l);
-    return `<a class="op-linha" href="#/lead/${encodeURIComponent(l.id)}" data-de="oportunidades"><span class="op-l1"><b>${e(l.nome)}</b>${t ? `<span class="op-t op-t-${t}">${TEMP[t]}</span>` : ''}</span>
-      <span class="op-l2">${e(cidadeUF(l))}${l.categoria ? ' · ' + e(l.categoria) : ''}${l.canal?.chip ? ' · ' + e(nomeChip(l.canal.chip)) : ''}</span>${motivoCurto(l) ? `<span class="op-l3">${e(motivoCurto(l))}</span>` : ''}${extra}</a>`;
-  }
+  const linhaLead = (l) => linha(l, { l2: `${e(cidadeUF(l))}${l.categoria ? ' · ' + e(l.categoria) : ''}${l.canal?.chip ? ' · ' + e(nomeChip(l.canal.chip)) : ''}`, motivo: motivoCurto(l), fim: etqTemp(temp(l)) });
   function renderCampanhas(el) {
     const p = planoDeHoje(), ls = Object.values(crm());
     const itens = p.rodadas.flatMap((r) => r.itens), total = itens.length;
-    const feitosHoje = ls.filter((l) => enviado(l) && D.diaSP(new Date(enviado(l))) === hoje()).sort((a, b) => String(enviado(b)).localeCompare(String(enviado(a))));
-    const falta = pendentesDoPlano(p).length;
+    const feitosHoje = ls.filter((l) => enviado(l) && D.diaSP(new Date(enviado(l))) === hoje());
+    const pends = pendentesDoPlano(p), falta = pends.length;
+    const pct = total ? Math.round((feitosHoje.length / Math.max(total, feitosHoje.length)) * 100) : 0;
     const rod = p.rodadas.map((r) => {
       const linhas = r.itens.map((i) => { const l = leadDe(i.id); if (!l) return ''; const em = enviado(l);
-        if (em || St.statusDe(l) !== 'novo') return `<li class="feito"><a class="op-linha" href="#/lead/${encodeURIComponent(l.id)}"><span class="op-l1"><b>${e(l.nome)}</b>${chipStatus(l)}</span><span class="op-l2">${em ? 'Áudio enviado ' + e(quando(em)) : ''}</span></a></li>`;
+        if (em || St.statusDe(l) !== 'novo') return `<li class="feito">${linha(l, { l2: em ? 'Áudio enviado ' + e(quando(em)) : e(cidadeUF(l)), fim: chipStatus(l) })}</li>`;
         return `<li>${linhaLead(l)}</li>`; }).join('');
+      if (!linhas) return '';
       const pend = r.itens.filter((i) => { const l = leadDe(i.id); return l && !enviado(l) && St.statusDe(l) === 'novo'; }).length;
-      return `<section class="op-rod"><h3><span>${e(r.hora)}</span><small>${pend ? `${pend} para enviar` : 'rodada concluída'}</small></h3><ol>${linhas}</ol></section>`;
+      return `<section class="op-rod"><h3><span>${e(r.hora)}</span><small>${pend ? `${pend} para enviar` : 'rodada concluída'}</small></h3><ol class="op-lista">${linhas}</ol></section>`;
     }).join('');
     const prox = (p.proximos || []).map((i) => leadDe(i.id) || null).filter((l) => l && !enviado(l) && !tocado(l));
-    const ja = ls.filter((l) => enviado(l)).sort((a, b) => String(enviado(b)).localeCompare(String(enviado(a)))).slice(0, 80);
-    el.innerHTML = `<div class="op"><header class="op-head"><h1>Oportunidades</h1><p>Um lead por vez: abra, grave o áudio no celular, envie e toque em <b>SIM, ENVIEI</b>.</p></header>
+    const ja = ls.filter((l) => enviado(l)).sort((a, b) => String(enviado(b)).localeCompare(String(enviado(a))));
+    const primeiraLeitura = OP.lendo && !OP.hist && !total;
+    el.innerHTML = `<div class="op">${cabeca('Oportunidades', 'Um lead por vez: abra, grave o áudio no celular, envie e toque em <b>SIM, ENVIEI</b>.')}
       ${faixaRobo()}
-      <section class="op-bloco"><header class="op-bh"><h2>Falta enviar o 1º áudio <b>${falta}</b></h2><span class="op-prog"><i style="width:${total ? Math.round((feitosHoje.length / Math.max(total, feitosHoje.length)) * 100) : 0}%"></i></span><span class="op-mut">${feitosHoje.length} enviados hoje</span></header>
-        ${falta ? `<a class="op-cta op-cta-sm" href="#/lead/${encodeURIComponent(pendentesDoPlano(p)[0].id)}"><span><b>Começar pelo próximo</b><small>${e(pendentesDoPlano(p)[0].nome)}</small></span><span aria-hidden="true">→</span></a>` : ''}
-        ${total ? rod : vazio(OP.lendo ? 'Lendo a fila do áudio…' : 'Nenhum lead novo para hoje. Toque em <b>Verificar agora</b> ou faça uma busca em <a href="#/buscar">Buscar leads</a>.')}
-        <div class="op-acts"><button class="op-btn op-sm" data-op="refazer">Atualizar a lista de hoje</button><span class="op-mut">Rodadas e horários: Configurações. ${OP.fila?.leads ? `${OP.fila.leads.length} na fila do áudio do robô.` : ''}</span></div>
-        ${prox.length ? `<details class="op-mais"><summary>Próximos, fora das rodadas de hoje (${prox.length})</summary><ol>${prox.map((l) => `<li>${linhaLead(l)}</li>`).join('')}</ol></details>` : ''}
+      <section class="vx-glass op-hoje"><div class="op-hoje-n"><h2>Falta enviar o 1º áudio</h2><b>${falta}</b><p><em>${feitosHoje.length} enviados</em> hoje</p><span class="bar win" role="progressbar" aria-label="Enviados hoje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div>
+        ${falta ? `<a class="btn primary op-cta" href="#/lead/${encodeURIComponent(pends[0].id)}" data-de="oportunidades"><span><b>Começar pelo próximo</b><small>${e(pends[0].nome)}</small></span>${seta}</a>` : ''}</section>
+      <div class="op-cols"><section class="vx-glass op-bloco"><header><h2>Rodadas de hoje</h2><button class="vx-link" data-op="refazer">Atualizar a lista de hoje</button></header>
+        ${primeiraLeitura ? carregando('Lendo a fila do áudio…') : total ? rod : vazio('Nenhum lead novo para hoje. Toque em <b>Verificar agora</b> ou faça uma busca em <a href="#/buscar">Buscar leads</a>.')}
+        ${prox.length ? `<details class="op-mais" data-aberto="prox" ${ABERTO.prox ? 'open' : ''}><summary>Próximos, fora das rodadas de hoje (${prox.length})</summary><ol class="op-lista">${prox.map((l) => `<li>${linhaLead(l)}</li>`).join('')}</ol></details>` : ''}
+        <p class="op-mut op-nota">Rodadas e horários: Configurações. ${OP.fila?.leads ? `${OP.fila.leads.length} na fila do áudio do robô.` : ''}</p>
       </section>
-      <section class="op-bloco"><header class="op-bh"><h2>Já receberam o 1º áudio <b>${ls.filter((l) => enviado(l)).length}</b></h2></header>
-        ${ja.length ? `<ol class="op-lista">${ja.map((l) => `<li><a class="op-linha" href="#/lead/${encodeURIComponent(l.id)}"><span class="op-l1"><b>${e(l.nome)}</b>${chipStatus(l)}</span><span class="op-l2">${e(cidadeUF(l))} · áudio ${e(quando(enviado(l)))}</span></a></li>`).join('')}</ol>` : vazio('Ainda ninguém. Depois do SIM, ENVIEI o lead aparece aqui.')}
-      </section>
+      <section class="vx-glass op-bloco op-ja"><header><h2>Já receberam o 1º áudio</h2><span class="op-qt">${ja.length}</span></header>
+        ${ja.length ? `<ol class="op-lista">${ja.slice(0, 80).map((l) => `<li>${linha(l, { l2: `${e(cidadeUF(l))} · áudio ${e(quando(enviado(l)))}`, fim: chipStatus(l) })}</li>`).join('')}</ol>` : vazio('Ainda ninguém. Depois do SIM, ENVIEI o lead aparece aqui.')}
+      </section></div>
       <p class="op-mut op-rodape">Ferramentas completas: <a href="#/atendimento">Atendimento completo e conversas do robô</a></p></div>`;
   }
 
+  const ABERTO = {}; // <details> que a pessoa abriu continuam abertos quando a tela redesenha
   let UIL = { id: null, resp: false };
   function renderLead(el, id) {
     let l = crm()[id];
@@ -218,29 +207,29 @@
     const bloqueio = !em && ['ja_abordado', 'cliente', 'nao_contatar', 'reservado'].includes(sit.tipo) && st === 'novo' ? `<p class="op-alerta">Atenção: ${e(sit.motivo)}. Não envie de novo.</p>` : '';
     const ult = [...(l.eventos || [])].reverse().find((x) => x.tipo === 'resposta');
     const prox = pendentesDoPlano().filter((x) => x.id !== id)[0];
+    const resultados = `<div class="op-res">${St.RESULTADOS.map((r) => `<button class="btn op-btn ${ult?.resultado === r.id ? 'on' : ''}" data-op="res" data-r="${r.id}" aria-pressed="${ult?.resultado === r.id}">${e(r.nome)}</button>`).join('')}</div>`;
     el.innerHTML = `<div class="op op-lead"><a class="op-voltar" href="${de[0]}">← ${de[1]}</a>
-      <header class="op-lh"><div><h1>${e(l.nome)}</h1><p>${e(cidadeUF(l))}${l.categoria ? ' · ' + e(l.categoria) : ''}</p></div>${chipStatus(l)}</header>
-      <dl class="op-dados"><div><dt>Contato</dt><dd>${e(l.contato || 'não sabemos')}</dd></div><div><dt>WhatsApp</dt><dd>${e(fmtTel(l))}</dd></div><div><dt>Cidade/UF</dt><dd>${e(cidadeUF(l))}</dd></div>${temp(l) ? `<div><dt>Temperatura</dt><dd>${TEMP[temp(l)]}</dd></div>` : ''}<div class="op-w"><dt>Por que este lead</dt><dd>${e(l.motivo || motivoCurto(l))}</dd></div></dl>
+      <header class="op-lh"><div>${cabeca(e(l.nome), `${e(cidadeUF(l))}${l.categoria ? ' · ' + e(l.categoria) : ''}`)}</div>${chipStatus(l)}</header>
+      <dl class="vx-glass op-dados"><div><dt>Contato</dt><dd>${e(l.contato || 'não sabemos')}</dd></div><div><dt>WhatsApp</dt><dd>${e(fmtTel(l))}</dd></div><div><dt>Cidade/UF</dt><dd>${e(cidadeUF(l))}</dd></div>${temp(l) ? `<div><dt>Temperatura</dt><dd>${etqTemp(temp(l))}</dd></div>` : ''}<div class="op-w"><dt>Por que este lead</dt><dd>${e(l.motivo || motivoCurto(l) || '—')}</dd></div></dl>
       ${bloqueio}
-      <section class="op-rot"><header><h2>Roteiro do áudio</h2><span class="op-mut">~${A().estimarSegundos(rot)} s</span></header>
+      <div class="op-lcols"><section class="vx-glass op-rot"><header><h2>Roteiro do áudio</h2><span class="vx-sub">~${A().estimarSegundos(rot)} s</span></header>
         <p class="op-rot-t">${e(rot)}</p>
-        ${/\[seu nome\]/i.test(rot) ? `<form class="op-nome" data-op-form="nome"><label>Seu nome no roteiro <input name="nome" maxlength="40" placeholder="Ex.: Yago" autocomplete="given-name"></label><button class="op-btn op-sm">Usar</button></form>` : ''}
+        ${/\[seu nome\]/i.test(rot) ? `<form class="op-nome" data-op-form="nome"><label>Seu nome no roteiro <input name="nome" maxlength="40" placeholder="Ex.: Yago" autocomplete="given-name"></label><button class="btn op-btn">Usar</button></form>` : ''}
       </section>
-      <div class="op-botoes">
-        <button class="op-btn" data-op="copiar-rot">Copiar roteiro</button>
-        <button class="op-btn" data-op="copiar-link" ${link ? '' : 'disabled'}>Copiar link do WhatsApp</button>
-        <button class="op-btn" data-op="abrir-wa" ${link ? '' : 'disabled'}>Abrir WhatsApp</button>
+      <div class="op-acoes"><section class="vx-glass op-envio"><div class="op-botoes">
+        <button class="btn op-btn" data-op="copiar-rot">Copiar roteiro</button>
+        <button class="btn op-btn" data-op="copiar-link" ${link ? '' : 'disabled'}>Copiar link do WhatsApp</button>
+        <button class="btn op-btn" data-op="abrir-wa" ${link ? '' : 'disabled'}>Abrir WhatsApp</button>
       </div>
-      <div class="op-meu"><div class="op-seg" role="group" aria-label="Enviar pelo">${[1, 2].map((k) => `<button data-op="chip" data-chip="${k}" aria-pressed="${chip === k}">${e(nomeChip(k))}</button>`).join('')}</div>
-        <button class="op-btn op-forte" data-op="meu-wa" data-chip="${chip}">ENVIAR PARA MEU WHATSAPP</button>
-        <p class="op-mut">Manda empresa, link e roteiro para o seu próprio número. Não conta como contato.</p></div>
       ${link ? '' : `<p class="op-alerta">${e(A().numeroWa(l).motivo || 'sem telefone')}</p>`}
-      <section class="op-perg">${em ? `<h2>1º áudio enviado ${e(quando(em))}</h2><p class="op-mut">E a resposta?</p>
-          <div class="op-res">${St.RESULTADOS.map((r) => `<button class="op-btn ${ult?.resultado === r.id ? 'on' : ''}" data-op="res" data-r="${r.id}">${e(r.nome)}</button>`).join('')}</div>`
-        : st !== 'novo' ? `<h2>${e(St.nome(st))}</h2><div class="op-res">${St.RESULTADOS.map((r) => `<button class="op-btn ${ult?.resultado === r.id ? 'on' : ''}" data-op="res" data-r="${r.id}">${e(r.nome)}</button>`).join('')}</div>`
-        : `<h2>Você enviou o primeiro áudio?</h2><div class="op-sn"><button class="op-btn op-sim" data-op="enviei" ${A().podeContatar(l) ? '' : 'disabled'}>SIM, ENVIEI</button><button class="op-btn" data-op="ainda-nao">AINDA NÃO</button></div>`}
-      </section>
-      <div class="op-acts">${prox ? `<a class="op-btn op-forte" href="#/lead/${encodeURIComponent(prox.id)}">Próximo: ${e(prox.nome)} →</a>` : ''}<button class="op-btn op-sm" data-op="ficha">Ficha completa (Atendimento)</button></div></div>`;
+      <div class="op-meu"><div class="vx-seg op-seg" role="group" aria-label="Enviar pelo">${[1, 2].map((k) => `<button class="${chip === k ? 'on' : ''}" data-op="chip" data-chip="${k}" aria-pressed="${chip === k}">${e(nomeChip(k))}</button>`).join('')}</div>
+        <button class="btn op-btn op-forte" data-op="meu-wa" data-chip="${chip}">ENVIAR PARA MEU WHATSAPP</button>
+        <p class="op-mut">Manda empresa, link e roteiro para o seu próprio número. Não conta como contato.</p></div></section>
+      <section class="vx-glass op-perg">${em ? `<h2>1º áudio enviado ${e(quando(em))}</h2><p class="op-mut">E a resposta?</p>${resultados}`
+        : st !== 'novo' ? `<h2>${e(St.nome(st))}</h2>${resultados}`
+        : `<h2>Você enviou o primeiro áudio?</h2><div class="op-sn"><button class="btn op-btn op-sim" data-op="enviei" ${A().podeContatar(l) ? '' : 'disabled'}>SIM, ENVIEI</button><button class="btn op-btn" data-op="ainda-nao">AINDA NÃO</button></div>`}
+      </section></div></div>
+      <div class="op-acts">${prox ? `<a class="btn op-btn ${em ? 'primary' : ''}" href="#/lead/${encodeURIComponent(prox.id)}" data-de="oportunidades"><span class="op-corta">Próximo: ${e(prox.nome)}</span>${seta}</a>` : ''}<button class="vx-link" data-op="ficha">Ficha completa (Atendimento)</button></div></div>`;
   }
 
   const FILTROS = [['ativos', 'Em andamento'], ['todos', 'Todos'], ...St.LISTA.map((s) => [s.id, s.nome])];
@@ -253,10 +242,10 @@
     const lista = ls.filter((l) => { const s = St.statusDe(l); return UIC.f === 'todos' || (UIC.f === 'ativos' ? !['novo', 'nao_contatar', 'sem_interesse'].includes(s) : s === UIC.f); })
       .filter((l) => !qb || `${l.nome} ${l.cidade} ${l.telefone}`.toLowerCase().includes(qb))
       .sort((a, b) => St.forca(St.statusDe(b)) - St.forca(St.statusDe(a)) || String(enviado(b) || b.createdAt || '').localeCompare(String(enviado(a) || a.createdAt || '')));
-    el.innerHTML = `<div class="op"><header class="op-head"><h1>Clientes</h1><p>Todo lead que já recebeu contato, por situação. Toque para abrir.</p></header>
-      <div class="op-filtros" role="group" aria-label="Filtrar por situação">${FILTROS.map(([k, nm]) => `<button data-op="filtro" data-f="${k}" aria-pressed="${UIC.f === k}">${e(nm)} <b>${n(k)}</b></button>`).join('')}</div>
+    el.innerHTML = `<div class="op">${cabeca('Clientes', 'Todo lead que já recebeu contato, por situação. Toque para abrir.')}
+      <div class="vx-seg op-filtros" role="group" aria-label="Filtrar por situação">${FILTROS.map(([k, nm]) => `<button class="${UIC.f === k ? 'on' : ''}" data-op="filtro" data-f="${k}" aria-pressed="${UIC.f === k}">${e(nm)} <b>${n(k)}</b></button>`).join('')}</div>
       <input class="op-busca" type="search" placeholder="Procurar por nome, cidade ou telefone" value="${e(UIC.busca)}" data-op-in="busca" aria-label="Procurar cliente">
-      ${lista.length ? `<ol class="op-lista">${lista.slice(0, 300).map((l) => `<li><a class="op-linha" href="#/lead/${encodeURIComponent(l.id)}" data-de="clientes"><span class="op-l1"><b>${e(l.nome)}</b>${chipStatus(l)}</span><span class="op-l2">${e(cidadeUF(l))}${enviado(l) ? ' · 1º áudio ' + e(quando(enviado(l))) : ''}</span></a></li>`).join('')}</ol>${lista.length > 300 ? '<p class="op-mut">Mostrando 300.</p>' : ''}` : vazio('Nenhum lead nesta situação.')}
+      ${lista.length ? `<section class="vx-glass op-bloco"><ol class="op-lista">${lista.slice(0, 300).map((l) => `<li>${linha(l, { de: 'clientes', l2: e(cidadeUF(l)) + (enviado(l) ? ' · 1º áudio ' + e(quando(enviado(l))) : ''), fim: chipStatus(l) })}</li>`).join('')}</ol></section>${lista.length > 300 ? '<p class="op-mut">Mostrando 300.</p>' : ''}` : vazio('Nenhum lead nesta situação.')}
       <p class="op-mut op-rodape">Quadro antigo: <a href="#/pipeline">Pipeline</a></p></div>`;
   }
 
@@ -266,13 +255,13 @@
     const v = q('#view-config'); if (!v) return;
     let box = q('#opCfg'); if (!box) { box = document.createElement('section'); box.id = 'opCfg'; box.className = 'op op-cfg'; v.prepend(box); }
     const w = waCfg(), c = AT()?.cfg?.() || {};
-    box.innerHTML = `<header class="op-head"><h1>Configurações</h1></header>
-      <form class="op-bloco op-form" data-op-form="cfg"><h2>Envio</h2>
+    box.innerHTML = `${cabeca('Configurações')}
+      <form class="vx-glass op-bloco op-form" data-op-form="cfg"><h2>Envio</h2>
         <label>Seu nome (aparece no roteiro)<input name="operador" maxlength="40" value="${e(c.operador || '')}"></label>
         ${[1, 2].map((k) => `<fieldset><legend>${e(w[k].nome)}</legend><label>Nome<input name="n${k}" maxlength="30" value="${e(w[k].nome)}"></label><label>Número (com 55)<input name="t${k}" inputmode="numeric" maxlength="15" value="${e(w[k].numero)}"></label><label>Limite por dia<input name="l${k}" type="number" min="0" max="200" value="${w[k].limite}"></label></fieldset>`).join('')}
         <p class="op-mut">Rodadas de hoje: ${e((c.rodadas || []).join(', '))} · ${e(c.porRodada)} por rodada (mude em Atendimento › Etapas e ajustes).</p>
-        <button class="op-btn op-forte">Salvar</button></form>
-      <details class="op-bloco op-mais"><summary>Mais ferramentas</summary><nav class="op-ferr">${FERRAMENTAS.map(([h, n]) => `<a href="${h}">${e(n)}</a>`).join('')}</nav></details>`;
+        <button class="btn primary op-btn">Salvar</button></form>
+      <details class="vx-glass op-bloco op-mais" data-aberto="ferr" ${ABERTO.ferr ? 'open' : ''}><summary>Mais ferramentas</summary><nav class="op-ferr">${FERRAMENTAS.map(([h, n]) => `<a href="${h}">${e(n)}</a>`).join('')}</nav></details>`;
   }
 
   /* ---------- ações ---------- */
@@ -315,7 +304,7 @@
   }
 
   function onClick(ev) {
-    const a = ev.target.closest('a.op-linha[data-de]'); if (a && typeof S !== 'undefined') S.leadDe = a.dataset.de;
+    const a = ev.target.closest('.op a[data-de]'); if (a && typeof S !== 'undefined') S.leadDe = a.dataset.de;
     const b = ev.target.closest('[data-op]'); if (!b || !b.closest('.op')) return;
     const acao = b.dataset.op, l = UIL.id ? crm()[UIL.id] : null;
     if (acao === 'ler') return lerRobo(true);
@@ -349,13 +338,15 @@
 
   /* ---------- roteamento (chamado pelo route() do app.js) ---------- */
   let atual = { v: '', p: '' };
-  const VIEW = { inicio: 'view-inicio', oportunidades: 'view-audio', lead: 'view-lead', clientes: 'view-clientes' };
-  function pintar() {
+  const VIEW = { oportunidades: 'view-audio', lead: 'view-lead', clientes: 'view-clientes' };
+  /* auto = redesenho de fundo (robô, nuvem): não mexe na tela enquanto a pessoa digita nela */
+  function pintar(auto) {
     const { v, p } = atual;
+    if (auto === true && document.activeElement?.matches?.('.op input, #opCfg input')) return;
     try {
       if (v === 'config') return renderConfig();
       const el = document.getElementById(VIEW[v]); if (!el || el.hidden) return;
-      if (v === 'inicio') renderInicio(el); else if (v === 'oportunidades') renderCampanhas(el); else if (v === 'lead') renderLead(el, p); else if (v === 'clientes') renderClientes(el, p);
+      if (v === 'oportunidades') renderCampanhas(el); else if (v === 'lead') renderLead(el, p); else if (v === 'clientes') renderClientes(el, p);
     } catch (err) { console.error(err); const el = document.getElementById(VIEW[v]); if (el) el.innerHTML = `<div class="op">${vazio('Algo deu errado ao montar esta tela: ' + e(err.message) + '. Recarregue a página.')}</div>`; }
   }
   function render(v, p) {
@@ -367,7 +358,8 @@
   function ligar() {
     if (ligado) return; ligado = true;
     document.addEventListener('click', onClick); document.addEventListener('submit', onSubmit); document.addEventListener('input', onInput);
-    window.addEventListener('lv:sync', () => { sujo++; if (atual.v && atual.v !== 'config') pintar(); });
+    document.addEventListener('toggle', (ev) => { const k = ev.target.dataset?.aberto; if (k) ABERTO[k] = ev.target.open; }, true);
+    window.addEventListener('lv:sync', () => { sujo++; if (atual.v && atual.v !== 'config') pintar(true); });
     setInterval(() => { if (!document.hidden && ['inicio', 'oportunidades', 'lead', 'clientes'].includes(atual.v)) lerRobo(false); }, 120e3);
   }
   ligar();
