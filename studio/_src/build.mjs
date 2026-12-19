@@ -11,7 +11,7 @@ import { Q, SAY, EXAMPLE, SIDES } from './quiz.mjs';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(SRC, '..');
-const V = SITE.updated.replace(/-/g, '') + 'c'; // versão dos arquivos estáticos, para o navegador não usar cópia antiga
+const V = SITE.updated.replace(/-/g, '') + 'd'; // versão dos arquivos estáticos, para o navegador não usar cópia antiga
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const write = (rel, txt) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, txt); return rel; };
 const pad = (n) => String(n).padStart(2, '0');
@@ -155,7 +155,7 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
   <div class="wrap hero-grid">
     <h1 data-ab="hero_headline" data-b="${esc(t.hero.h1b)}">${gilt(t.hero.h1, GOLD[lang])}</h1>
     <div class="show" role="img" aria-label="${esc(t.hero.stage)}">
-      <div class="show-3d">${SHOW[lang].map((id, k, all) => `<figure class="sp" data-p="${k < 3 ? k : Math.max(-2, k - all.length)}"${lang === 'pt' ? ` data-v="{A}vid/${id}.mp4"` : ''}><div class="sp-in"><img src="{A}img/${lang === 'pt' ? `hero/m-${id}.webp` : shot(id, 'm')}" width="480" height="1039" alt=""${k ? ' decoding="async"' : ' fetchpriority="high"'}></div></figure>`).join('')}</div>
+      <div class="show-3d">${SHOW[lang].map((id, k, all) => `<figure class="sp" data-p="${k < 3 ? k : Math.max(-2, k - all.length)}"${lang === 'pt' ? ` data-v="{A}vid/${id}.mp4"` : ''}><div class="sp-in"><img src="{A}img/${lang === 'pt' ? `hero/m-${id}.webp` : shot(id, 'm')}" width="480" height="1039" alt=""${k < 2 || k === all.length - 1 ? ' fetchpriority="high"' : ' decoding="async" fetchpriority="low"'}></div></figure>`).join('')}</div>
     </div>
     <div class="hero-do">
       <p class="lead">${esc(t.hero.sub)}</p>

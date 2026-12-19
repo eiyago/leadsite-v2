@@ -142,8 +142,9 @@
     show.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
     show.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x0; if (x0 !== null && Math.abs(d) > 36) go(cur + (d < 0 ? 1 : -1)); x0 = null; }, { passive: true });
     if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { seen = e.isIntersecting; hero.classList.toggle('away', !seen); }).observe(show);
-    const start = () => go(0); // os vídeos só entram depois que a página carregou
-    document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
+    // começa quando as três telas visíveis chegam (ou em 2,5 s), sem esperar o resto da página
+    const vis = [ph[0], ph[1], ph[N - 1]].map((f) => $('img', f)).map((im) => (im.complete ? 1 : new Promise((ok) => { im.onload = im.onerror = ok; })));
+    Promise.race([Promise.all(vis), new Promise((ok) => setTimeout(ok, 2500))]).then(() => go(0));
     if (!calm && matchMedia('(hover:hover) and (pointer:fine)').matches) hero.addEventListener('pointermove', (e) => { show.style.setProperty('--ry', ((e.clientX / innerWidth - 0.5) * 12).toFixed(1) + 'deg'); show.style.setProperty('--rx', ((0.5 - e.clientY / innerHeight) * 8).toFixed(1) + 'deg'); }, { passive: true });
   }
 
