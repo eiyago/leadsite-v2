@@ -9,7 +9,7 @@
     es: { nome: 'Nexo Español', curto: 'Español', home: 'es', desc: 'Sites em espanhol · só Premium', abas: ['visao', 'metas', 'buscar', 'es', 'atendimento', 'gerar', 'premium', 'motor', 'config'] },
   };
   /* abas que pertencem a um só projeto; Visão geral, Vendas & Meta e Buscar leads existem nos três */
-  const DONO = { pipeline: 'br', insta: 'br', campanhas: 'br', en: 'en', es: 'es' };
+  const DONO = { pipeline: 'br', insta: 'br', campanhas: 'br', anuncios: 'br', en: 'en', es: 'es' };
   let atual = localStorage.getItem('lv2_proj'); if (!PROJ[atual]) atual = 'br';
   const flag = (m) => window.Studio?.FL?.[m] || '';
 
@@ -21,14 +21,16 @@
   /* menu: só as abas do projeto; no English/Español o pipeline do robô vira "Pipeline" */
   function pintar() {
     const P = PROJ[atual];
-    $$('#nav a[data-view]').forEach((a) => { a.hidden = !P.abas.includes(a.dataset.view) && a.dataset.view !== 'projetos'; });
+    $$('#nav a[data-view]').forEach((a) => { a.hidden = !a.hasAttribute('data-fixo') && !P.abas.includes(a.dataset.view) && a.dataset.view !== 'projetos'; }); // as 4 áreas + Configurações ficam sempre
     ['en', 'es'].forEach((m) => { const lb = $(`#nav a[data-view="${m}"] .lbl`); if (lb) lb.textContent = atual === m ? 'Pipeline' : PROJ[m].nome; });
     $$('#projSel button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.proj === atual));
     const nm = $('#projNome'); if (nm) nm.textContent = P.nome;
   }
   /* chamado pelo route(): a aba aberta decide o projeto (link antigo para #/en abre o projeto English) */
   function aoRotear(v) {
-    if (DONO[v] && DONO[v] !== atual) definir(DONO[v]); else pintar();
+    /* só Brasil: as 4 áreas e a busca sempre voltam para o projeto br (English/Español ficam em Mais ferramentas) */
+    const alvo = DONO[v] || (['inicio', 'buscar', 'oportunidades', 'lead', 'clientes', 'atendimento'].includes(v) ? 'br' : null);
+    if (alvo && alvo !== atual) definir(alvo); else pintar();
     if (v === 'projetos') renderProjetos();
   }
   function renderProjetos() {

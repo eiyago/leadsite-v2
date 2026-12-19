@@ -13,27 +13,19 @@
   <link rel="stylesheet" href="css/shell.css?v=1802">
   <link rel="stylesheet" href="css/campanhas.css?v=1802">
   <link rel="stylesheet" href="css/atendimento.css?v=1803">
+  <link rel="stylesheet" href="css/operacao.css?v=1905">
   <link rel="icon" href="img/mascara.webp">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="#/projetos" aria-label="LeadSite, Nexo Digital: ver projetos"><span class="logo"><video data-mascara src="img/mascara.mp4" poster="img/mascara.webp" muted loop playsinline preload="metadata" aria-hidden="true"></video></span></a>
-    <nav class="tabs" id="nav" aria-label="Seções">
-      <a href="#/visao" data-view="visao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8 12 4l8 6.8V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19z"/><path d="M9.6 20.4v-5.6h4.8v5.6"/></svg><span class="lbl">Visão geral</span></a>
-      <a href="#/projetos" data-view="projetos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span class="lbl">Projetos</span></a>
-      <a href="#/metas" data-view="metas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span class="lbl">Vendas &amp; Meta</span></a>
-      <a href="#/buscar" data-view="buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="lbl">Buscar leads</span></a>
-      <a href="#/pipeline" data-view="pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg><span class="lbl">Pipeline</span> <span class="pill" id="navFollow" hidden></span></a>
-      <a href="#/campanhas" data-view="campanhas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span class="lbl">Campanhas</span></a>
-      <a href="#/atendimento" data-view="atendimento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></svg><span class="lbl">Atendimento</span></a>
-      <a href="#/en" data-view="en"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M4 12h5M4 17h7M4 7v10"/><path d="M14 17V9l6 8V9"/></svg><span class="lbl">Nexo English</span></a>
-      <a href="#/es" data-view="es"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M4 12h5M4 17h7M4 7v10"/><path d="M20 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.6"/></svg><span class="lbl">Nexo Español</span></a>
-      <a href="#/gerar" data-view="gerar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 2 2 3-4"/></svg><span class="lbl">Website Studio</span></a>
-      <a href="#/premium" data-view="premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6-4.4-4.2 6-.8z"/></svg><span class="lbl">Lead Site Premium</span></a>
-      <a href="#/motor" data-view="motor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4z"/></svg><span class="lbl">Motor de IA</span></a>
-      <a href="#/insta" data-view="insta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/></svg><span class="lbl">Instagram</span></a>
-      <a href="#/config" data-view="config"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="lbl">Configurações</span></a>
+    <a class="brand" href="#/inicio" aria-label="LeadSite, Nexo Digital: Início"><span class="logo"><video data-mascara src="img/mascara.mp4" poster="img/mascara.webp" muted loop playsinline preload="metadata" aria-hidden="true"></video></span></a>
+    <nav class="tabs op-nav" id="nav" aria-label="Seções">
+      <a href="#/inicio" data-view="inicio" data-fixo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8 12 4l8 6.8V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19z"/><path d="M9.6 20.4v-5.6h4.8v5.6"/></svg><span class="lbl">Início</span></a>
+      <a href="#/buscar" data-view="buscar" data-fixo><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="lbl">Buscar leads</span></a>
+      <a href="#/oportunidades" data-view="oportunidades" data-fixo><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="lbl">Oportunidades</span></a>
+      <a href="#/clientes" data-view="clientes" data-fixo><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M15.5 5.2a3.4 3.4 0 0 1 0 6.6M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg><span class="lbl">Clientes</span> <span class="pill" id="navFollow" hidden></span></a>
+      <a href="#/config" data-view="config" data-fixo class="op-nav-cfg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="lbl">Configurações</span></a>
     </nav>
     <button type="button" class="conta" id="conta" aria-label="Resumo do CRM e robôs" aria-expanded="false" aria-controls="resumo">N<i></i></button>
   </header>
@@ -45,7 +37,7 @@
       <input type="search" id="buscaGeral" placeholder="Buscar leads, empresas ou regiões..." aria-label="Buscar leads, empresas ou regiões" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="achados">
       <div class="achados solto" id="achados" role="listbox" aria-label="Resultados" hidden></div>
     </div>
-    <div class="proj-sel" id="projSel" role="group" aria-label="Projeto"><button type="button" data-proj="br" aria-pressed="false" title="Brasil"><span class="pf" aria-hidden="true"></span><span class="lbl">Brasil</span></button><button type="button" data-proj="en" aria-pressed="false" title="English"><span class="pf" aria-hidden="true"></span><span class="lbl">English</span></button><button type="button" data-proj="es" aria-pressed="false" title="Español"><span class="pf" aria-hidden="true"></span><span class="lbl">Español</span></button></div>
+    <div class="proj-sel" id="projSel" role="group" aria-label="Projeto" hidden><button type="button" data-proj="br" aria-pressed="false" title="Brasil"><span class="pf" aria-hidden="true"></span><span class="lbl">Brasil</span></button><button type="button" data-proj="en" aria-pressed="false" title="English"><span class="pf" aria-hidden="true"></span><span class="lbl">English</span></button><button type="button" data-proj="es" aria-pressed="false" title="Español"><span class="pf" aria-hidden="true"></span><span class="lbl">Español</span></button></div>
     <div class="periodo" id="periodoBox" hidden><svg class="cal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8V7M16 2.8V7"/></svg>
       <select id="periodo" aria-label="Período dos indicadores"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="0">Todo o período</option></select><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></div>
     <div class="sino"><button type="button" id="sino" aria-label="Avisos" aria-expanded="false" aria-controls="avisos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 15.5V10a6 6 0 1 0-12 0v5.5L4.2 18h15.6z"/><path d="M10 20.8a2.3 2.3 0 0 0 4 0"/></svg><i id="sinoPt" hidden></i></button><div class="avisos solto" id="avisos" hidden></div></div>
@@ -53,6 +45,11 @@
 
   <main>
     <!-- VISÃO GERAL: mapa da operação com os números reais do robô -->
+    <!-- AS 4 ÁREAS (js/operacao.js): Início, Campanhas (1º áudio), tela do lead, Clientes -->
+    <section class="view" id="view-inicio" hidden></section>
+    <section class="view" id="view-audio" hidden></section>
+    <section class="view" id="view-lead" hidden></section>
+    <section class="view" id="view-clientes" hidden></section>
     <section class="view" id="view-projetos" hidden></section>
     <section class="view vx" id="view-visao" hidden></section>
 
@@ -169,7 +166,7 @@
     <!-- ATENDIMENTO (Sales Command Center): js/atendimento.js + js/atendimento-logica.js. Atendimento 1x1 sobre o CRM; nada é enviado daqui -->
     <section class="view" id="view-atendimento" hidden>
       <div class="cc sc">
-        <header class="cc-head"><div><h2 class="ws-h2">Atendimento</h2>
+        <header class="cc-head"><div><h2 class="ws-h2">Oportunidades · atendimento completo</h2>
           <p class="muted">Um lead por vez: dados, roteiro de áudio, próxima ação, dossiê e fechamento. A IA só recomenda; quem envia e quem confirma a venda é você.</p></div></header>
         <div class="cc-status" id="scStatus" role="status" aria-live="polite"></div>
         <nav class="ws-nav" id="scNav" aria-label="Seções do Atendimento"></nav>
@@ -378,7 +375,7 @@
   <script src="js/pedido.js?v=1612"></script>
   <script src="js/jornada.js?v=1244"></script>
   <script src="js/site-pro.js?v=1612"></script>
-  <script src="js/core.js?v=1616h"></script>
+  <script src="js/core.js?v=1905"></script>
   <script src="js/cambio.js?v=1705h"></script>
   <script src="js/disponibilidade.js?v=1212i"></script>
   <script src="js/jarvis-core.js?v=1300"></script>
@@ -398,14 +395,18 @@
   <script src="js/bib-painel.js?v=1223"></script>
   <script src="js/precos.js?v=1221"></script>
   <script src="js/config-publica.js?v=1212h"></script>
-  <script src="js/sync.js?v=1802"></script>
-  <script src="js/projetos.js?v=1802"></script>
+  <script src="js/sync.js?v=1905"></script>
+  <script src="js/projetos.js?v=1905"></script>
   <script src="js/campanhas-logica.js?v=1801"></script>
-  <script src="js/campanhas.js?v=1803"></script>
-  <script src="js/atendimento-logica.js?v=1803"></script>
-  <script src="js/atendimento.js?v=1803"></script>
-  <script src="js/app.js?v=1802"></script>
-  <script src="js/topo.js?v=1300"></script>
+  <script src="js/campanhas.js?v=1905"></script>
+  <script src="js/atendimento-logica.js?v=1905"></script>
+  <script src="js/atendimento.js?v=1905"></script>
+  <script src="js/historico.js?v=1905"></script>
+  <script src="js/status.js?v=1905"></script>
+  <script src="js/distribuicao.js?v=1905"></script>
+  <script src="js/operacao.js?v=1905"></script>
+  <script src="js/app.js?v=1905"></script>
+  <script src="js/topo.js?v=1905"></script>
   <script type="module" src="js/visao.js?v=1303"></script>
 </body>
 </html>

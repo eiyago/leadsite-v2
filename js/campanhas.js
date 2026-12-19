@@ -168,7 +168,7 @@
         <label class="f"><span>Teto de orçamento (R$, limite)</span><input name="teto" type="number" min="0" step="1" value="${esc(f.teto || '')}" placeholder="0 = orgânico"></label>
       </div>
       <label class="f"><span>Destino do clique (validado em Serviços)</span><input name="destino" value="${esc(f.destino ?? destino)}" placeholder="https://…"></label>
-      ${st.podeCriarIA ? '' : `<div class="ws-aviso">Bloqueado: falta validar ${esc(st.travas.join(', '))}. <a href="#/campanhas" data-cc-ir="servicos">Abrir Serviços</a></div>`}
+      ${st.podeCriarIA ? '' : `<div class="ws-aviso">Bloqueado: falta validar ${esc(st.travas.join(', '))}. <a href="#/anuncios" data-cc-ir="servicos">Abrir Serviços</a></div>`}
       ${UI.erroIA ? `<div class="ws-aviso">${esc(UI.erroIA)}</div>` : ''}
       <p class="muted small">A IA recebe só serviço, preço, nicho, país, canal, objetivo e teto. Nunca nome, telefone ou conversa de lead. Resposta máxima de 2.500 tokens, pode levar alguns minutos com as IAs gratuitas; tudo volta como RASCUNHO, com metas marcadas "estimativa".</p>
       <div class="row actions"><button class="btn primary" type="submit" data-modo="ia" ${st.podeCriarIA && !UI.gerando ? '' : 'disabled'}>${UI.gerando ? 'Gerando com IA…' : 'Gerar rascunho com IA'}</button><button class="btn" type="submit" data-modo="manual" ${st.podeCriarIA && !UI.gerando ? '' : 'disabled'}>Preencher à mão</button></div>

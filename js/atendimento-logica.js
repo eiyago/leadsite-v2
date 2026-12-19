@@ -545,7 +545,23 @@
     if (TICKET.test(`${l?.categoria || ''} ${l?.tipoGoogle || ''}`)) c.push({ id: 'ticket', nome: 'Ticket médio/alto', ev: l.categoria || l.tipoGoogle });
     if (l?.donoDecide === true || l?.cc?.dossie?.decisor?.valor === 'sim') c.push({ id: 'dono', nome: 'Dono decide', ev: 'confirmado' });
     const gargalo = c.some((x) => x.id === 'gargalo'), outros = c.filter((x) => x.id !== 'gargalo').length;
-    return { criterios: c, pontos: c.length, passa: gargalo && outros >= 1, temperatura: outros >= 3 ? 'quente' : outros === 2 ? 'morno' : 'frio' };
+    const t = temperaturaLead(l);
+    return { criterios: c, pontos: c.length, passa: gargalo && outros >= 1, temperatura: t.temperatura, motivo: t.motivo };
+  }
+  /* temperatura com sinais reais e verificáveis (dono, 18/12): QUENTE = sem site próprio + WhatsApp celular + (nota ≥ 4,5 com ≥ 100 avaliações,
+     ou ticket alto com ≥ 40 avaliações); MORNO = sem site + WhatsApp celular + nota ≥ 4,3 (volume menor) ou só Instagram/link; FRIO = o resto.
+     Lead da fila do minerador (bot/data/fila-audio.json) já traz temperatura e motivo: valem os dele. */
+  const curto = (m, n = 110) => { const p = String(m || '').split(/\s*;\s*/).filter(Boolean); let t = p[0] || ''; if (p[1] && (t + ' · ' + p[1]).length <= n) t += ' · ' + p[1]; return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  function temperaturaLead(l) {
+    if (['quente', 'morno', 'frio'].includes(l?.temperatura)) return { temperatura: l.temperatura, motivo: curto(l.motivo), fonte: 'arquivo' };
+    const sem = l?.siteTipo === 'sem', social = l?.siteTipo === 'social', num = numeroWa(l).num || '';
+    const cel = l?.mobile === true || /^55\d{2}9\d{8}$/.test(num);
+    const nota = Number(l?.rating) || 0, rev = Number(l?.reviews) || 0, ticket = TICKET.test(`${l?.categoria || ''} ${l?.tipoGoogle || ''}`);
+    const m = [social ? 'só Instagram/link, sem site' : sem ? 'sem site próprio' : 'tem site', rev ? `${String(nota).replace('.', ',')}★ (${rev})` : 'sem avaliações', ticket ? 'ticket alto' : '', cel ? 'WhatsApp celular' : 'sem celular'].filter(Boolean).join(' · ');
+    if (!(sem || social) || !cel) return { temperatura: 'frio', motivo: m };
+    if ((nota >= 4.5 && rev >= 100) || (ticket && rev >= 40)) return { temperatura: 'quente', motivo: m };
+    if (nota >= 4.3 || social) return { temperatura: 'morno', motivo: m };
+    return { temperatura: 'frio', motivo: m };
   }
   function cardOportunidade(l, quando = new Date(), opts = {}) {
     const fc = filtroCirurgico(l), rec = recomendarPacote(l, quando, opts);
@@ -554,7 +570,7 @@
       id: l.id, nome: l.nome, nicho: l.categoria || '', cidade: l.cidade || '', telefone: l.telefone || ('+' + numeroWa(l).num),
       temperatura: fc.temperatura, nota: Math.round((fc.pontos * 2 + desempate) * 10) / 10,
       valor: rec.preco, moeda: rec.moeda, pacote: rec.nome, valorTxt: rec.preco != null ? fmtMoeda(rec.preco, rec.moeda) : 'a confirmar',
-      motivo: fc.criterios.find((x) => x.id === 'gargalo')?.ev + (fc.criterios.find((x) => x.id === 'caixa') ? ' · ' + fc.criterios.find((x) => x.id === 'caixa').ev : ''),
+      motivoCurto: fc.motivo, motivo: l.temperatura && l.motivo ? curto(l.motivo) : fc.criterios.find((x) => x.id === 'gargalo')?.ev + (fc.criterios.find((x) => x.id === 'caixa') ? ' · ' + fc.criterios.find((x) => x.id === 'caixa').ev : ''),
       tags: fc.criterios.map((x) => x.nome), link: linkWa(l),
     };
   }
@@ -754,7 +770,7 @@
     tabelaPrecos, recomendarPacote, nota, proximaPerguntaOrcamento, prontoParaProposta, oportunidades, kpis, filtrar,
     followupsPendentes, novoFollowup, normalizarLink, sugerirLink, fmtMoeda, mensagemFechamento,
     roteiroModelo, promptRoteiro, promptResposta, lerRoteiroIA, lerRecomendacaoIA, classificarResposta, recomendacaoModelo, resumoExecutivo, configInicial,
-    EXCLUIDOS, naoContatado, filtroCirurgico, cardOportunidade, oportunidadesNovas,
+    EXCLUIDOS, naoContatado, filtroCirurgico, temperaturaLead, cardOportunidade, oportunidadesNovas,
     SCRIPT_VERSAO, fluxoDe, ehBrasil, observacaoVerdadeira, aplicarNome, roteiroScript, conferirScript, bibliotecaDe, mensagemFechamentoScript,
     RODADAS_PADRAO, POR_RODADA_PADRAO, validarHorarios, proximoDiaUtil, montarRodadas, payloadIniciar, enfileirar };
   raiz.AtLogica = API;

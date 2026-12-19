@@ -46,23 +46,27 @@ function renderKpis() {
 
 /* ---------------- rotas ---------------- */
 function route() {
-  const v = (location.hash.match(/#\/(\w+)/) || [])[1] || 'visao';
+  const v = (location.hash.match(/#\/(\w+)/) || [])[1] || 'inicio';
   window.Projetos?.aoRotear(v); // painel dividido em projetos (js/projetos.js)
   S.mercado = v === 'en' || v === 'es' ? v : 'br';
-  const tela = S.mercado !== 'br' ? 'pipeline' : v;
+  /* 4 áreas (js/operacao.js): Início, Buscar leads, Oportunidades (1º áudio), Clientes; o Campaign Center de anúncios fica em #/anuncios (Mais ferramentas) */
+  const TELA = { inicio: 'inicio', oportunidades: 'audio', lead: 'lead', clientes: 'clientes', anuncios: 'campanhas' };
+  const tela = S.mercado !== 'br' ? 'pipeline' : TELA[v] || v;
   $$('.view').forEach((s) => (s.hidden = s.id !== 'view-' + tela));
-  $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === v));
+  const area = { lead: S.leadDe || 'oportunidades', anuncios: 'config', campanhas: 'config', visao: 'config', projetos: 'config', metas: 'config', pipeline: 'clientes', atendimento: 'oportunidades', en: 'config', es: 'config', gerar: 'config', premium: 'config', motor: 'config', insta: 'config' }[v] || v;
+  $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === area));
   document.dispatchEvent(new CustomEvent('lv:view', { detail: v })); // a visão geral (js/visao.js) escuta
   if (v === 'metas') renderMetas();
   if (v === 'insta') renderInsta();
   if (v === 'gerar') window.Studio?.render(); // Website Studio (js/studio.js)
   if (v === 'motor') window.Motor?.render(); // Nexo AI Engine (js/motor.js)
-  if (v === 'campanhas') window.Campanhas?.render(); // Campaign Center (js/campanhas.js)
+  if (v === 'anuncios' || v === 'campanhas') window.Campanhas?.render(); // Campaign Center (js/campanhas.js), em Configurações › Mais ferramentas
+  if (['inicio', 'oportunidades', 'lead', 'clientes', 'config'].includes(v)) window.Operacao?.render(v, decodeURIComponent(location.hash.split('/')[2] || ''));
   if (v === 'atendimento') window.Atendimento?.render(); // Sales Command Center (js/atendimento.js)
   if (v === 'premium') { window.Premium?.render(); window.BibPainel?.render(); } // Lead Site Premium (js/premium.js) + biblioteca de prévias (js/bib-painel.js)
   if (tela === 'pipeline') { if (S.roboTxt) $('#roboStatus').textContent = S.roboTxt[S.mercado] || ''; renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
   if (v === 'config') { renderConfig(); window.Disp?.render(); window.Precos?.render(); }
-  if (v === 'buscar') $('#demoBanner').hidden = !!S.cfg.apiKey || !S.results.length;
+  if (v === 'buscar') $('#demoBanner').hidden = S.buscaVia !== 'demo' || !S.results.length;
 }
 
 /* ---------------- busca ---------------- */
@@ -76,10 +80,16 @@ async function doSearch(e) {
   $('#emptySearch').hidden = true;
   $('#results').innerHTML = `<div class="loading">Minerando "${esc(query)}"...</div>`;
   try {
-    let places;
-    if (S.cfg.apiKey) {
-      places = await LV.searchPlaces({ apiKey: S.cfg.apiKey, query, max, onPage: (n) => ($('#results .loading').textContent = `Minerando... ${n} encontrados`) });
+    let places; const onPage = (n) => { const el = $('#results .loading'); if (el) el.textContent = `Buscando... ${n} encontrados`; };
+    /* padrão: a busca vai pelo robô do PC (chave do robô, nunca no navegador); a chave do navegador é só alternativa */
+    try { places = await LV.searchPlacesRobo({ base: roboBase('br'), query, max, onPage }); S.buscaVia = 'robo'; }
+    catch (eRobo) { if (!eRobo.semRobo) throw eRobo; places = null; }
+    if (places) { /* ok pelo robô */ } else if (S.cfg.apiKey) {
+      S.buscaVia = 'chave';
+      try { places = await LV.searchPlaces({ apiKey: S.cfg.apiKey, query, max, onPage }); }
+      catch (eK) { if (eK.cota) throw eK; console.warn('busca pela chave do navegador falhou:', eK.message); throw new Error('A busca não respondeu. Ligue o robô no computador e tente de novo.'); }
     } else {
+      S.buscaVia = 'demo';
       await new Promise((r) => setTimeout(r, 500));
       places = LV.demoPlaces(ctx.categoria, ctx.cidade, max);
     }
@@ -91,11 +101,11 @@ async function doSearch(e) {
     $$('#filters button').forEach((b) => b.classList.toggle('on', b.dataset.f === 'all'));
     LV.saveLast({ ctx, results: S.results });
     renderResults();
-    $('#demoBanner').hidden = !!S.cfg.apiKey;
+    $('#demoBanner').hidden = S.buscaVia !== 'demo';
   } catch (err) {
     $('#results').innerHTML = err.cota
       ? `<div class="loading">⏳ ${esc(err.message)}<br><small>Volta sozinha às 5h (horário de Brasília). Buscas já feitas nos últimos 3 dias continuam abrindo sem gastar cota.<br>Para aumentar o limite: Google Cloud → APIs e serviços → Places API (New) → Cotas → "SearchTextRequest per day".</small></div>`
-      : `<div class="loading">${esc(err.message)}<br><small>Confira a chave e se a "Places API (New)" está ativada no Google Cloud.</small></div>`;
+      : `<div class="loading">${esc(/[a-z]{3,} [a-z]{3,} (not|is|was|valid|key)/i.test(err.message) && !/[ãçéêíóõú]/i.test(err.message) ? 'A busca não respondeu. Tente de novo.' : err.message)}<br><button class="btn sm" type="button" onclick="document.getElementById('btnSearch').click()">Tentar de novo</button></div>`;
   } finally {
     btn.disabled = false; btn.textContent = 'Buscar';
   }
@@ -196,7 +206,9 @@ async function openWA(l, text) {
   const final = (typeof text === 'function' ? text() : text).split(before).join(LV.linkFor(S.cfg, l));
   const url = LV.waLink(l, final);
   if (win) win.location.href = url; else window.open(url, '_blank');
-  markContacted(l);
+  /* abrir o WhatsApp NÃO é contato: só o "SIM, ENVIEI" (tela do lead) ou a marcação manual registram. Aqui fica só o evento */
+  const lead = addToCRM(l, 'base', true);
+  lead.eventos = [...(lead.eventos || []), { tipo: 'wa_aberto', em: LV.now() }].slice(-200); saveCRM();
 }
 
 /* ---------------- robô vendedor (roda no seu PC) ---------------- */
@@ -705,7 +717,7 @@ function bindDrawer() {
       copyOficial: () => copy(l.oficial),
       sendOficial: () => openWA(l, msgFor(l, 'entrega')),
       copyProp: () => copy($('#propTxt').value),
-      sendProp: () => { openWA(l, $('#propTxt').value); if (l.stage !== 'convertido') setStage(l.id, 'agendado'); },
+      sendProp: () => openWA(l, $('#propTxt').value), // abrir não muda a etapa (só a marcação manual)
       ics: () => LV.download(`reuniao-${l.nome.replace(/\W+/g, '-')}.ics`, icsFile(l), 'text/calendar'),
       confirm: () => openWA(l, msgFor(l, 'confirmacao')),
     };
@@ -860,7 +872,7 @@ function bindResults() {
     let n = 0; list.forEach((l) => { if (!S.crm[l.id]) { addToCRM(l, 'base', true); n++; } });
     toast(`${n} lead(s) enviados ao CRM`); renderResults();
   };
-  $('#btnQueueSel').onclick = () => startQueue((S.sel.size ? selected() : filtered()).filter((l) => !S.crm[l.id] || S.crm[l.id].stage === 'base'));
+  $('#btnQueueSel').onclick = () => startQueue((S.sel.size ? selected() : filtered()).filter((l) => (!S.crm[l.id] || S.crm[l.id].stage === 'base') && !window.Operacao?.tocado(l)));
   $('#crmSearch').oninput = renderPipeline;
   $('#btnSync').onclick = () => syncRobo(false);
   setInterval(() => { if (!$('#view-pipeline').hidden && !document.hidden) syncRobo(true); }, 60e3);

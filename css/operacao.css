@@ -1,0 +1,120 @@
+/* LeadSite V2 — as 4 áreas (js/operacao.js): Início, Campanhas, tela do lead, Clientes. Poucas cores, texto grande, alvo de toque ≥ 44 px. */
+
+/* ---------- menu: 4 áreas com nome visível + Configurações discreta ---------- */
+:root{--rail:clamp(100px,7vw,112px)} /* trilho um pouco mais largo: nomes das áreas visíveis */
+.tabs.op-nav{justify-content:flex-start;gap:6px;padding-top:10px}
+.tabs.op-nav a{width:calc(var(--rail) - 10px);height:auto;min-height:62px;padding:9px 3px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
+.tabs.op-nav a .lbl{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-size:12.5px;line-height:1.2;font-weight:500;letter-spacing:-.005em;color:inherit;max-width:100%;overflow-wrap:normal;word-break:normal}
+.tabs.op-nav a svg{width:23px;height:23px}
+.tabs.op-nav a.op-nav-cfg{margin-top:auto;min-height:52px;opacity:.72}.tabs.op-nav a.op-nav-cfg .lbl{font-size:12px}
+.tabs.op-nav a.op-nav-cfg:hover,.tabs.op-nav a.op-nav-cfg.on{opacity:1}
+@media (max-width:760px){
+  .tabs.op-nav{justify-content:space-around;padding:0;gap:0;-webkit-mask:none;mask:none;overflow:visible}
+  .tabs.op-nav a{width:auto;flex:1 1 0;min-width:0;height:58px;min-height:0;padding:6px 2px;border-radius:15px}
+  .tabs.op-nav a .lbl{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .conta{display:none} /* no celular o resumo fica no Início; sobra espaço para os nomes das áreas */
+  .tabs.op-nav a.op-nav-cfg{margin-top:0;min-height:0;flex:0 0 52px}.tabs.op-nav a.op-nav-cfg .lbl{display:none}
+}
+
+/* ---------- base ---------- */
+.op{max-width:1080px;color:var(--ink);font-family:var(--font)}
+.op a{color:inherit}
+.op-head{margin:0 0 20px}.op-head h1{margin:0;font-size:clamp(26px,3vw,34px);font-weight:600;letter-spacing:-.02em}.op-head p{margin:6px 0 0;color:var(--mut);font-size:15.5px;line-height:1.5;max-width:64ch}
+.op-mut{color:var(--mut);font-size:13.5px}
+.op-vazio{padding:28px 20px;border:1px dashed var(--line2);border-radius:16px;color:var(--mut);text-align:center;line-height:1.55}.op-vazio a{text-decoration:underline}
+.op-alerta{display:inline-block;margin:0;color:#f0c9a4;font-size:13.5px}
+p.op-alerta{display:block;margin:12px 0;padding:10px 14px;border-radius:12px;background:rgba(240,201,164,.08);border:1px solid rgba(240,201,164,.2)}
+.op-bloco{margin:0 0 22px;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--card2)}
+.op-bh{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:0 0 14px}.op-bh h2{margin:0;font-size:19px;font-weight:600;flex:1 1 auto}.op-bh h2 b{margin-left:6px;color:var(--ice);font-weight:600}
+.op-prog{flex:0 0 140px;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.op-prog i{display:block;height:100%;background:var(--win);border-radius:9px;transition:width .4s var(--ease)}
+.op-btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:13px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);font:500 15px var(--font);cursor:pointer;text-align:center;transition:background .15s,border-color .15s}
+.op-btn:hover{background:rgba(255,255,255,.08)}.op-btn:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.op-btn[disabled]{opacity:.45;cursor:not-allowed}
+.op-btn.op-sm{min-height:38px;padding:0 13px;font-size:13.5px;border-radius:11px}
+.op-btn.op-forte{background:var(--ice);border-color:var(--ice);color:#0b1322;font-weight:600}.op-btn.op-forte:hover{background:#c4d7fc}
+.op-btn.on{border-color:var(--ice);background:var(--ice2);color:#fff}
+.op-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
+
+/* ---------- faixa do robô ---------- */
+.op-faixa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 18px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+.op-faixa .op-btn{margin-left:auto}
+.op-dot{width:9px;height:9px;border-radius:50%;background:#737c8b;flex:none}.op-dot.ok{background:var(--win)}.op-dot.off{background:var(--bad)}.op-dot.w{background:#e8c37a}
+
+/* ---------- Início ---------- */
+.op-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;padding:20px 22px;border-radius:18px;background:var(--ice);color:#0b1322!important;text-decoration:none;font-size:26px}
+.op-cta b{display:block;font-size:19px;font-weight:600}.op-cta small{display:block;margin-top:3px;font-size:14px;opacity:.75}
+.op-cta:hover{background:#c4d7fc}.op-cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.op-cta.op-cta-sm{padding:14px 18px;font-size:20px}.op-cta.op-cta-sm b{font-size:16.5px}
+.op-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px}
+.op-num{display:flex;flex-direction:column;gap:2px;padding:18px 18px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card2);text-decoration:none;transition:border-color .15s}
+.op-num:hover{border-color:var(--line2)}.op-num b{font-size:clamp(28px,3.4vw,38px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.op-num span{font-size:15px;color:var(--ink2)}.op-num small{font-size:12.5px;color:var(--mut)}
+.op-passos{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0;padding:0 0 0 18px;color:var(--mut);font-size:14px}.op-passos a{text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- listas ---------- */
+.op-rod{margin:0 0 16px}.op-rod h3{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;font-size:15px;font-weight:600}.op-rod h3 span{font-variant-numeric:tabular-nums;color:var(--ice)}.op-rod h3 small{font-weight:400;color:var(--mut);font-size:13px}
+.op-rod ol,.op-lista,.op-mais ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.op-linha{display:grid;gap:3px;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025);text-decoration:none;transition:border-color .15s,background .15s}
+.op-linha:hover{border-color:var(--line2);background:rgba(255,255,255,.05)}.op-linha:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.op-l1{display:flex;align-items:center;gap:10px;min-width:0}.op-l1 b{font-weight:600;font-size:15.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.op-l2{font-size:13.5px;color:var(--mut)}.op-l3{font-size:13px;color:var(--ink2);line-height:1.4}
+li.feito .op-linha{opacity:.62}
+.op-t{flex:none;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line2);color:var(--ink2)}
+.op-t-quente{color:#f3c79c;border-color:rgba(243,199,156,.4)}.op-t-morno{color:#e6d9a8;border-color:rgba(230,217,168,.35)}
+.op-st{flex:none;margin-left:auto;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:500;background:rgba(255,255,255,.06);color:var(--ink2);white-space:nowrap}
+.op-st-contatado{background:var(--ice2);color:var(--ice)}.op-st-respondeu,.op-st-interessado,.op-st-previa,.op-st-proposta{background:rgba(95,207,143,.12);color:var(--win)}
+.op-st-cliente{background:var(--win);color:#08210f}.op-st-sem_interesse,.op-st-nao_contatar{color:var(--mut)}
+.op-mais{margin-top:14px}.op-mais summary{cursor:pointer;color:var(--ink2);font-size:14.5px;padding:6px 0}.op-mais ol{margin-top:10px}
+.op-rodape{margin-top:8px}.op-rodape a{text-decoration:underline}
+
+/* ---------- tela do lead ---------- */
+.op-voltar{display:inline-block;margin:0 0 14px;color:var(--mut)!important;text-decoration:none;font-size:14.5px;padding:6px 0}.op-voltar:hover{color:var(--ink)!important}
+.op-lh{display:flex;align-items:flex-start;gap:14px;margin:0 0 16px}.op-lh>div{flex:1;min-width:0}.op-lh h1{margin:0;font-size:clamp(24px,3vw,34px);font-weight:600;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}.op-lh p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.op-dados{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.op-dados div{padding:12px 14px;border-radius:14px;border:1px solid var(--line)}.op-dados dt{font-size:12px;color:var(--mut);margin:0 0 3px}.op-dados dd{margin:0;font-size:15px;overflow-wrap:anywhere}
+.op-dados .op-w{grid-column:1/-1}
+.op-rot{margin:0 0 16px;padding:22px 24px;border-radius:20px;border:1px solid var(--line2);background:#0c0d10}
+.op-rot header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}.op-rot h2{margin:0;font-size:14px;font-weight:500;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.op-rot-t{margin:0;font-size:clamp(21px,2.3vw,30px);line-height:1.55;color:#f4f6fa;max-width:62ch;white-space:pre-wrap}
+.op-nome{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:16px}.op-nome label{display:grid;gap:5px;font-size:13px;color:var(--mut)}
+.op input,.op-form input{box-sizing:border-box;min-height:44px;padding:0 13px;border-radius:11px;border:1px solid var(--line2);background:rgba(0,0,0,.25);color:var(--ink);font:400 15.5px var(--font)}
+.op input:focus{outline:2px solid var(--ice);outline-offset:1px}
+.op-botoes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}
+.op-meu{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 14px;margin:0 0 20px;padding:14px;border-radius:16px;border:1px solid var(--line)}
+.op-meu p{grid-column:1/-1;margin:0}
+.op-seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.op-seg button{all:unset;box-sizing:border-box;min-height:40px;padding:0 14px;border-radius:9px;font:500 14px var(--font);color:var(--mut);cursor:pointer}
+.op-seg button[aria-pressed="true"]{background:rgba(255,255,255,.1);color:var(--ink)}.op-seg button:focus-visible{outline:2px solid var(--ice)}
+.op-perg{margin:0 0 8px;padding:22px;border-radius:20px;border:1px solid var(--line2);background:var(--card2)}
+.op-perg h2{margin:0 0 6px;font-size:21px;font-weight:600}.op-perg>p{margin:0 0 12px}
+.op-sn{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:14px}
+.op-btn.op-sim{min-height:60px;font-size:18px;font-weight:700;letter-spacing:.02em;background:var(--win);border-color:var(--win);color:#06200f}.op-btn.op-sim:hover{background:#79dba3}
+.op-res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+
+/* ---------- Clientes ---------- */
+.op-filtros{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.op-filtros button{all:unset;box-sizing:border-box;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);font:500 13.5px var(--font);color:var(--ink2);cursor:pointer}
+.op-filtros button b{margin-left:4px;color:var(--mut);font-weight:500}.op-filtros button[aria-pressed="true"]{border-color:var(--ice);background:var(--ice2);color:#fff}.op-filtros button:focus-visible{outline:2px solid var(--ice)}
+.op-busca{width:100%;margin:0 0 14px}
+
+/* ---------- Configurações ---------- */
+.op-cfg{margin:0 0 22px}
+.op-form{display:grid;gap:14px}.op-form h2{margin:0;font-size:18px}.op-form label{display:grid;gap:5px;font-size:13.5px;color:var(--mut)}
+.op-form fieldset{display:grid;grid-template-columns:1fr 1fr 120px;gap:10px;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:14px}.op-form legend{padding:0 6px;font-size:13.5px;color:var(--ink2)}
+.op-form .op-btn{justify-self:start}
+.op-ferr{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px}
+.op-ferr a{padding:13px 15px;border-radius:13px;border:1px solid var(--line);text-decoration:none;font-size:14.5px}.op-ferr a:hover{border-color:var(--line2);background:rgba(255,255,255,.04)}
+
+@media (max-width:760px){
+  .op-nums{grid-template-columns:1fr 1fr}
+  .op-dados{grid-template-columns:1fr 1fr}
+  .op-botoes{grid-template-columns:1fr}
+  .op-meu{grid-template-columns:1fr}.op-seg{display:flex}.op-seg button{flex:1;text-align:center}
+  .op-res{grid-template-columns:1fr 1fr}
+  .op-sn{grid-template-columns:1fr}
+  .op-rot{padding:18px}.op-rot-t{font-size:20px}
+  .op-bloco{padding:16px;border-radius:18px}
+  .op-prog{flex-basis:100%}
+  .op-form fieldset{grid-template-columns:1fr}
+  .op-faixa .op-btn{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.op-prog i{transition:none}}

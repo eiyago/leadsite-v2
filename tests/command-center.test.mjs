@@ -161,7 +161,21 @@ t('passa só com gargalo visível + algum outro critério; quente com 3 outros',
   const f = A.filtroCirurgico(novo()); assert.equal(f.passa, true); assert.equal(f.temperatura, 'quente');
   assert.equal(A.filtroCirurgico(novo({ siteTipo: 'tem' })).passa, false);
   const so = A.filtroCirurgico(novo({ categoria: 'Barbearia', fotos: [], reviews: 0 })); assert.equal(so.passa, false);
-  assert.equal(A.filtroCirurgico(novo({ categoria: 'Barbearia', fotos: [], reviews: 50, rating: 4.6 })).temperatura, 'frio');
+  assert.equal(A.filtroCirurgico(novo({ categoria: 'Barbearia', fotos: [], reviews: 50, rating: 4.6 })).temperatura, 'morno');
+  assert.equal(A.filtroCirurgico(novo({ categoria: 'Barbearia', fotos: [], reviews: 50, rating: 4.1 })).temperatura, 'frio');
+});
+t('temperatura recalibrada (18/12): quente, morno e frio com sinais reais', () => {
+  const T = (o) => A.temperaturaLead(novo(o)).temperatura;
+  assert.equal(T({ categoria: 'Barbearia', rating: 4.5, reviews: 100 }), 'quente');
+  assert.equal(T({ categoria: 'Clínica odontológica', rating: 4.0, reviews: 40 }), 'quente', 'ticket alto com 40 avaliações');
+  assert.equal(T({ categoria: 'Barbearia', rating: 4.9, reviews: 99 }), 'morno');
+  assert.equal(T({ categoria: 'Barbearia', rating: 3.9, reviews: 10, siteTipo: 'social' }), 'morno', 'só Instagram');
+  assert.equal(T({ categoria: 'Barbearia', rating: 4.0, reviews: 20 }), 'frio');
+  assert.equal(T({ rating: 4.9, reviews: 500, telefone: '(45) 3222-1111', wa: '', mobile: false }), 'frio', 'sem celular');
+  assert.equal(T({ rating: 4.9, reviews: 500, siteTipo: 'tem' }), 'frio');
+  const f = A.temperaturaLead(novo({ temperatura: 'quente', motivo: '4,8★ com 441 avaliações; sem site; ticket alto; detalhe longo' }));
+  assert.equal(f.temperatura, 'quente'); assert.equal(f.motivo, '4,8★ com 441 avaliações · sem site');
+  assert.match(A.temperaturaLead(novo({ rating: 4.8, reviews: 120 })).motivo, /sem site próprio · 4,8★ \(120\) · ticket alto · WhatsApp celular/);
 });
 t('campo que não existe não pontua (sem fotos, sem avaliações, sem dono)', () => { const f = A.filtroCirurgico({ siteTipo: 'sem', categoria: 'Barbearia' }); assert.equal(f.pontos, 1); assert.ok(!f.criterios.some((c) => ['marca', 'caixa', 'dono'].includes(c.id))); });
 t('só não contatados, com telefone válido e fora de "não contatar"', () => {
@@ -184,7 +198,7 @@ t('sem avaliações no dado, o motivo não cita avaliações', () => { const c =
 t('filtro por temperatura e ordem por nota', () => {
   const ls = [novo({ id: 'f', categoria: 'Barbearia', fotos: [], reviews: 50, rating: 4.6 }), novo({ id: 'q', reviews: 200, rating: 4.9 }), novo({ id: 'm', categoria: 'Barbearia', reviews: 40, rating: 4.5 })];
   assert.deepEqual(J(A.oportunidadesNovas(ls, { quando: HOJE }).map((c) => c.id)), ['q', 'm', 'f']);
-  assert.deepEqual(J(A.oportunidadesNovas(ls, { quando: HOJE, temperatura: 'morno' }).map((c) => c.id)), ['m']);
+  assert.deepEqual(J(A.oportunidadesNovas(ls, { quando: HOJE, temperatura: 'morno' }).map((c) => c.id)), ['m', 'f']);
 });
 
 console.log('script de vendas final (v2)');

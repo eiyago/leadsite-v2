@@ -5,7 +5,7 @@
   const busca = $('#buscaGeral'), achados = $('#achados'), avisos = $('#avisos'), resumo = $('#resumo'), conta = $('#conta');
   const limpa = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const irPara = (h) => { location.hash = h; };
-  const naVisao = (f) => { const ja = /#\/visao|^$|^#?\/?$/.test(location.hash); if (!ja) irPara('#/visao'); setTimeout(f, ja ? 0 : 350); };
+  const naVisao = (f) => { const ja = /#\/visao/.test(location.hash); if (!ja) irPara('#/visao'); setTimeout(f, ja ? 0 : 350); };
   const leads = () => Object.values(S.crm || {}).filter((l) => l && l.nome);
 
   /* ---------------- busca: telas, regiões, cidades e empresas do CRM ---------------- */

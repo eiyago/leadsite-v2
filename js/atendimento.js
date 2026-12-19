@@ -78,6 +78,8 @@
   const leadCRM = (id) => CRM()[id] || null;
   /* resultados da última busca (aba Buscar leads) que ainda não estão no CRM: fonte dos leads novos */
   const daBusca = () => { const crm = CRM(); const mk = window.Projetos?.atual?.() || 'br'; return ((typeof S !== 'undefined' && S.results) || []).filter((r) => r && r.id && !crm[r.id]).map((r) => ({ ...r, mercado: r.mercado || mk, _soRobo: true, _busca: true })); };
+  /* histórico global (js/historico.js via js/operacao.js): lead já tocado em qualquer canal nunca volta como novo */
+  const semTocados = (ls) => (window.Operacao?.tocado ? ls.filter((l) => !window.Operacao.tocado(l)) : ls);
   const leadQualquer = (id) => leadCRM(id) || todos().find((l) => l.id === id) || daBusca().find((l) => l.id === id) || null;
 
   /* ---------- estado da tela ---------- */
@@ -88,7 +90,8 @@
   const ORIGENS = { robo: 'Robô', instagram: 'Instagram', organico: 'Orgânico', anuncio: 'Anúncio', indicacao: 'Indicação', manual: 'Manual' };
   const IDIOMAS = { pt: 'Português', en: 'Inglês', es: 'Espanhol' };
   const vazio = (t) => `<div class="ws-vazio">${t}</div>`;
-  const tempTag = (n) => `<span class="sc-temp sc-${n.temperatura}" title="confiança ${esc(n.confianca)}">${n.nota.toLocaleString('pt-BR')}<small>/10</small></span>`;
+  /* sem número na tela (dono, 18/12): só QUENTE/MORNO/FRIO; a nota continua interna para ordenar */
+  const tempTag = (n) => `<span class="sc-temp sc-${n.temperatura}" title="confiança ${esc(n.confianca)}">${esc(TEMP_NOME[n.temperatura] || n.temperatura)}</span>`;
 
   async function copiar(t, msg) {
     try { await navigator.clipboard.writeText(t); }
@@ -107,7 +110,7 @@
   /* ---------- 0. Oportunidades: novos leads do filtro cirúrgico, em cards ---------- */
   const TEMP_NOME = { quente: 'Quente', morno: 'Morno', frio: 'Frio' };
   function renderOport(el) {
-    const L0 = [...todos(), ...daBusca()], cards = A.oportunidadesNovas(L0, { temperatura: UI.temp, opts: optsPreco });
+    const L0 = semTocados([...todos(), ...daBusca()]), cards = A.oportunidadesNovas(L0, { temperatura: UI.temp, opts: optsPreco });
     const total = UI.temp ? A.oportunidadesNovas(L0, { opts: optsPreco }).length : cards.length;
     el.innerHTML = rodadasHTML() + `<div class="sc-op-top"><div class="sc-tons" role="group" aria-label="Filtrar por temperatura">${[['', 'Todos'], ['quente', 'Quente'], ['morno', 'Morno'], ['frio', 'Frio']].map(([v, n]) => `<button class="ws-chip ${UI.temp === v ? 'on' : ''}" data-sctemp="${v}">${n}</button>`).join('')}</div>
       <b class="sc-cont">${cards.length} ${cards.length === 1 ? 'oportunidade' : 'oportunidades'}${UI.temp ? ` <span class="muted small">de ${total}</span>` : ''}</b></div>
@@ -115,7 +118,7 @@
       ${cards.length ? `<div class="sc-cards">${cards.slice(0, 150).map((c) => `<article class="sc-card">
         <header><div><h4>${esc(c.nome)}</h4><p>${esc(c.nicho || '—')}</p></div><span class="sc-selo sc-${c.temperatura}">${TEMP_NOME[c.temperatura]}</span></header>
         <div class="sc-valor"><b>${esc(c.valorTxt)}</b><span>${esc(c.pacote)}</span></div>
-        <p class="sc-motivo">${esc(c.motivo)}</p>
+        <p class="sc-motivo">${esc(c.motivoCurto || c.motivo)}</p>
         <dl><dt>Cidade</dt><dd>${esc(c.cidade || '—')}</dd><dt>Telefone</dt><dd>${esc(c.telefone)}</dd></dl>
         <div class="sc-tags">${c.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
         <button class="sc-abrir" data-sc="abrir-conversa" data-id="${esc(c.id)}">Abrir conversa</button></article>`).join('')}</div>${cards.length > 150 ? '<p class="muted small">Mostrando as 150 de maior nota.</p>' : ''}`
@@ -157,7 +160,7 @@
     const sel = (f, rot, ops) => `<select data-scf="${f}" aria-label="${rot}"><option value="">${rot}</option>${ops.map(([v, n]) => `<option value="${esc(v)}" ${String(F[f]) === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
     const fu = A.followupsPendentes(L0).filter((x) => x.atrasado || x.hoje);
     const op = A.oportunidades(L0);
-    const col = (t, arr, extra) => `<div class="sc-op"><h4>${t} <b>${arr.length}</b></h4>${arr.slice(0, 6).map((i) => `<button class="sc-op-i" data-sc="atender" data-id="${esc(i.id)}"><span>${esc(i.nome)}</span><em>${i.nota.toLocaleString('pt-BR')}${extra ? ' · ' + esc(extra(i)) : ''}</em></button>`).join('') || '<p class="muted small">nenhum</p>'}</div>`;
+    const col = (t, arr, extra) => `<div class="sc-op"><h4>${t} <b>${arr.length}</b></h4>${arr.slice(0, 6).map((i) => `<button class="sc-op-i" data-sc="atender" data-id="${esc(i.id)}"><span>${esc(i.nome)}</span><em>${esc(TEMP_NOME[i.temperatura] || '')}${extra ? ' · ' + esc(extra(i)) : ''}</em></button>`).join('') || '<p class="muted small">nenhum</p>'}</div>`;
     const MAX = 120;
     const linhas = L.slice().sort((a, b) => A.nota(b).nota - A.nota(a).nota).slice(0, MAX);
     el.innerHTML = `
@@ -174,7 +177,7 @@
       ${fu.length ? `<div class="ws-box sc-fu"><h3>Follow-ups de hoje e atrasados</h3><p class="muted small">Lembretes. Nada é enviado sozinho.</p><ul>${fu.map((x) => `<li class="${x.atrasado ? 'sc-atr' : ''}"><button class="sc-link" data-sc="atender" data-id="${esc(x.id)}">${esc(x.nome)}</button> · ${esc(dia(x.fu.data))}${x.atrasado ? ' (atrasado)' : ' (hoje)'} · ${esc(x.fu.nota || 'retomar conversa')}${x.bloqueado ? ' · <b>não contatar</b>' : ''}</li>`).join('')}</ul></div>` : ''}
       <div class="ws-box"><h3>Oportunidades</h3><p class="muted small">Nota 0–10 pelos 6 critérios do dossiê; o que não sabemos conta zero até ser descoberto.</p>
         <div class="sc-ops">${col('Quentes', op.quentes)}${col('Mornos', op.mornos)}${col('Frios', op.frios)}${col('Orçamento identificado', op.orcamento, (i) => i.orcamento)}${col('Prontos para proposta', op.prontos)}</div></div>
-      ${L.length ? `<div class="mt-tab sc-tab"><table><thead><tr><th>Empresa</th><th>Etapa</th><th>Nota</th><th>Idioma</th><th>Origem</th><th>Próxima ação</th><th></th></tr></thead><tbody>${linhas.map((l) => { const n = A.nota(l); return `<tr><td><b>${esc(l.nome)}</b><div class="muted small">${esc([l.categoria, l.cidade].filter(Boolean).join(' · '))}${l._soRobo ? ' · só no robô' : ''}</div></td><td class="small">${esc(nomeEt(A.etapaDe(l)))}</td><td>${tempTag(n)}</td><td class="small">${esc(IDIOMAS[A.idiomaDe(l)])}</td><td class="small">${esc(ORIGENS[A.origemDe(l)] || A.origemDe(l))}</td><td class="small">${esc(l.cc?.ultimaRec?.proximaAcao || l.proximaAcao || '—')}</td><td><button class="btn sm primary" data-sc="atender" data-id="${esc(l.id)}">Atender</button></td></tr>`; }).join('')}</tbody></table></div>${L.length > MAX ? `<p class="muted small">Mostrando os ${MAX} de maior nota entre ${L.length}. Use os filtros ou a busca.</p>` : ''}`
+      ${L.length ? `<div class="mt-tab sc-tab"><table><thead><tr><th>Empresa</th><th>Etapa</th><th>Temperatura</th><th>Idioma</th><th>Origem</th><th>Próxima ação</th><th></th></tr></thead><tbody>${linhas.map((l) => { const n = A.nota(l); return `<tr><td><b>${esc(l.nome)}</b><div class="muted small">${esc([l.categoria, l.cidade].filter(Boolean).join(' · '))}${l._soRobo ? ' · só no robô' : ''}</div></td><td class="small">${esc(nomeEt(A.etapaDe(l)))}</td><td>${tempTag(n)}</td><td class="small">${esc(IDIOMAS[A.idiomaDe(l)])}</td><td class="small">${esc(ORIGENS[A.origemDe(l)] || A.origemDe(l))}</td><td class="small">${esc(l.cc?.ultimaRec?.proximaAcao || l.proximaAcao || '—')}</td><td><button class="btn sm primary" data-sc="atender" data-id="${esc(l.id)}">Atender</button></td></tr>`; }).join('')}</tbody></table></div>${L.length > MAX ? `<p class="muted small">Mostrando os ${MAX} de maior nota entre ${L.length}. Use os filtros ou a busca.</p>` : ''}`
         : vazio(L0.length ? 'Nenhum lead nesse filtro.' : 'Nenhum lead no CRM deste navegador e o robô não respondeu. Busque leads ou ligue o robô.')}`;
   }
 
@@ -292,7 +295,7 @@
             <div class="row actions"><button class="btn" type="submit" ${crm ? '' : 'disabled'}>Salvar dossiê</button></div></form>
           ${perg ? `<div class="sc-perg"><b>Descoberta de orçamento</b> (uma pergunta por vez)<p>${esc(perg.texto)}</p><div class="sc-acts"><button class="btn sm" data-sc="copiar-perg">Copiar pergunta</button><button class="btn sm" data-sc="perg-feita" data-perg="${esc(perg.id)}" ${crm ? '' : 'disabled'}>Já perguntei</button></div></div>` : '<p class="small muted">Orçamento: as 4 perguntas já foram respondidas ou feitas.</p>'}
         </section>
-        <section class="ws-box"><h4>Nota ${n.nota.toLocaleString('pt-BR')}/10 · ${esc(n.temperatura)} · confiança ${esc(n.confianca)}</h4><p class="small muted">${esc(n.justificativa)}</p>
+        <section class="ws-box"><h4>${esc(TEMP_NOME[n.temperatura] || n.temperatura)} · confiança ${esc(n.confianca)}</h4><p class="small muted">${esc(n.justificativa)}</p>
           <table class="sc-notas"><tbody>${n.parciais.map((p) => `<tr><th>${esc(p.nome)}</th><td><b>${p.nota == null ? '—' : p.nota}</b></td><td class="small">${esc(p.justificativa)}${p.evidencia ? `<div class="muted">“${esc(p.evidencia)}”</div>` : ''}</td></tr>`).join('')}</tbody></table>
           <h5>Pacote recomendado</h5><p><b>${esc(pacote.nome)}</b> (${esc(pacote.base)}) · ${esc(pacote.preco != null ? A.fmtMoeda(pacote.preco, pacote.moeda) : 'a confirmar')}</p><p class="small muted">${esc(pacote.motivo)}</p>${pacote.avisos.length ? `<ul class="sc-avisos">${pacote.avisos.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
           <details><summary class="small">Tabela usada</summary><ul class="cc-ul">${pacote.tabela.map((p) => `<li>${esc(p.nome)} (${esc(p.base)}): ${esc(p.preco != null ? A.fmtMoeda(p.preco, p.moeda) : 'a confirmar')} · ${esc(p.nota)}${p.validado ? '' : ' · não validado'}</li>`).join('')}</ul></details>
@@ -497,7 +500,7 @@
   function candidatosRodada() {
     const pend = Object.values(CRM()).filter((l) => l && l.id && A.ehBrasil(l) && A.podeContatar(l) && !l.cc?.audioEnviadoEm && l.cc?.roteiro?.texto && A.ordem(A.etapaDe(l)) <= A.ordem('audio_pendente'))
       .sort((a, b) => A.nota(b).nota - A.nota(a).nota);
-    const ls = [...todos(), ...daBusca()], porId = new Map(ls.map((l) => [l.id, l]));
+    const ls = semTocados([...todos(), ...daBusca()]), porId = new Map(ls.map((l) => [l.id, l]));
     const cards = A.oportunidadesNovas(ls, { opts: optsPreco }).filter((c) => A.ehBrasil(porId.get(c.id)));
     return { pend, cards };
   }
@@ -723,5 +726,7 @@
   });
 
   window.addEventListener('lv:sync', () => pintar());
-  window.Atendimento = { render, ir, atender, _logica: A };
+  /* usados pela área Campanhas (js/operacao.js): o mesmo registro de áudio, a mesma fila do robô e o mesmo roteiro */
+  function registrar(id) { const lc = trazerParaCRM(id); if (lc) registrarAudio(lc); return lc; }
+  window.Atendimento = { render, ir, atender, _logica: A, registrar, trazerParaCRM, trocarEtapa, garantirV2, cfg, salvarCfg, drenarFila, filaRobo };
 })();

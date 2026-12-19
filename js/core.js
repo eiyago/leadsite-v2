@@ -129,7 +129,14 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
   /* ---------- armazenamento ---------- */
   const K_CFG = 'lv2_config', K_CRM = 'lv2_crm', K_LAST = 'lv2_last';
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  /* gravação segura: navegador cheio → apaga o cache de buscas (lv_busca_*) e tenta de novo; nunca derruba a tela */
+  const write = (k, v) => {
+    const t = JSON.stringify(v);
+    try { localStorage.setItem(k, t); return true; } catch (e) {
+      try { for (let i = localStorage.length - 1; i >= 0; i--) { const c = localStorage.key(i); if (c && c.startsWith('lv_busca_')) localStorage.removeItem(c); } localStorage.setItem(k, t); return true; }
+      catch (e2) { console.warn('sem espaço para gravar', k); if (typeof toast === 'function') toast('Navegador sem espaço: não deu para salvar'); return false; }
+    }
+  };
 
   const loadConfig = () => ({ ...DEFAULT_CONFIG, ...read(K_CFG, {}) });
   const saveConfig = (c) => write(K_CFG, c);
@@ -218,6 +225,22 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
       if (ehCota(e.message)) { const err = new Error(COTA_MSG); err.cota = true; err.detalhe = e.message; throw err; }
       throw e;
     }
+  }
+
+  /* busca pelo robô do PC (POST /places/buscar, chave do bot/.env; a chave nunca passa pelo navegador). Mesmo cache de 3 dias; vazio não é guardado */
+  async function searchPlacesRobo({ base, query, max = 20, onPage }) {
+    const k = cacheKey(query, max);
+    try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c && c.p?.length && Date.now() - c.em < 3 * 864e5) { onPage && onPage(c.p.length); return c.p; } } catch (e) {}
+    const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 45000);
+    let r, j;
+    try { r = await fetch(String(base).replace(/\/$/, '') + '/places/buscar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query, max }), signal: ac.signal }); j = await r.json().catch(() => ({})); }
+    catch (e) { const err = new Error(e.name === 'AbortError' ? 'A busca não respondeu. Tente de novo.' : 'robô fora do ar'); err.semRobo = e.name !== 'AbortError'; throw err; }
+    finally { clearTimeout(tm); }
+    if (r.status === 404) { const err = new Error('robô sem a rota de busca'); err.semRobo = true; throw err; }
+    if (!j.ok) { const err = new Error(j.erro || 'A busca não respondeu. Tente de novo.'); if (j.cota) err.cota = true; throw err; }
+    const p = j.places || []; onPage && onPage(p.length);
+    if (p.length) { try { localStorage.setItem(k, JSON.stringify({ em: Date.now(), p })); } catch (e) {} }
+    return p;
   }
 
   async function searchPlacesApi({ apiKey, query, max = 20, onPage }) {
@@ -425,7 +448,7 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
 
   return {
     STAGES, TEMPLATES, OBJECOES, loadConfig, saveConfig, loadCRM, saveCRM, loadLast, saveLast,
-    esc, money, now, phoneInfo, score, normalize, searchPlaces, demoPlaces,
+    esc, money, now, phoneInfo, score, normalize, searchPlaces, searchPlacesRobo, demoPlaces,
     message, render, vars, waLink, demoLink, packedLink, linkFor, prepare, officialLink, siteKey, enrich, siteData, autoTemplate, webhook, csv, download,
   };
 })();
