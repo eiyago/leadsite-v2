@@ -1,6 +1,6 @@
 'use strict';
 /* LeadSite V2 — moldura do painel: busca geral, avisos, período, resumo do CRM e nomes do trilho.
-   Só lê o que já existe (CRM do app e números dos robôs em window.VX). Usa do app.js: S, $, $$, esc, openDrawer, isDue. */
+   Só lê o que já existe (CRM do app e números dos robôs em window.VX). Usa do app.js: S, $, $$, esc, isDue; o lead abre na tela #/lead/<id>. */
 (function () {
   const busca = $('#buscaGeral'), achados = $('#achados'), avisos = $('#avisos'), resumo = $('#resumo'), conta = $('#conta');
   const limpa = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -10,13 +10,14 @@
 
   /* ---------------- busca: telas, regiões, cidades e empresas do CRM ---------------- */
   let acoes = [], foco = -1;
+  const abrirLead = (l) => { S.leadDe = 'clientes'; irPara('#/lead/' + encodeURIComponent(l.id)); };
   function procurar() {
     const q = limpa(busca.value.trim()); acoes = []; foco = -1;
     if (!q) { achados.hidden = true; busca.setAttribute('aria-expanded', 'false'); return; }
     const grupos = []; const bate = (t) => limpa(t).includes(q);
     const por = (nome, itens) => { if (itens.length) grupos.push([nome, itens]); };
     const ls = leads().filter((l) => bate([l.nome, l.cidade, l.categoria, l.bairro].join(' '))); ls.sort((a, b) => limpa(b.nome).startsWith(q) - limpa(a.nome).startsWith(q));
-    por(`Empresas no CRM${ls.length > 8 ? ` · 8 de ${ls.length}` : ''}`, ls.slice(0, 8).map((l) => ({ t: l.nome, s: [l.categoria, l.cidade].filter(Boolean).join(' · '), f: () => openDrawer(l.id, ls.map((x) => x.id)) })));
+    por(`Empresas no CRM${ls.length > 8 ? ` · 8 de ${ls.length}` : ''}`, ls.slice(0, 8).map((l) => ({ t: l.nome, s: [l.categoria, l.cidade].filter(Boolean).join(' · '), f: () => abrirLead(l) })));
     const VX = window.VX, d = VX?.dados;
     por('Regiões', (VX?.REGIOES || []).filter((r) => bate(r.nome)).map((r) => ({ t: r.nome, s: 'abrir no mapa', f: () => naVisao(() => VX.irRegiao(r.id)) })));
     por('Cidades', (d?.cidades || []).filter((c) => bate(c.cidade)).slice(0, 6).map((c) => ({ t: c.cidade, s: `${Number(c.encontradas).toLocaleString('pt-BR')} empresas encontradas`, f: () => naVisao(() => VX.irCidade(c.cidade)) })));
@@ -58,7 +59,7 @@
   });
   avisos.addEventListener('click', (e) => {
     const b = e.target.closest('[data-nome],a'); if (!b) return; avisos.hidden = true; $('#sino').setAttribute('aria-expanded', 'false'); if (!b.dataset.nome) return;
-    const l = leads().find((x) => limpa(x.nome) === limpa(b.dataset.nome)); if (l) openDrawer(l.id, [l.id]); else irPara('#/pipeline');
+    const l = leads().find((x) => limpa(x.nome) === limpa(b.dataset.nome)); if (l) abrirLead(l); else irPara('#/pipeline');
   });
 
   /* ---------------- resumo do CRM e estado dos robôs ---------------- */

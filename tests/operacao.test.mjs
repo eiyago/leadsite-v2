@@ -87,7 +87,19 @@ t('marcar cliente exige confirmação', () => {
 });
 t('resultados da resposta mapeiam para status (Não respondeu não muda)', () => {
   const m = Object.fromEntries(St.RESULTADOS.map((r) => [r.id, r.status]));
-  assert.equal(m.nao_respondeu, null); assert.equal(m.info, 'interessado'); assert.equal(m.previa, 'previa'); assert.equal(m.sem_interesse, 'sem_interesse');
+  assert.equal(m.nao_respondeu, null); assert.equal(m.info, 'interessado'); assert.equal(m.previa, 'interessado', 'pediu a prévia: ainda não foi enviada'); assert.equal(m.sem_interesse, 'sem_interesse');
+});
+t('os 9 status, com os nomes combinados', () => assert.equal(St.LISTA.map((s) => s.nome).join(), 'Novo,Primeiro contato realizado,Respondeu,Interessado,Prévia enviada,Proposta enviada,Cliente,Sem interesse,Não contatar'));
+t('ficha: próxima ação, respostas e histórico só com o que está registrado', () => {
+  assert.equal(St.proximaAcao(lead()).texto, 'Enviar o 1º áudio');
+  const l = lead({ primeiroAudioEm: '2026-12-18T12:00:00Z', status: 'interessado', statusHist: [{ de: 'contatado', para: 'interessado', em: '2026-12-18T13:00:01Z' }], eventos: [{ tipo: 'roteiro_copiado', em: '2026-12-18T11:00:00Z' }, { tipo: 'resposta', resultado: 'previa', em: '2026-12-18T13:00:00Z' }], conversa: [{ papel: 'eu', texto: 'oi', em: '2026-12-18T12:01:00Z' }, { papel: 'cliente', texto: 'quero ver', em: '2026-12-18T12:30:00Z' }] });
+  assert.equal(St.proximaAcao(l).texto, 'Preparar e enviar a prévia');
+  assert.equal(St.proximaAcao({ ...l, cc: { proximaAcao: 'Ligar', proximaAcaoEm: '2026-12-20' } }).texto, 'Ligar');
+  assert.equal(St.proximaAcao({ ...l, naoContatar: true, proximaAcao: 'Ligar' }).texto, 'Não enviar mensagens');
+  assert.equal(St.respostas(l).map((x) => x.texto).join(), 'Prévia solicitada,quero ver');
+  const h = St.linhaDoTempo(l).map((x) => x.texto);
+  assert.equal(h[0], 'Situação: Interessado'); assert.ok(h.includes('1º áudio enviado')); assert.ok(!h.some((x) => /copiado/.test(x)));
+  assert.equal(St.linhaDoTempo({}).length, 0); assert.equal(St.respostas(null).length, 0);
 });
 t('contar por status', () => { const c = St.contar([lead(), lead({ id: 'b', primeiroAudioEm: 'x' }), lead({ id: 'c', stage: 'convertido' })]); assert.equal(c.novo, 1); assert.equal(c.contatado, 1); assert.equal(c.cliente, 1); });
 

@@ -9,8 +9,8 @@
     { id: 'contatado', nome: 'Primeiro contato realizado', dica: '1º áudio enviado, aguardando resposta' },
     { id: 'respondeu', nome: 'Respondeu', dica: 'respondeu ao contato' },
     { id: 'interessado', nome: 'Interessado', dica: 'mostrou interesse ou pediu informações' },
-    { id: 'previa', nome: 'Prévia', dica: 'pediu ou recebeu a prévia do site' },
-    { id: 'proposta', nome: 'Proposta', dica: 'proposta, negociação ou aguardando pagamento' },
+    { id: 'previa', nome: 'Prévia enviada', dica: 'recebeu a prévia do site' },
+    { id: 'proposta', nome: 'Proposta enviada', dica: 'proposta, negociação ou aguardando pagamento' },
     { id: 'cliente', nome: 'Cliente', dica: 'venda confirmada' },
     { id: 'sem_interesse', nome: 'Sem interesse', dica: 'não quer agora' },
     { id: 'nao_contatar', nome: 'Não contatar', dica: 'pediu para não ser contatado' },
@@ -61,13 +61,42 @@
     { id: 'interessado', nome: 'Interessado', status: 'interessado' },
     { id: 'sem_interesse', nome: 'Sem interesse', status: 'sem_interesse' },
     { id: 'info', nome: 'Solicitou informações', status: 'interessado' },
-    { id: 'previa', nome: 'Prévia solicitada', status: 'previa' },
+    { id: 'previa', nome: 'Prévia solicitada', status: 'interessado' },
   ];
+  const RES = Object.fromEntries(RESULTADOS.map((x) => [x.id, x.nome]));
+  /* respostas da empresa, da mais nova para a mais antiga: o que foi marcado na tela e o que o robô leu na conversa */
+  function respostas(l) {
+    const a = (l?.eventos || []).filter((x) => x.tipo === 'resposta').map((x) => ({ em: x.em, texto: RES[x.resultado] || 'Resposta', de: 'marcado por você' }));
+    const b = (l?.conversa || []).filter((m) => m.papel !== 'eu' && m.texto).map((m) => ({ em: m.em, texto: String(m.texto), de: m.papel === 'auto' ? 'resposta automática' : 'conversa do robô' }));
+    return [...a, ...b].sort((x, y) => String(y.em || '').localeCompare(String(x.em || '')));
+  }
+  /* uma próxima ação por lead: a anotada na ficha vale primeiro; senão sai da situação */
+  function proximaAcao(l) {
+    const s = statusDe(l), anot = s !== 'nao_contatar' && (l?.cc?.proximaAcao || l?.proximaAcao);
+    if (anot) return { texto: String(anot), em: l.cc?.proximaAcao ? l.cc.proximaAcaoEm || null : l.proximaAcaoEm || null };
+    const ult = [...(l?.eventos || [])].reverse().find((x) => x.tipo === 'resposta')?.resultado;
+    const T = { novo: 'Enviar o 1º áudio', contatado: 'Aguardar a resposta, sem segunda mensagem', respondeu: 'Continuar a conversa',
+      interessado: ult === 'info' ? 'Enviar as informações pedidas' : ult === 'previa' ? 'Preparar e enviar a prévia' : 'Preparar a prévia do site', previa: 'Perguntar o que mudaria na prévia',
+      proposta: 'Acompanhar a decisão sobre a proposta', cliente: 'Cuidar da entrega do site', sem_interesse: 'Nada a fazer', nao_contatar: 'Não enviar mensagens' };
+    return { texto: T[s], em: null };
+  }
+  /* histórico único do lead (só o que está registrado), do mais novo para o mais antigo */
+  const EV = { oportunidade: 'Adicionado às Oportunidades', audio_enviado: '1º áudio enviado', enviado_operador: 'Roteiro enviado para o seu WhatsApp', wa_aberto: 'WhatsApp aberto (não conta como contato)' };
+  function linhaDoTempo(l) {
+    const out = [], por = (em, texto, det = '') => { if (em && texto) out.push({ em, texto, det }); };
+    por(l?.createdAt, 'Entrou no CRM');
+    for (const x of l?.eventos || []) if (EV[x.tipo]) por(x.em, EV[x.tipo], x.tipo === 'oportunidade' ? x.origem || '' : '');
+    if (!(l?.eventos || []).some((x) => x.tipo === 'audio_enviado')) por(l?.primeiroAudioEm || l?.cc?.audioEnviadoEm, EV.audio_enviado);
+    if (!l?.primeiroAudioEm && !l?.cc?.audioEnviadoEm) por(l?.abordadoEm, 'Primeiro contato registrado');
+    for (const x of respostas(l)) por(x.em, x.de === 'marcado por você' ? 'Resposta: ' + x.texto : x.de === 'resposta automática' ? 'Resposta automática' : 'Respondeu', x.de === 'marcado por você' ? '' : x.texto);
+    for (const x of l?.statusHist || []) if (x.de !== x.para) por(x.em, 'Situação: ' + nome(x.para));
+    return out.sort((a, b) => String(b.em).localeCompare(String(a.em)));
+  }
   /* contagem por status (Início e Clientes) */
   function contar(leads) {
     const c = Object.fromEntries(IDS.map((i) => [i, 0]));
     for (const l of leads || []) if (l && l.id) c[statusDe(l)]++;
     return c;
   }
-  raiz.Status = { LISTA, IDS, nome, forca, derivado, statusDe, marcar, STAGE, RESULTADOS, contar };
+  raiz.Status = { LISTA, IDS, nome, forca, derivado, statusDe, marcar, STAGE, RESULTADOS, contar, respostas, proximaAcao, linhaDoTempo };
 })(typeof window !== 'undefined' ? window : globalThis);

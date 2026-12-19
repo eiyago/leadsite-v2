@@ -225,6 +225,24 @@
       <p class="op-mut op-rodape">Ferramentas completas: <a href="#/atendimento">Atendimento completo e conversas do robô</a></p></div>`;
   }
 
+  /* ficha de acompanhamento: origem, 1º áudio, respostas, próxima ação, situação e histórico */
+  function origemDe(l) {
+    const nm = l.campanhaId && campST().campanhas.find((c) => c.id === l.campanhaId)?.nome; if (l.campanhaOrigem || nm) return l.campanhaOrigem || nm;
+    const ev = (l.eventos || []).find((x) => x.tipo === 'audio_enviado' && /^c\d{8}$/.test(x.campanhaId || ''));
+    return ev ? `Rodadas de ${ev.campanhaId.slice(7)}/${ev.campanhaId.slice(5, 7)}` : l.fonte === 'fila_audio' ? 'Fila do áudio do robô' : 'não registrada';
+  }
+  function fichaAcomp(l) {
+    const st = St.statusDe(l), rs = St.respostas(l), pa = St.proximaAcao(l), tl = St.linhaDoTempo(l), em = enviado(l);
+    const op = St.LISTA.filter((s) => s.id === st || !['novo', 'cliente'].includes(s.id));
+    return `<section class="vx-glass op-bloco op-ficha"><header><h2>Acompanhamento</h2></header>
+      <dl class="op-fd"><div class="op-fp"><dt>Próxima ação</dt><dd>${e(pa.texto)}${pa.em ? ` · ${e(String(pa.em).slice(0, 10).split('-').reverse().slice(0, 2).join('/'))}` : ''}</dd></div>
+        <div><dt>1º áudio</dt><dd>${em ? e(quando(em)) : st === 'novo' ? 'ainda não enviado' : l.abordadoEm ? `sem áudio · 1º contato ${e(quando(l.abordadoEm))}` : 'sem registro'}</dd></div><div><dt>Campanha de origem</dt><dd>${e(origemDe(l))}</dd></div>
+        <div><dt>Respostas</dt><dd>${rs.length ? `${rs.length} · última ${e(quando(rs[0].em))}` : 'nenhuma'}</dd></div></dl>
+      ${st === 'novo' ? '' : `<label class="op-sit">Situação<select data-op-sit aria-label="Mudar situação">${op.map((s) => `<option value="${s.id}" ${s.id === st ? 'selected' : ''}>${e(s.nome)}</option>`).join('')}</select><small>Venda: registre na Ficha completa, com o valor.</small></label>`}
+      ${rs.length ? `<h3>Respostas</h3><ul class="op-resps">${rs.slice(0, 5).map((x) => `<li><p>${e(x.texto)}</p><small>${e(quando(x.em))} · ${e(x.de)}</small></li>`).join('')}</ul>` : ''}
+      <details class="op-mais" data-aberto="hist" ${ABERTO.hist ? 'open' : ''}><summary>Histórico (${tl.length})</summary>${tl.length ? `<ol class="op-tl">${tl.slice(0, 60).map((x) => `<li><time>${e(quando(x.em))}</time><span>${e(x.texto)}${x.det ? `<small>${e(x.det.slice(0, 160))}</small>` : ''}</span></li>`).join('')}</ol>` : vazio('Nada registrado ainda.')}</details></section>`;
+  }
+
   const ABERTO = {}; // <details> que a pessoa abriu continuam abertos quando a tela redesenha
   let UIL = { id: null, resp: false };
   function renderLead(el, id) {
@@ -261,6 +279,7 @@
         : st !== 'novo' ? `<h2>${e(St.nome(st))}</h2>${resultados}`
         : `<h2>Você enviou o primeiro áudio?</h2><div class="op-sn"><button class="btn op-btn op-sim" data-op="enviei" ${A().podeContatar(l) ? '' : 'disabled'}>SIM, ENVIEI</button><button class="btn op-btn" data-op="ainda-nao">AINDA NÃO</button></div>`}
       </section></div></div>
+      ${fichaAcomp(l)}
       <div class="op-acts">${prox ? `<a class="btn op-btn ${em ? 'primary' : ''}" href="#/lead/${encodeURIComponent(prox.id)}" data-de="oportunidades"><span class="op-corta">Próximo: ${e(prox.nome)}</span>${seta}</a>` : ''}<button class="vx-link" data-op="ficha">Ficha completa (Atendimento)</button></div></div>`;
   }
 
@@ -277,7 +296,7 @@
     el.innerHTML = `<div class="op">${cabeca('Clientes', 'Todo lead que já recebeu contato, por situação. Toque para abrir.')}
       <div class="vx-seg op-filtros" role="group" aria-label="Filtrar por situação">${FILTROS.map(([k, nm]) => `<button class="${UIC.f === k ? 'on' : ''}" data-op="filtro" data-f="${k}" aria-pressed="${UIC.f === k}">${e(nm)} <b>${n(k)}</b></button>`).join('')}</div>
       <input class="op-busca" type="search" placeholder="Procurar por nome, cidade ou telefone" value="${e(UIC.busca)}" data-op-in="busca" aria-label="Procurar cliente">
-      ${lista.length ? `<section class="vx-glass op-bloco"><ol class="op-lista">${lista.slice(0, 300).map((l) => `<li>${linha(l, { de: 'clientes', l2: e(cidadeUF(l)) + (enviado(l) ? ' · 1º áudio ' + e(quando(enviado(l))) : ''), fim: `<span class="op-selos">${chipStatus(l)}${seloTicket(l)}</span>` })}</li>`).join('')}</ol></section>${lista.length > 300 ? '<p class="op-mut">Mostrando 300.</p>' : ''}` : vazio('Nenhum lead nesta situação.')}
+      ${lista.length ? `<section class="vx-glass op-bloco"><ol class="op-lista">${lista.slice(0, 300).map((l) => `<li>${linha(l, { de: 'clientes', l2: e(cidadeUF(l)) + (enviado(l) ? ' · 1º áudio ' + e(quando(enviado(l))) : ''), motivo: St.proximaAcao(l).texto, fim: `<span class="op-selos">${chipStatus(l)}${seloTicket(l)}</span>` })}</li>`).join('')}</ol></section>${lista.length > 300 ? '<p class="op-mut">Mostrando 300.</p>' : ''}` : vazio('Nenhum lead nesta situação.')}
       <p class="op-mut op-rodape">Quadro antigo: <a href="#/pipeline">Pipeline</a></p></div>`;
   }
 
@@ -374,7 +393,7 @@
   /* auto = redesenho de fundo (robô, nuvem): não mexe na tela enquanto a pessoa digita nela */
   function pintar(auto) {
     const { v, p } = atual;
-    if (auto === true && document.activeElement?.matches?.('.op input, #opCfg input')) return;
+    if (auto === true && document.activeElement?.matches?.('.op input, .op select, #opCfg input')) return;
     try {
       if (v === 'config') return renderConfig();
       const el = document.getElementById(VIEW[v]); if (!el || el.hidden) return;
@@ -386,10 +405,17 @@
     if (v === 'clientes' && p) UIC.f = p;
     atual = { v, p }; pintar(); lerRobo(false);
   }
+  function onChange(ev) {
+    const x = ev.target.closest('[data-op-sit]'), l = x && UIL.id ? crm()[UIL.id] : null; if (!l) return;
+    const m = St.marcar(l, x.value, { motivo: 'Mudado na tela do lead' });
+    if (!m.ok) { aviso(m.motivo); return pintar(); }
+    Object.assign(l, m.patch); if (['respondeu', 'interessado', 'previa', 'proposta'].includes(x.value)) l.respondeuEm ||= agoraISO();
+    salvar(); aviso('Situação: ' + St.nome(x.value)); pintar();
+  }
   let ligado = false;
   function ligar() {
     if (ligado) return; ligado = true;
-    document.addEventListener('click', onClick); document.addEventListener('submit', onSubmit); document.addEventListener('input', onInput);
+    document.addEventListener('click', onClick); document.addEventListener('submit', onSubmit); document.addEventListener('input', onInput); document.addEventListener('change', onChange);
     document.addEventListener('toggle', (ev) => { const k = ev.target.dataset?.aberto; if (k) ABERTO[k] = ev.target.open; }, true);
     window.addEventListener('lv:sync', () => { sujo++; if (atual.v && atual.v !== 'config') pintar(true); });
     setInterval(() => { if (!document.hidden && ['inicio', 'oportunidades', 'lead', 'clientes'].includes(atual.v)) lerRobo(false); }, 120e3);
