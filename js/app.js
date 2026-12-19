@@ -46,14 +46,16 @@ function renderKpis() {
 
 /* ---------------- rotas ---------------- */
 function route() {
-  const v = (location.hash.match(/#\/(\w+)/) || [])[1] || 'inicio';
+  /* Início = a visão geral de antes (lucro e mapa, js/visao.js), sem mudança; #/inicio é só um apelido dela */
+  if (/^#\/inicio\b/.test(location.hash)) { location.replace('#/visao'); return; }
+  const v = (location.hash.match(/#\/(\w+)/) || [])[1] || 'visao';
   window.Projetos?.aoRotear(v); // painel dividido em projetos (js/projetos.js)
   S.mercado = v === 'en' || v === 'es' ? v : 'br';
   /* 4 áreas (js/operacao.js): Início, Buscar leads, Oportunidades (1º áudio), Clientes; o Campaign Center de anúncios fica em #/anuncios (Mais ferramentas) */
   const TELA = { inicio: 'inicio', oportunidades: 'audio', lead: 'lead', clientes: 'clientes', anuncios: 'campanhas' };
   const tela = S.mercado !== 'br' ? 'pipeline' : TELA[v] || v;
   $$('.view').forEach((s) => (s.hidden = s.id !== 'view-' + tela));
-  const area = { lead: S.leadDe || 'oportunidades', anuncios: 'config', campanhas: 'config', visao: 'config', projetos: 'config', metas: 'config', pipeline: 'clientes', atendimento: 'oportunidades', en: 'config', es: 'config', gerar: 'config', premium: 'config', motor: 'config', insta: 'config' }[v] || v;
+  const area = { lead: S.leadDe || 'oportunidades', anuncios: 'config', campanhas: 'config', projetos: 'config', metas: 'config', pipeline: 'clientes', atendimento: 'oportunidades', en: 'config', es: 'config', gerar: 'config', premium: 'config', motor: 'config', insta: 'config' }[v] || v;
   $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === area));
   document.dispatchEvent(new CustomEvent('lv:view', { detail: v })); // a visão geral (js/visao.js) escuta
   if (v === 'metas') renderMetas();
@@ -61,7 +63,7 @@ function route() {
   if (v === 'gerar') window.Studio?.render(); // Website Studio (js/studio.js)
   if (v === 'motor') window.Motor?.render(); // Nexo AI Engine (js/motor.js)
   if (v === 'anuncios' || v === 'campanhas') window.Campanhas?.render(); // Campaign Center (js/campanhas.js), em Configurações › Mais ferramentas
-  if (['inicio', 'oportunidades', 'lead', 'clientes', 'config'].includes(v)) window.Operacao?.render(v, decodeURIComponent(location.hash.split('/')[2] || ''));
+  if (['oportunidades', 'lead', 'clientes', 'config'].includes(v)) window.Operacao?.render(v, decodeURIComponent(location.hash.split('/')[2] || ''));
   if (v === 'atendimento') window.Atendimento?.render(); // Sales Command Center (js/atendimento.js)
   if (v === 'premium') { window.Premium?.render(); window.BibPainel?.render(); } // Lead Site Premium (js/premium.js) + biblioteca de prévias (js/bib-painel.js)
   if (tela === 'pipeline') { if (S.roboTxt) $('#roboStatus').textContent = S.roboTxt[S.mercado] || ''; renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
