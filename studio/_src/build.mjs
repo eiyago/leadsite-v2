@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { T, SITE, LANGS } from './content.mjs';
 import { PROJECTS, CATS } from './projects.mjs';
-import { Q, SAY, EXAMPLE } from './quiz.mjs';
+import { Q, SAY, EXAMPLE, SIDES } from './quiz.mjs';
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(SRC, '..');
@@ -24,6 +24,7 @@ const I = {
   plus: ic('<path d="M12 5v14M5 12h14"/>', 'ic-plus'),
   close: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
   menu: ic('<path d="M4 8h16M4 16h16"/>'),
+  back: ic('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
 };
 /* abertura: faixas de fotos dos modelos e projetos que se alternam nas telas */
 const PHOTOS = ['pizza-3 kf-lavajato flores-1 autoel-3 petshop-1 agro-3 rest-3 kf-neuro', 'lanche-3 salao-1 kf-agro buffet-2 lavajato-1 manicure-3 kf-fracture pizza-1'].map((x) => x.split(' '));
@@ -85,7 +86,7 @@ function page(lang) {
       ptypes: Object.fromEntries(t.form.ptypes), hasSite: Object.fromEntries(t.form.hasSiteOpts), budgets: Object.fromEntries(t.form.budgets) },
     consent: t.consent, close: t.nav.close,
     show: SHOW.map((id) => ({ s: '{A}img/' + shot(id, 'd-sm'), d: '{A}img/' + shot(id, 'd'), m: '{A}img/' + shot(id, 'm') })),
-    quiz: { ...q, say: SAY[lang], why: q.why.talk, material: undefined, notes: undefined, caveat: undefined, thumbs: Object.fromEntries(['autoridade', 'contatos', 'vender', 'integrar'].map((k) => [k, `{A}img/quiz/${k}.webp`])), examples: Object.fromEntries(Object.entries(EXAMPLE).map(([k, id]) => [k, demo(PROJECTS.find((p) => p.id === id)).replace('&amp;', '&')])) },
+    quiz: { ...q, say: SAY[lang], sides: SIDES, mids: EXAMPLE, phones: Object.fromEntries([...new Set([...Object.values(EXAMPLE), ...Object.values(SIDES).flat()])].map((id) => [id, '{A}img/' + shot(id, 'm')])), why: q.why.talk, material: undefined, notes: undefined, caveat: undefined, thumbs: Object.fromEntries(['autoridade', 'contatos', 'vender', 'integrar'].map((k) => [k, `{A}img/quiz/${k}.webp`])), examples: Object.fromEntries(Object.entries(EXAMPLE).map(([k, id]) => [k, demo(PROJECTS.find((p) => p.id === id)).replace('&amp;', '&')])) },
   };
 
   const sel = (name, label, opts, { req = true, ac = '' } = {}) => `<div class="fld"><label for="f-${name}">${esc(label)}</label><select class="in" id="f-${name}" name="${name}"${req ? ' required' : ''}${ac ? ` autocomplete="${ac}"` : ''}><option value="">${esc(t.form.choose)}</option>${opts.map((o) => `<option>${esc(o)}</option>`).join('')}</select><p class="msg" id="f-${name}-e" hidden></p></div>`;
@@ -116,7 +117,7 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
 <link rel="apple-touch-icon" href="{A}img/icon-512.png">
 <link rel="preload" href="{A}fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{A}studio.css?v=${V}">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');if(/[?&]quiz(&|=|$)/.test(location.search))document.documentElement.classList.add('solo')</script>
 <script defer src="${up}config.js?v=${V}"></script>
 <script defer src="{A}studio.js?v=${V}"></script>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
@@ -133,7 +134,8 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
     </nav>
     <div class="nav-end">
       <div class="lang" role="group" aria-label="${esc(t.nav.lang)}">${langLinks('lang-a')}</div>
-      <a class="btn btn-p btn-s nav-cta beat" href="${wa(t.final.waMsg)}" target="_blank" rel="noopener" data-wa="nav">${esc(t.nav.cta)}</a>
+      <a class="btn btn-p btn-s nav-cta beat" href="${wa(t.final.waMsg)}" target="_blank" rel="noopener" data-wa="nav"><span class="cta-l">${esc(t.nav.cta)}</span><span class="cta-s">${esc(SAY[lang].cta)}</span></a>
+      <a class="lnk solo-x" href="./" data-ev="quiz_exit">${esc(SAY[lang].site)}</a>
       <button type="button" class="nav-tog" aria-expanded="false" aria-controls="menu" aria-label="${esc(t.nav.menu)}">${I.menu}</button>
     </div>
   </div>
@@ -188,22 +190,24 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
   <div class="wrap"><div class="qz first">
     <div class="qz-bg" aria-hidden="true"></div>
     <div class="qz-main">
-      <div class="qz-top"><button type="button" class="lnk" data-qz-back hidden>${esc(q.back)}</button><p class="qz-n"></p></div>
-      <div class="qz-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="qz-top"><button type="button" class="lnk" data-qz-back hidden>${I.back}${esc(q.back)}</button><p class="qz-n"></p></div>
+      <div class="qz-bar" aria-hidden="true"><i></i></div>
       <div class="qz-q"></div>
       <div class="qz-r" hidden>
         <h3 class="qz-t" tabindex="-1"></h3>
         <p class="qz-why"></p>
         <a class="btn btn-w btn-x qz-go" data-wa="quiz" data-qz-wa target="_blank" rel="noopener"><span></span>${I.arrow}</a>
         <p class="qz-cav">${esc(SAY[lang].edit)}</p>
+        <div class="qz-has"><h4>${esc(SAY[lang].has)}</h4><ul></ul></div>
         <p class="qz-more"><a class="lnk" data-qz-ex data-ev="quiz_example" target="_blank" rel="noopener">${esc(q.example)}${I.out}</a><button type="button" class="lnk" data-qz-redo>${esc(q.redo)}</button></p>
       </div>
     </div>
     <aside class="qz-plan" aria-label="${esc(q.plan.alt)}">
       <p class="qz-cap"></p>
       <div class="fr"><div class="fr-bar" aria-hidden="true"><i></i><i></i><i></i></div><ol class="qz-map"></ol></div>
+      <div class="qz-show" hidden><div class="qz-ph"></div><p>${esc(SAY[lang].demo)}</p></div>
     </aside>
-  </div></div>
+  </div><p class="solo-f"><a href="${L.privacy}">${esc(t.footer.privacy)}</a></p></div>
 </section>
 
 <section class="sec work" id="portfolio" data-sec="portfolio">

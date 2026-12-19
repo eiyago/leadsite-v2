@@ -216,6 +216,15 @@
   const qz = $('.qz');
   if (qz) {
     const K = I.quiz, box = $('.qz-q', qz), res = $('.qz-r', qz), num = $('.qz-n', qz), qback = $('[data-qz-back]', qz), map = $('.qz-map', qz), cap = $('.qz-cap', qz), bg = $('.qz-bg', qz);
+    /* um desenho por resposta, no mesmo traço dos ícones do site */
+    const ICON = {
+      redes: 'M7 3h10v18H7zM12 14.5l-2.3-2.2a1.5 1.5 0 0 1 2.3-1.9 1.5 1.5 0 0 1 2.3 1.9z', refazer: 'M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5', ok: 'M3 5h18v14H3zM3 9h18M9 14l2 2 4-4', nada: 'M3 3l18 18M10.6 6.2A9 9 0 0 1 21 12a12 12 0 0 1-2.2 2.9M6.6 7.6A12 12 0 0 0 3 12a9.4 9.4 0 0 0 12.6 4.9',
+      um: 'M12 4l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8z', varios: 'M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5', trabalhos: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15.5 9h.01', naosei: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.6 9.5a2.4 2.4 0 1 1 3.4 2.3c-.7.4-1 .9-1 1.7M12 16.5h.01',
+      anuncio: 'M4 10v4h3l8 4V6l-8 4zM18.5 9.5a4 4 0 0 1 0 5M8 14l1 5h2', google: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16 16l5 5', indicacao: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.2M18 14.2a6.5 6.5 0 0 1 3.5 5.8', poucos: 'M5 8h14l1 13H4zM8.5 8a3.5 3.5 0 0 1 7 0', muitos: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+      agenda: 'M4 6h16v15H4zM4 11h16M8 3v5M16 3v5M9 16l2 2 4-4', crm: 'M3 5h18v14H3zM9 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5.8 16a3.3 3.3 0 0 1 6.4 0M15 10h3M15 14h3', area: 'M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2', tudo: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M8 12.3l2.8 2.8L16 9.5', parte: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 3v18M12 8h5M12 12h6M12 16h5',
+      agora: 'M13 3L5 14h6l-1 7 8-11h-6z', meses: 'M4 6h16v15H4zM4 11h16M8 3v5M16 3v5', pesquisa: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16 16l5 5', go: 'M9 6l6 6-6 6', check: 'M5 12.5l4.5 4.5L19 7.5',
+    };
+    const icon = (d, cls) => { const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic ' + cls); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[d] || ICON.um); s.append(p); return s; };
     const CARDS = ['servicos', 'paginas', 'trabalhos', 'catalogo', 'vitrine', 'provas', 'produto', 'integra'];
     const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
     const title = (h, txt) => { h.replaceChildren(...txt.split(' ').flatMap((w, i) => { const s = el('span', 'w', w); s.style.setProperty('--i', i); return i ? [' ', s] : [s]; })); return h; };
@@ -253,26 +262,34 @@
     };
     /* o foco acompanha a troca de pergunta; a página só rola se o início do quiz tiver saído da tela */
     const arrive = (h, move, force) => { if (!move) return; h.focus({ preventScroll: true }); const y = qz.getBoundingClientRect().top; if (force || y < 64 || y > innerHeight * 0.6) qz.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); };
-    const bars = (n) => $$('.qz-bar i', qz).forEach((b, i) => b.classList.toggle('on', i < n));
+    const bars = (n) => $('.qz-bar i', qz).style.setProperty('--p', n / KEYS.length);
+    const show = $('.qz-show', qz), has = $('.qz-has', res);
     function ask5(i, move = true) {
       at = i; lock = false; quiz.result = null;
       const k = KEYS[i], [txt, opts] = question(k), h = title(el('h3'), txt), list = el('div', 'qz-opts' + (k === 'need' ? ' pics' : ''));
       h.tabIndex = -1; h.id = 'qz-h'; list.setAttribute('role', 'group'); list.setAttribute('aria-labelledby', 'qz-h');
       opts.forEach(([v, label], n) => {
-        const b = el('button', 'qz-o'), src = k === 'need' && K.thumbs[v], key = el('span', 'qz-k', String(n + 1));
-        b.type = 'button'; b.dataset.v = v; b.setAttribute('aria-pressed', quiz.a[k] === v); b.style.setProperty('--i', n); key.setAttribute('aria-hidden', 'true');
+        const b = el('button', 'qz-o'), src = k === 'need' && K.thumbs[v];
+        b.type = 'button'; b.dataset.v = v; b.setAttribute('aria-pressed', quiz.a[k] === v); b.style.setProperty('--i', n);
         if (src) { const im = el('img'); im.src = src; im.alt = ''; im.width = im.height = 640; im.loading = 'lazy'; b.classList.add('pic'); b.append(im); }
-        b.append(key, el('span', '', label)); list.append(b);
+        if (!src) b.append(icon(v, 'qz-i')); b.append(el('span', 'qz-l', label), icon(quiz.a[k] === v ? 'check' : 'go', 'qz-c')); list.append(b);
       });
       box.replaceChildren(h, list); box.classList.toggle('qz-in', move);
-      box.hidden = false; res.hidden = true; qz.classList.remove('done', 'making'); qz.classList.toggle('first', i === 0);
+      box.hidden = false; res.hidden = true; show.hidden = true; qz.classList.remove('done', 'making'); qz.classList.toggle('first', i === 0);
       num.textContent = K.step.replace('{n}', i + 1).replace('{t}', KEYS.length); qback.hidden = i === 0;
       bars(i + 1); drawPlan(); arrive(h, move);
     }
     function showResult(move = true) {
       const r = quiz.result = recommend(quiz.a), talk = r.type === 'indefinido', h = $('.qz-t', res), ex = $('[data-qz-ex]', res), go5 = $('[data-qz-wa]', res), msg = quizMessage();
       lock = false;
-      title(h, talk ? K.titleTalk : K.title.replace('{t}', K.types[r.type]));
+      const head = quiz.a.today === 'ok' ? K.titleOk : K.title;
+      title(h, talk ? K.titleTalk : head.replace('{t}', quiz.a.today === 'ok' ? K.okT : K.types[r.type]));
+      /* o formato indicado ganha o dourado do fim dos anúncios */
+      if (!talk) { const from = head.split(' ').findIndex((w) => w.includes('{t}')); $$('.w', h).forEach((s, i) => s.classList.toggle('au', i >= from)); }
+      has.hidden = talk; $('ul', has).replaceChildren(...r.map.map((b) => { const li = el('li'); li.append(icon('check', ''), el('span', '', K.blocks[b])); return li; }));
+      const mid = K.mids[r.type] || 'restaurante', side = K.sides[quiz.a.need].filter((x) => x !== mid);
+      $('.qz-ph', show).replaceChildren(...[side[0], mid, side[1]].map((id) => { const f = el('figure', 'ph'), im = el('img'); im.src = K.phones[id]; im.alt = ''; im.width = 480; im.height = 1039; f.append(im); return f; }));
+      show.hidden = false;
       $('.qz-why', res).textContent = talk ? K.why : K.today[quiz.a.today];
       ex.hidden = talk; if (!talk) ex.href = K.examples[r.type];
       $('span', go5).textContent = talk ? K.talkCta : K.cta;
@@ -296,7 +313,7 @@
       quit = false;
       if (k === 'need' && quiz.a.need !== b.dataset.v) delete quiz.a.detail; // a terceira pergunta depende da primeira
       quiz.a[k] = b.dataset.v; save();
-      $$('.qz-o', box).forEach((o) => o.setAttribute('aria-pressed', o === b));
+      $$('.qz-o', box).forEach((o) => { o.setAttribute('aria-pressed', o === b); $('.qz-c path', o).setAttribute('d', ICON[o === b ? 'check' : 'go']); });
       track('quiz_answer', { question: k, answer: b.dataset.v });
       setTimeout(() => {
         if (at === KEYS.length - 1) return finish();

@@ -7,6 +7,9 @@
 export const THUMB = { autoridade: 'advocacia', contatos: 'lumen', vender: 'aurevon', integrar: 'cargo' };
 export const EXAMPLE = { institucional: 'advocacia', landing: 'lumen', ecommerce: 'aurevon', custom: 'cargo' };
 
+/* celulares do resultado: o do meio é sempre o projeto que o link de exemplo abre; estes completam as laterais */
+export const SIDES = { autoridade: ['clinica', 'vitalis', 'zenith'], contatos: ['zenith', 'restaurante', 'clinica'], vender: ['restaurante', 'lumen', 'bespoke'], integrar: ['clinica', 'zenith', 'lumen'], naosei: ['restaurante', 'clinica', 'lumen'] };
+
 export const Q = {
   pt: {
     link: 'Descobrir a estrutura ideal',
@@ -30,8 +33,8 @@ export const Q = {
       abertura: 'Abertura com a promessa principal', vitrine: 'Vitrine com os destaques', servicos: 'Serviços', paginas: 'Uma página para cada serviço', trabalhos: 'Trabalhos realizados', sobre: 'Sobre a empresa', provas: 'Provas reais', faq: 'Dúvidas frequentes', contato: 'Contato e WhatsApp',
       oferta: 'A oferta e o que está incluído', objecoes: 'Objeções respondidas', catalogo: 'Catálogo', busca: 'Busca e filtros', produto: 'Página de produto', compra: 'Compra e pagamento', entrega: 'Entrega e trocas', agenda: 'Agendamento online', crm: 'Contatos enviados ao CRM', area: 'Área do cliente', integra: 'Integrações entre ferramentas',
     },
-    title: 'O ponto de partida indicado é {t}.',
-    types: { institucional: 'um website institucional', landing: 'uma landing page', ecommerce: 'um e-commerce', custom: 'um projeto personalizado' },
+    title: 'Seu negócio pede {t}.',
+    types: { institucional: 'um site completo', landing: 'uma página de vendas', ecommerce: 'uma loja virtual', custom: 'um projeto sob medida' }, titleOk: 'Seu site atual pode {t}.', okT: 'render mais',
     titleTalk: 'Comece por uma conversa, não por um projeto novo.',
     why: {
       'autoridade': 'Pelo que você respondeu, a prioridade é fazer o visitante entender quem é a sua empresa e por que confiar nela.',
@@ -85,8 +88,8 @@ export const Q = {
       abertura: 'Apertura con la promesa principal', vitrine: 'Vitrina con los destacados', servicos: 'Servicios', paginas: 'Una página para cada servicio', trabalhos: 'Trabajos realizados', sobre: 'Sobre la empresa', provas: 'Pruebas reales', faq: 'Preguntas frecuentes', contato: 'Contacto y WhatsApp',
       oferta: 'La oferta y lo que incluye', objecoes: 'Objeciones respondidas', catalogo: 'Catálogo', busca: 'Búsqueda y filtros', produto: 'Página de producto', compra: 'Compra y pago', entrega: 'Envíos y cambios', agenda: 'Reserva de citas en línea', crm: 'Contactos enviados al CRM', area: 'Área de clientes', integra: 'Integraciones entre herramientas',
     },
-    title: 'El punto de partida indicado es {t}.',
-    types: { institucional: 'un sitio institucional', landing: 'una landing page', ecommerce: 'un e-commerce', custom: 'un proyecto a medida' },
+    title: 'Tu negocio pide {t}.',
+    types: { institucional: 'un sitio institucional', landing: 'una landing page', ecommerce: 'un e-commerce', custom: 'un proyecto a medida' }, titleOk: 'Tu sitio actual puede {t}.', okT: 'rendir más',
     titleTalk: 'Empieza por una conversación, no por un proyecto nuevo.',
     why: {
       'autoridade': 'Por lo que respondiste, la prioridad es que el visitante entienda quién es tu empresa y por qué confiar en ella.',
@@ -140,8 +143,8 @@ export const Q = {
       abertura: 'Opening with the main promise', vitrine: 'Storefront with highlights', servicos: 'Services', paginas: 'One page for each service', trabalhos: 'Completed work', sobre: 'About the company', provas: 'Real proof', faq: 'Frequently asked questions', contato: 'Contact and WhatsApp',
       oferta: 'The offer and what it includes', objecoes: 'Objections answered', catalogo: 'Catalog', busca: 'Search and filters', produto: 'Product page', compra: 'Checkout and payment', entrega: 'Shipping and returns', agenda: 'Online booking', crm: 'Contacts sent to the CRM', area: 'Client area', integra: 'Integrations between tools',
     },
-    title: 'Your suggested starting point is {t}.',
-    types: { institucional: 'a corporate website', landing: 'a landing page', ecommerce: 'an online store', custom: 'a custom project' },
+    title: 'Your business calls for {t}.',
+    types: { institucional: 'a corporate website', landing: 'a landing page', ecommerce: 'an online store', custom: 'a custom project' }, titleOk: 'Your current website could {t}.', okT: 'do more',
     titleTalk: 'Start with a conversation, not a new project.',
     why: {
       'autoridade': 'Based on your answers, the priority is helping visitors understand who you are and why they can trust you.',
@@ -177,7 +180,7 @@ export const Q = {
 /* Mensagem do WhatsApp: cada resposta vira uma frase, e o conjunto precisa soar como alguém escrevendo. */
 export const SAY = {
   pt: {
-    making: 'Montando a sua página', edit: 'Suas respostas já vão escritas na mensagem.',
+    making: 'Montando a sua página', has: 'O que a sua página teria', demo: 'Demonstração', cta: 'Prévia gratuita', site: 'Ver o site da Nexo', edit: 'Suas respostas já vão escritas na mensagem.',
     hi: 'Olá, Nexo! Fiz o quiz no site de vocês.',
     need: { autoridade: 'Quero que minha empresa transmita mais confiança.', contatos: 'Quero receber mais pedidos de orçamento.', vender: 'Quero vender online.', integrar: 'Quero organizar meu atendimento e meus processos.', naosei: 'Ainda não sei bem por onde começar.' },
     detail: {
@@ -193,7 +196,7 @@ export const SAY = {
     askTalk: 'O quiz sugeriu conversar antes de definir o projeto. Podem me dizer o que vale a pena melhorar?',
   },
   es: {
-    making: 'Armando tu página', edit: 'Tus respuestas ya van escritas en el mensaje.',
+    making: 'Armando tu página', has: 'Lo que tendría tu página', demo: 'Demostración', cta: 'Vista previa gratis', site: 'Ver el sitio de Nexo', edit: 'Tus respuestas ya van escritas en el mensaje.',
     hi: '¡Hola, Nexo! Hice el quiz en su sitio.',
     need: { autoridade: 'Quiero que mi empresa transmita más confianza.', contatos: 'Quiero recibir más pedidos de presupuesto.', vender: 'Quiero vender en línea.', integrar: 'Quiero organizar mi atención y mis procesos.', naosei: 'Todavía no sé bien por dónde empezar.' },
     detail: {
@@ -209,7 +212,7 @@ export const SAY = {
     askTalk: 'El quiz sugirió conversar antes de definir el proyecto. ¿Me pueden decir qué conviene mejorar?',
   },
   en: {
-    making: 'Putting your page together', edit: 'Your answers are already written in the message.',
+    making: 'Putting your page together', has: 'What your page would have', demo: 'Demo', cta: 'Free preview', site: 'See the Nexo website', edit: 'Your answers are already written in the message.',
     hi: 'Hi, Nexo! I took the quiz on your website.',
     need: { autoridade: 'I want my business to look more trustworthy.', contatos: 'I want to get more quote requests.', vender: 'I want to sell online.', integrar: 'I want to organize my customer service and processes.', naosei: 'I’m not sure where to start yet.' },
     detail: {

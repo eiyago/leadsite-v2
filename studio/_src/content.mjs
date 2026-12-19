@@ -8,7 +8,7 @@ export const SITE = {
   email: 'nexodigitall.web@gmail.com',
   instagram: { pt: 'nexo.digitallbr', es: 'nexo.digitalles', en: 'nexo.digitalen' },
   googleVerification: '', // código da tag do Google Search Console
-  updated: '2026-12-18',
+  updated: '2026-12-19',
 };
 
 export const LANGS = {
