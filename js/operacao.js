@@ -42,7 +42,7 @@
     if (!OP.erro) AT()?.drenarFila?.(); // leads que ficaram aguardando o robô
     /* lista de hoje montada antes de a fila do áudio chegar: monta de novo com ela (quem já recebeu áudio não volta) */
     const p = campST().plano; if (p && p.dia === hoje() && !p.filaEm && OP.fila?.leads?.length) planoNovo();
-    pintar(true);
+    pintar(true); window.dispatchEvent(new Event('lv:historico'));
   }
   /* índice do histórico (recalcula quando o CRM ou a leitura do robô mudam) */
   let sujo = 0, cache = { k: '', idx: null };
@@ -101,10 +101,11 @@
     const pend = Object.values(C).filter((l) => okBR(l) && l.cc?.roteiro?.texto).sort((a, b) => A().nota(b).nota - A().nota(a).nota);
     const fila = (OP.fila?.leads || []).map((f) => C[f.id] || f).filter(okBR)
       .sort((a, b) => (ORD_T[temp(a)] ?? 3) - (ORD_T[temp(b)] ?? 3) || (Number(b.reviews) || 0) - (Number(a.reviews) || 0));
-    const busca = ((typeof S !== 'undefined' && S.results) || []).filter((r) => r && r.id && !C[r.id]).map((r) => ({ ...r, mercado: r.mercado || 'br' }));
+    const escolhidos = Object.values(C).filter((l) => l.oportunidadeEm && okBR(l)).sort((a, b) => String(a.oportunidadeEm).localeCompare(String(b.oportunidadeEm))); // "Adicionar às Oportunidades"
+    const busca = ((typeof S !== 'undefined' && S.results) || []).filter((r) => r && r.id && !C[r.id] && !String(r.id).startsWith('demo_')).map((r) => ({ ...r, mercado: r.mercado || 'br' }));
     const pool = [...Object.values(C), ...busca].filter(okBR), porId = new Map(pool.map((l) => [l.id, l]));
     const cards = A().oportunidadesNovas(pool).map((c) => porId.get(c.id)).filter(Boolean);
-    return { pend, fila, cards };
+    return { pend, escolhidos, fila, cards };
   }
   function trazer(l, fonte) {
     if (crm()[l.id]) return crm()[l.id];
@@ -113,18 +114,21 @@
     const n = addToCRM({ ...rest, mercado: 'br', fonte: fonte || rest.fonte }, 'base', true);
     return n;
   }
-  function planoNovo() {
-    const c = { ...(A().configInicial()), ...(AT()?.cfg?.() || {}) }, { pend, fila, cards } = candidatos();
-    const origem = new Map([...cards.map((l) => [l.id, 'oportunidade']), ...fila.map((l) => [l.id, 'fila']), ...pend.map((l) => [l.id, 'roteiro'])]);
-    const p = A().montarRodadas(pend, [...fila, ...cards], { horarios: c.rodadas, porRodada: c.porRodada, dia: hoje() });
-    const todos = [...pend, ...fila, ...cards], porId = new Map(todos.map((l) => [l.id, l]));
-    const dentro = new Set(p.rodadas.flatMap((r) => r.itens.map((i) => i.id)));
-    const ids = [...dentro];
-    for (const id of ids) trazer(porId.get(id), origem.get(id) === 'fila' ? 'fila_audio' : '');
-    /* WhatsApp 1/2: quem já tem chip fica nele; o resto pela menor ocupação, até o limite do dia */
+  /* WhatsApp 1/2: quem já tem chip fica nele; o resto pela menor ocupação, até o limite do dia */
+  function darChips(ids) {
     const cfgW = waCfg(), jaTem = {}; for (const id of ids) { const ch = crm()[id]?.canal; if (ch && ch.dia === hoje()) jaTem[id] = ch.chip; }
     const dist = D.distribuir(ids, { contagem: OP.cont && OP.cont.dia === hoje() ? OP.cont : {}, limite: { 1: cfgW[1].limite, 2: cfgW[2].limite }, jaTem });
     for (const { id, chip } of dist.itens) { const l = crm()[id]; if (!l || !chip || jaTem[id]) continue; l.canal = { chip, dia: hoje(), atribuidoEm: agoraISO() }; atribuirRobo(id, chip); }
+  }
+  function planoNovo() {
+    const c = { ...(A().configInicial()), ...(AT()?.cfg?.() || {}) }, { pend, escolhidos, fila, cards } = candidatos();
+    const origem = new Map([...cards.map((l) => [l.id, 'oportunidade']), ...fila.map((l) => [l.id, 'fila']), ...escolhidos.map((l) => [l.id, 'escolhido']), ...pend.map((l) => [l.id, 'roteiro'])]);
+    const p = A().montarRodadas(pend, [...escolhidos, ...fila, ...cards], { horarios: c.rodadas, porRodada: c.porRodada, dia: hoje() });
+    const todos = [...pend, ...escolhidos, ...fila, ...cards], porId = new Map(todos.map((l) => [l.id, l]));
+    const dentro = new Set(p.rodadas.flatMap((r) => r.itens.map((i) => i.id)));
+    const ids = [...dentro];
+    for (const id of ids) trazer(porId.get(id), origem.get(id) === 'fila' ? 'fila_audio' : '');
+    darChips(ids);
     salvar();
     const plano = { id: 'c' + hoje().replace(/-/g, ''), dia: hoje(), criadoEm: agoraISO(), filaEm: OP.fila?.leads?.length ? OP.fila.em : null, rodadas: p.rodadas.map((r) => ({ hora: r.hora, itens: r.itens.map((i) => ({ id: i.id, nome: i.nome, origem: origem.get(i.id) || i.origem })) })),
       proximos: todos.filter((l) => !dentro.has(l.id)).slice(0, 60).map((l) => ({ id: l.id, nome: l.nome, origem: origem.get(l.id) })) };
@@ -141,6 +145,29 @@
   /* item do plano → lead (CRM; se não estiver, a fila do robô) */
   const leadDe = (id) => crm()[id] || (OP.fila?.leads || []).find((l) => l.id === id) || null;
   function pendentesDoPlano(p = planoDeHoje()) { return p.rodadas.flatMap((r) => r.itens).map((i) => leadDe(i.id)).filter((l) => l && !enviado(l) && St.statusDe(l) === 'novo'); }
+
+  /* escolhidos em Buscar leads: entram na lista de hoje mesmo fora das rodadas já montadas */
+  function escolhidosFora(p) {
+    const dentro = new Set(p.rodadas.flatMap((r) => r.itens.map((i) => i.id)));
+    return Object.values(crm()).filter((l) => l.oportunidadeEm && !dentro.has(l.id) && !enviado(l) && St.statusDe(l) === 'novo' && A().podeContatar(l) && !tocado(l)).sort((a, b) => String(a.oportunidadeEm).localeCompare(String(b.oportunidadeEm)));
+  }
+  const naLista = (id) => { const p = campST().plano; return !!(crm()[id]?.oportunidadeEm || (p?.dia === hoje() && p.rodadas.some((r) => r.itens.some((i) => i.id === id)))); };
+  /* situação do 1º contato para a busca (o mesmo bloqueio global das Oportunidades) */
+  function rotulo(l) {
+    const c = crm()[l.id] || l, r = H.rotulo(situacao(c));
+    return ['nova', 'nao_confirmada'].includes(r) && St.statusDe(c) === 'novo' && naLista(l.id) ? 'oportunidade' : r;
+  }
+  /* só entra quem está como "nova" agora; quem mudou de situação nesse meio-tempo fica fora */
+  function adicionar(ls, origem) {
+    const ok = [];
+    for (const l of ls) {
+      if (String(l.id).startsWith('demo_') || rotulo(l) !== 'nova') continue;
+      const n = trazer(l, ''); if (!n) continue;
+      n.oportunidadeEm = agoraISO(); if (origem) n.campanhaOrigem ||= origem; evento(n, 'oportunidade', { origem: origem || '' }); ok.push(n.id);
+    }
+    if (ok.length) { darChips(ok); salvar(); }
+    return ok.length;
+  }
 
   /* ---------- telas ---------- */
   /* acabamento = o do Início: superfícies .vx-glass, título em degradê, botões .btn/.btn.primary, avatar .vx-av (css/operacao.css só posiciona) */
@@ -165,7 +192,7 @@
     const p = planoDeHoje(), ls = Object.values(crm());
     const itens = p.rodadas.flatMap((r) => r.itens), total = itens.length;
     const feitosHoje = ls.filter((l) => enviado(l) && D.diaSP(new Date(enviado(l))) === hoje());
-    const pends = pendentesDoPlano(p), falta = pends.length;
+    const extras = escolhidosFora(p), pends = [...pendentesDoPlano(p), ...extras], falta = pends.length;
     const pct = total ? Math.round((feitosHoje.length / Math.max(total, feitosHoje.length)) * 100) : 0;
     const rod = p.rodadas.map((r) => {
       const linhas = r.itens.map((i) => { const l = leadDe(i.id); if (!l) return ''; const em = enviado(l);
@@ -175,7 +202,7 @@
       const pend = r.itens.filter((i) => { const l = leadDe(i.id); return l && !enviado(l) && St.statusDe(l) === 'novo'; }).length;
       return `<section class="op-rod"><h3><span>${e(r.hora)}</span><small>${pend ? `${pend} para enviar` : 'rodada concluída'}</small></h3><ol class="op-lista">${linhas}</ol></section>`;
     }).join('');
-    const prox = (p.proximos || []).map((i) => leadDe(i.id) || null).filter((l) => l && !enviado(l) && !tocado(l));
+    const prox = (p.proximos || []).map((i) => leadDe(i.id) || null).filter((l) => l && !enviado(l) && !tocado(l) && !l.oportunidadeEm);
     const ja = ls.filter((l) => enviado(l)).sort((a, b) => String(enviado(b)).localeCompare(String(enviado(a))));
     const primeiraLeitura = OP.lendo && !OP.hist && !total;
     el.innerHTML = `<div class="op">${cabeca('Oportunidades', 'Um lead por vez: abra, grave o áudio no celular, envie e toque em <b>SIM, ENVIEI</b>.')}
@@ -183,7 +210,8 @@
       <section class="vx-glass op-hoje"><div class="op-hoje-n"><h2>Falta enviar o 1º áudio</h2><b>${falta}</b><p><em>${feitosHoje.length} enviados</em> hoje</p><span class="bar win" role="progressbar" aria-label="Enviados hoje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div>
         ${falta ? `<a class="btn primary op-cta" href="#/lead/${encodeURIComponent(pends[0].id)}" data-de="oportunidades"><span><b>Começar pelo próximo</b><small>${e(pends[0].nome)}</small></span>${seta}</a>` : ''}</section>
       <div class="op-cols"><section class="vx-glass op-bloco"><header><h2>Rodadas de hoje</h2><button class="vx-link" data-op="refazer">Atualizar a lista de hoje</button></header>
-        ${primeiraLeitura ? carregando('Lendo a fila do áudio…') : total ? rod : vazio('Nenhum lead novo para hoje. Toque em <b>Verificar agora</b> ou faça uma busca em <a href="#/buscar">Buscar leads</a>.')}
+        ${primeiraLeitura ? carregando('Lendo a fila do áudio…') : total || extras.length ? rod : vazio('Nenhum lead novo para hoje. Toque em <b>Verificar agora</b> ou faça uma busca em <a href="#/buscar">Buscar leads</a>.')}
+        ${extras.length ? `<section class="op-rod"><h3><span>Escolhidos por você</span><small>${extras.length} para enviar, vindos de Buscar leads</small></h3><ol class="op-lista">${extras.map((l) => `<li>${linhaLead(l)}</li>`).join('')}</ol></section>` : ''}
         ${prox.length ? `<details class="op-mais" data-aberto="prox" ${ABERTO.prox ? 'open' : ''}><summary>Próximos, fora das rodadas de hoje (${prox.length})</summary><ol class="op-lista">${prox.map((l) => `<li>${linhaLead(l)}</li>`).join('')}</ol></details>` : ''}
         <p class="op-mut op-nota">Rodadas e horários: Configurações. ${OP.fila?.leads ? `${OP.fila.leads.length} na fila do áudio do robô.` : ''}</p>
       </section>
@@ -206,7 +234,7 @@
     const de = S.leadDe === 'clientes' ? ['#/clientes', 'Clientes'] : ['#/oportunidades', 'Oportunidades'];
     const bloqueio = !em && ['ja_abordado', 'cliente', 'nao_contatar', 'reservado'].includes(sit.tipo) && st === 'novo' ? `<p class="op-alerta">Atenção: ${e(sit.motivo)}. Não envie de novo.</p>` : '';
     const ult = [...(l.eventos || [])].reverse().find((x) => x.tipo === 'resposta');
-    const prox = pendentesDoPlano().filter((x) => x.id !== id)[0];
+    const pl = planoDeHoje(), prox = [...pendentesDoPlano(pl), ...escolhidosFora(pl)].filter((x) => x.id !== id)[0];
     const resultados = `<div class="op-res">${St.RESULTADOS.map((r) => `<button class="btn op-btn ${ult?.resultado === r.id ? 'on' : ''}" data-op="res" data-r="${r.id}" aria-pressed="${ult?.resultado === r.id}">${e(r.nome)}</button>`).join('')}</div>`;
     el.innerHTML = `<div class="op op-lead"><a class="op-voltar" href="${de[0]}">← ${de[1]}</a>
       <header class="op-lh"><div>${cabeca(e(l.nome), `${e(cidadeUF(l))}${l.categoria ? ' · ' + e(l.categoria) : ''}`)}</div>${chipStatus(l)}</header>
@@ -363,5 +391,5 @@
     setInterval(() => { if (!document.hidden && ['inicio', 'oportunidades', 'lead', 'clientes'].includes(atual.v)) lerRobo(false); }, 120e3);
   }
   ligar();
-  window.Operacao = { render, tocado, situacao, lerRobo, _op: OP, planoNovo, textoOperador: (l, c) => textoOperador(l, c || 1), cidadeUF };
+  window.Operacao = { render, tocado, situacao, rotulo, adicionar, get lendo() { return OP.lendo; }, get erro() { return OP.erro; }, lerRobo, _op: OP, planoNovo, textoOperador: (l, c) => textoOperador(l, c || 1), cidadeUF };
 })();

@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/shell.css?v=1802">
   <link rel="stylesheet" href="css/campanhas.css?v=1802">
   <link rel="stylesheet" href="css/atendimento.css?v=1803">
-  <link rel="stylesheet" href="css/operacao.css?v=1910">
+  <link rel="stylesheet" href="css/operacao.css?v=1920">
   <link rel="icon" href="img/mascara.webp">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -201,43 +201,48 @@
 
     <!-- BUSCAR -->
     <section class="view" id="view-buscar" hidden>
-      <div class="banner" id="demoBanner" hidden>
-        <b>Modo demonstração.</b> Os leads abaixo são fictícios. Cole sua chave do Google em <a href="#/config">Configurações</a> para buscar negócios reais.
-      </div>
-      <form class="panel search" id="searchForm">
+      <header class="op-head"><h1>Buscar leads</h1><p>Escolha o segmento e o lugar. Depois selecione as empresas novas e adicione às Oportunidades.</p></header>
+      <form class="panel search bx-form" id="searchForm">
+        <div class="vx-seg bx-onde" id="buscaOnde" role="group" aria-label="Onde buscar"><button type="button" data-onde="cidade" class="on" aria-pressed="true">Cidade</button><button type="button" data-onde="estado" aria-pressed="false">Estado</button><button type="button" data-onde="brasil" aria-pressed="false">Brasil inteiro</button></div>
         <label class="f grow2"><span>Categoria</span>
-          <input name="categoria" list="cats" placeholder="Barbearia, Pet shop, Dentista..." required>
+          <input name="categoria" list="cats" placeholder="Barbearia, Pet shop, Dentista..." required autocomplete="off">
           <datalist id="cats"></datalist>
         </label>
-        <label class="f grow"><span>Cidade / UF</span><input name="cidade" placeholder="Palmas, TO" required></label>
-        <label class="f grow"><span>Bairro (opcional)</span><input name="bairro" placeholder="Plano Diretor Sul"></label>
-        <label class="f"><span>Quantidade</span>
-          <select name="max"><option>20</option><option selected>40</option><option>60</option></select>
+        <label class="f grow" data-so="cidade"><span>Cidade / UF</span><input name="cidade" placeholder="Palmas, TO" autocomplete="off"></label>
+        <label class="f grow" data-so="estado" hidden><span>Estado</span><select name="uf" id="buscaUf"></select></label>
+        <label class="f grow" data-so="cidade"><span>Bairro (opcional)</span><input name="bairro" placeholder="Plano Diretor Sul" autocomplete="off"></label>
+        <label class="f bx-qtd"><span>Quantidade</span>
+          <select name="max"><option>20</option><option selected>40</option><option>60</option><option data-amplo hidden disabled>100</option><option data-amplo hidden disabled>200</option></select>
         </label>
         <button class="btn primary big" id="btnSearch">Buscar</button>
+        <p class="op-mut bx-dica" id="buscaDica" hidden></p>
       </form>
 
+      <div id="buscaEstado" aria-live="polite"></div>
       <div class="toolbar" id="resultsBar" hidden>
         <label class="chk"><input type="checkbox" id="selAll"> Selecionar todos</label>
-        <div class="chips" id="filters">
-          <button data-f="all" class="on">Todos</button>
-          <button data-f="semsite">Sem site</button>
-          <button data-f="quente">Quentes</button>
-          <button data-f="celular">Com celular</button>
-          <button data-f="novos">Fora do CRM</button>
+        <div class="vx-seg" id="filters" role="group" aria-label="Filtrar resultados">
+          <button type="button" data-f="all" class="on" aria-pressed="true">Todos</button>
+          <button type="button" data-f="quente" aria-pressed="false">Quentes</button>
+          <button type="button" data-f="novas" aria-pressed="false">Novas</button>
+          <button type="button" data-f="semsite" aria-pressed="false">Sem site</button>
+          <button type="button" data-f="celular" aria-pressed="false">Com celular</button>
+          <button type="button" data-f="novos" aria-pressed="false">Fora do CRM</button>
         </div>
-        <div class="spacer"></div>
         <div class="counts" id="counts"></div>
-        <button class="btn" id="btnCsv">Exportar CSV</button>
-        <button class="btn" id="btnAddSel">Enviar p/ CRM</button>
-        <button class="btn wa" id="btnQueueSel">Abordar em fila</button>
       </div>
 
       <div class="grid" id="results"></div>
-      <div class="empty" id="emptySearch">
-        <h2>Encontre negócios que precisam de você</h2>
-        <p>Busque por categoria e cidade. O V2 pontua cada lead pela chance de fechar (sem site + bem avaliado + celular = <b>quente</b>), gera uma <b>prévia de site</b> personalizada e já monta a mensagem de WhatsApp.</p>
+      <div class="bx-sel" id="buscaSel" hidden>
+        <p id="buscaSelTxt" aria-live="polite"></p>
+        <div class="bx-sec"><button type="button" class="vx-link" id="btnCsv">Exportar CSV</button><button type="button" class="vx-link" id="btnAddSel">Enviar p/ CRM</button><button type="button" class="vx-link" id="btnQueueSel">Abordar em fila</button></div>
+        <button type="button" class="btn primary" id="btnOport">Adicionar às Oportunidades</button>
       </div>
+      <div class="op-vazio bx-vazio" id="emptySearch">
+        <h2>Encontre negócios que precisam de você</h2>
+        <p>Busque por categoria e cidade. Cada empresa aparece como <b>Quente</b>, <b>Morno</b> ou <b>Frio</b>, com o motivo, e mostra se já recebeu contato.</p>
+      </div>
+      <dialog class="vx-glass vx-dlg" id="buscaRev" aria-labelledby="buscaRevT"></dialog>
     </section>
 
     <!-- PIPELINE -->
@@ -330,7 +335,7 @@
   <aside class="drawer" id="drawer" hidden>
     <header>
       <div class="dh">
-        <span class="score" id="dScore"></span><span class="tag" id="dTemp"></span>
+        <span class="op-t" id="dTemp"></span>
         <h2 id="dName"></h2>
         <button class="btn lsp-dbtn" id="dPremium" type="button">★ Site Premium</button>
       </div>
@@ -375,7 +380,8 @@
   <script src="js/pedido.js?v=1612"></script>
   <script src="js/jornada.js?v=1244"></script>
   <script src="js/site-pro.js?v=1612"></script>
-  <script src="js/core.js?v=1910"></script>
+  <script src="js/busca.js?v=1920"></script>
+  <script src="js/core.js?v=1920"></script>
   <script src="js/cambio.js?v=1705h"></script>
   <script src="js/disponibilidade.js?v=1212i"></script>
   <script src="js/jarvis-core.js?v=1300"></script>
@@ -401,12 +407,12 @@
   <script src="js/campanhas.js?v=1905"></script>
   <script src="js/atendimento-logica.js?v=1905"></script>
   <script src="js/atendimento.js?v=1905"></script>
-  <script src="js/historico.js?v=1910"></script>
+  <script src="js/historico.js?v=1920"></script>
   <script src="js/status.js?v=1905"></script>
   <script src="js/distribuicao.js?v=1905"></script>
-  <script src="js/operacao.js?v=1910"></script>
-  <script src="js/app.js?v=1906"></script>
-  <script src="js/topo.js?v=1906"></script>
+  <script src="js/operacao.js?v=1920"></script>
+  <script src="js/app.js?v=1920"></script>
+  <script src="js/topo.js?v=1920"></script>
   <script type="module" src="js/visao.js?v=1303"></script>
 </body>
 </html>

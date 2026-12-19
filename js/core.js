@@ -187,6 +187,7 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
       categoria: ctx.categoria || p.primaryTypeDisplayName?.text || '',
       tipoGoogle: p.primaryTypeDisplayName?.text || '',
       cidade: ctx.cidade || '',
+      cidadeBusca: ctx.cidade || '',
       telefone: p.nationalPhoneNumber || '',
       telDigits: ph.digits, wa: ph.wa, mobile: ph.mobile,
       endereco: p.formattedAddress || '',
@@ -197,6 +198,9 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
       maps: p.googleMapsUri || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.displayName?.text || '') + ' ' + (p.formattedAddress || ''))}`,
       horarios: p.regularOpeningHours?.weekdayDescriptions || [],
     };
+    /* cidade/UF de verdade (endereço do Google), não o texto digitado; marca quem ficou fora da cidade buscada */
+    const B = (typeof window !== 'undefined' && window.Busca) || null;
+    if (B) { const c = B.cidadeUF(l.endereco); if (c.cidade) { l.cidade = c.cidade + (c.uf ? ', ' + c.uf : ''); l.uf = c.uf; l.foraDaCidade = B.foraDaCidade(ctx.cidade, c); } }
     Object.assign(l, score(l));
     return l;
   }
@@ -214,12 +218,22 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
   const COTA_MSG = 'A cota diária de buscas do Google acabou.';
   const ehCota = (m) => /quota|RESOURCE_EXHAUSTED|rate limit/i.test(m || '');
   const cacheKey = (q, max) => 'lv_busca_' + hashStr(q.toLowerCase().trim() + '|' + max);
+  /* cache de buscas: só resultado com algo, no máximo 30 buscas (as mais velhas saem) */
+  function guardarBusca(k, p) {
+    if (!p || !p.length) return;
+    try {
+      const ks = []; for (let i = 0; i < localStorage.length; i++) { const c = localStorage.key(i); if (c && c.startsWith('lv_busca_') && c !== k) { let em = 0; try { em = JSON.parse(localStorage.getItem(c)).em || 0; } catch (e) {} ks.push([c, em]); } }
+      ks.sort((a, b) => a[1] - b[1]); while (ks.length >= 30) localStorage.removeItem(ks.shift()[0]);
+      localStorage.setItem(k, JSON.stringify({ em: Date.now(), p }));
+    } catch (e) { /* navegador cheio: a busca segue sem cache */ }
+  }
+  const doCache = (k) => { try { const c = JSON.parse(localStorage.getItem(k) || 'null'); return c && c.p?.length && Date.now() - c.em < 3 * 864e5 ? c.p : null; } catch (e) { return null; } };
   async function searchPlaces(opts) {
     const k = cacheKey(opts.query, opts.max || 20);
-    try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c && Date.now() - c.em < 3 * 864e5) { opts.onPage && opts.onPage(c.p.length); return c.p; } } catch (e) {}
+    const c = opts.fresco ? null : doCache(k); if (c) { opts.onPage && opts.onPage(c.length); return c; }
     try {
       const p = await searchPlacesApi(opts);
-      try { localStorage.setItem(k, JSON.stringify({ em: Date.now(), p })); } catch (e) {}
+      guardarBusca(k, p);
       return p;
     } catch (e) {
       if (ehCota(e.message)) { const err = new Error(COTA_MSG); err.cota = true; err.detalhe = e.message; throw err; }
@@ -228,9 +242,9 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
   }
 
   /* busca pelo robô do PC (POST /places/buscar, chave do bot/.env; a chave nunca passa pelo navegador). Mesmo cache de 3 dias; vazio não é guardado */
-  async function searchPlacesRobo({ base, query, max = 20, onPage }) {
+  async function searchPlacesRobo({ base, query, max = 20, onPage, fresco }) {
     const k = cacheKey(query, max);
-    try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c && c.p?.length && Date.now() - c.em < 3 * 864e5) { onPage && onPage(c.p.length); return c.p; } } catch (e) {}
+    const c = fresco ? null : doCache(k); if (c) { onPage && onPage(c.length); return c; }
     const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 45000);
     let r, j;
     try { r = await fetch(String(base).replace(/\/$/, '') + '/places/buscar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query, max }), signal: ac.signal }); j = await r.json().catch(() => ({})); }
@@ -239,7 +253,7 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
     if (r.status === 404) { const err = new Error('robô sem a rota de busca'); err.semRobo = true; throw err; }
     if (!j.ok) { const err = new Error(j.erro || 'A busca não respondeu. Tente de novo.'); if (j.cota) err.cota = true; throw err; }
     const p = j.places || []; onPage && onPage(p.length);
-    if (p.length) { try { localStorage.setItem(k, JSON.stringify({ em: Date.now(), p })); } catch (e) {} }
+    guardarBusca(k, p);
     return p;
   }
 
@@ -248,11 +262,14 @@ Qualquer imprevisto é só me avisar por aqui. Até lá!
     while (out.length < max) {
       const body = { textQuery: query, languageCode: 'pt-BR', regionCode: 'BR', pageSize: 20 };
       if (pageToken) body.pageToken = pageToken;
-      const r = await fetch('https://places.googleapis.com/v1/places:searchText', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': apiKey, 'X-Goog-FieldMask': FIELDS },
-        body: JSON.stringify(body),
-      });
+      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20000); let r;
+      try {
+        r = await fetch('https://places.googleapis.com/v1/places:searchText', {
+          method: 'POST', signal: ac.signal,
+          headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': apiKey, 'X-Goog-FieldMask': FIELDS },
+          body: JSON.stringify(body),
+        });
+      } catch (e) { throw new Error('A busca não respondeu. Tente de novo.'); } finally { clearTimeout(tm); }
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error?.message || `Erro HTTP ${r.status}`);
       out.push(...(j.places || []).filter((p) => p.businessStatus !== 'CLOSED_PERMANENTLY'));

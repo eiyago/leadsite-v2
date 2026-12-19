@@ -68,98 +68,195 @@ function route() {
   if (v === 'premium') { window.Premium?.render(); window.BibPainel?.render(); } // Lead Site Premium (js/premium.js) + biblioteca de prévias (js/bib-painel.js)
   if (tela === 'pipeline') { if (S.roboTxt) $('#roboStatus').textContent = S.roboTxt[S.mercado] || ''; renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
   if (v === 'config') { renderConfig(); window.Disp?.render(); window.Precos?.render(); }
-  if (v === 'buscar') $('#demoBanner').hidden = S.buscaVia !== 'demo' || !S.results.length;
+  if (v === 'buscar') { window.Operacao?.lerRobo(false); if (S.results.length) renderResults(); }
 }
 
 /* ---------------- busca ---------------- */
-async function doSearch(e) {
-  e.preventDefault();
-  const fd = Object.fromEntries(new FormData(e.target));
-  const max = Number(fd.max);
-  const ctx = { categoria: fd.categoria.trim(), cidade: fd.cidade.trim(), bairro: fd.bairro.trim() };
-  const query = `${ctx.categoria} em ${ctx.bairro ? ctx.bairro + ', ' : ''}${ctx.cidade}`;
-  const btn = $('#btnSearch'); btn.disabled = true; btn.textContent = 'Buscando...';
-  $('#emptySearch').hidden = true;
-  $('#results').innerHTML = `<div class="loading">Minerando "${esc(query)}"...</div>`;
-  try {
-    let places; const onPage = (n) => { const el = $('#results .loading'); if (el) el.textContent = `Buscando... ${n} encontrados`; };
-    /* padrão: a busca vai pelo robô do PC (chave do robô, nunca no navegador); a chave do navegador é só alternativa */
-    try { places = await LV.searchPlacesRobo({ base: roboBase('br'), query, max, onPage }); S.buscaVia = 'robo'; }
-    catch (eRobo) { if (!eRobo.semRobo) throw eRobo; places = null; }
-    if (places) { /* ok pelo robô */ } else if (S.cfg.apiKey) {
-      S.buscaVia = 'chave';
-      try { places = await LV.searchPlaces({ apiKey: S.cfg.apiKey, query, max, onPage }); }
-      catch (eK) { if (eK.cota) throw eK; console.warn('busca pela chave do navegador falhou:', eK.message); throw new Error('A busca não respondeu. Ligue o robô no computador e tente de novo.'); }
-    } else {
-      S.buscaVia = 'demo';
-      await new Promise((r) => setTimeout(r, 500));
-      places = LV.demoPlaces(ctx.categoria, ctx.cidade, max);
-    }
-    S.ctx = ctx;
-    S.results = places.map((p) => LV.normalize(p, ctx)).sort((a, b) => b.score - a.score);
-    /* busca feita no projeto English/Español: os leads entram no CRM como desse mercado */
-    const mk = window.Projetos?.atual?.(); if (mk && mk !== 'br') S.results.forEach((l) => { l.mercado = mk; });
-    S.sel.clear(); S.filter = 'all';
-    $$('#filters button').forEach((b) => b.classList.toggle('on', b.dataset.f === 'all'));
-    LV.saveLast({ ctx, results: S.results });
-    renderResults();
-    $('#demoBanner').hidden = S.buscaVia !== 'demo';
-  } catch (err) {
-    $('#results').innerHTML = err.cota
-      ? `<div class="loading">⏳ ${esc(err.message)}<br><small>Volta sozinha às 5h (horário de Brasília). Buscas já feitas nos últimos 3 dias continuam abrindo sem gastar cota.<br>Para aumentar o limite: Google Cloud → APIs e serviços → Places API (New) → Cotas → "SearchTextRequest per day".</small></div>`
-      : `<div class="loading">${esc(/[a-z]{3,} [a-z]{3,} (not|is|was|valid|key)/i.test(err.message) && !/[ãçéêíóõú]/i.test(err.message) ? 'A busca não respondeu. Tente de novo.' : err.message)}<br><button class="btn sm" type="button" onclick="document.getElementById('btnSearch').click()">Tentar de novo</button></div>`;
-  } finally {
-    btn.disabled = false; btn.textContent = 'Buscar';
+/* uma busca por vez: cada uma tem um número (S.buscaId) e resposta atrasada de outra é ignorada.
+   Cidade = uma consulta (até 60). Estado/Brasil = fila de cidades, uma consulta por cidade (até 20 cada), até juntar a quantidade pedida;
+   "Buscar mais cidades" continua de onde parou. */
+const PAGINA = 40, NOME_TEMP = { quente: 'Quente', morno: 'Morno', frio: 'Frio' };
+const tempBusca = (l) => (window.AtLogica ? AtLogica.temperaturaLead(l) : { temperatura: l.temp, motivo: (l.why || []).join(' · ') }); // a mesma régua das Oportunidades
+const rotuloBusca = (l) => window.Operacao?.rotulo(l) || 'nao_confirmada';
+const ORD_TEMP = { quente: 0, morno: 1, frio: 2 };
+const ordenar = (ls) => ls.map((l) => [l, ORD_TEMP[tempBusca(l).temperatura] ?? 3]).sort(([a, x], [b, y]) => !!a.foraDaCidade - !!b.foraDaCidade || x - y || b.score - a.score).map(([l]) => l);
+let cidadesBR = null;
+const dadosCidades = async () => (cidadesBR ||= await fetch('js/dados/cidades-br.json').then((r) => { if (!r.ok) throw new Error('A lista de cidades não abriu. Tente de novo.'); return r.json(); }));
+
+function alcanceUI(onde = 'cidade', uf) {
+  S.onde = onde; const f = $('#searchForm');
+  $$('#buscaOnde button').forEach((b) => { const on = b.dataset.onde === onde; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $$('[data-so]', f).forEach((el) => (el.hidden = el.dataset.so !== onde));
+  f.elements.cidade.required = onde === 'cidade'; if (uf) f.elements.uf.value = uf;
+  $$('[data-amplo]', f).forEach((o) => { o.hidden = o.disabled = onde === 'cidade'; if (o.selected && o.disabled) f.elements.max.value = '60'; });
+  const d = $('#buscaDica'); d.hidden = onde === 'cidade';
+  d.textContent = `Passa pelas maiores cidades ${onde === 'estado' ? 'do estado' : 'de cada estado'}, uma consulta por cidade, até juntar a quantidade pedida.`;
+}
+
+/* uma consulta: pelo robô do PC (chave do robô, nunca no navegador); a chave do navegador é só alternativa */
+async function consultar(query, max, fresco, onPage) {
+  try { const p = await LV.searchPlacesRobo({ base: roboBase('br'), query, max, onPage, fresco }); S.buscaVia = 'robo'; return p; }
+  catch (eRobo) { if (!eRobo.semRobo) throw eRobo; }
+  if (!S.cfg.apiKey) throw new Error('Este aparelho ainda não consegue buscar: ligue o robô no computador ou cole a chave do Google em Configurações.');
+  S.buscaVia = 'chave';
+  try { return await LV.searchPlaces({ apiKey: S.cfg.apiKey, query, max, onPage, fresco }); }
+  catch (eK) { if (eK.cota) throw eK; console.warn('busca pela chave do navegador falhou:', eK.message); throw new Error('A busca não respondeu. Ligue o robô no computador e tente de novo.'); }
+}
+const textoErro = (err) => (err.cota
+  ? `${esc(err.message)}<small>Volta sozinha às 5h (horário de Brasília). Buscas já feitas nos últimos 3 dias continuam abrindo sem gastar cota. Para aumentar o limite: Google Cloud → APIs e serviços → Places API (New) → Cotas → "SearchTextRequest per day".</small>`
+  : esc(/[a-z]{3,} [a-z]{3,} (not|is|was|valid|key)/i.test(err.message) && !/[ãçéêíóõú]/i.test(err.message) ? 'A busca não respondeu. Tente de novo.' : err.message));
+const estadoBusca = (h) => { $('#buscaEstado').innerHTML = h; };
+const andamento = (txt, sub) => estadoBusca(`<div class="bx-anda"><i class="vx-spin" aria-hidden="true"></i><p>${txt}${sub ? `<small>${sub}</small>` : ''}</p><button type="button" class="btn op-btn" data-b="parar">Parar</button></div>`);
+const avisoBusca = (txt, bot = '') => estadoBusca(`<div class="bx-anda"><p>${txt}</p>${bot}</div>`);
+const botaoBusca = (b, t) => `<button type="button" class="btn op-btn" data-b="${b}">${t}</button>`;
+const lugarBusca = (c) => (c.onde === 'brasil' ? 'Brasil' : c.onde === 'estado' ? Busca.ESTADOS[c.uf] : c.cidade);
+
+function juntar(places, ctx) {
+  const antes = S.results.length;
+  S.results = ordenar(Busca.semDuplicados([...S.results, ...places.map((p) => LV.normalize(p, ctx))]));
+  return S.results.length - antes;
+}
+function ocupada(sim) { S.buscando = sim; const b = $('#btnSearch'); b.disabled = sim; b.textContent = sim ? 'Buscando...' : 'Buscar'; $$('#buscaOnde button').forEach((x) => (x.disabled = sim)); }
+const guardarUltima = () => LV.saveLast({ ctx: S.ctx, results: S.results.slice(0, 200) }); // fora do caminho crítico: navegador cheio não derruba a busca
+
+async function doSearch(e, { fresco = false } = {}) {
+  e?.preventDefault?.(); if (S.buscando) return;
+  const f = $('#searchForm'); if (!f.reportValidity()) return;
+  const fd = Object.fromEntries(new FormData(f)), categoria = fd.categoria.trim(); if (!categoria) return f.elements.categoria.focus();
+  let onde = S.onde || 'cidade', uf = fd.uf;
+  if (onde === 'cidade') {
+    const a = Busca.alcance(fd.cidade); if (a.tipo === 'vazio') return f.elements.cidade.focus();
+    if (a.tipo !== 'cidade') { onde = a.tipo; uf = a.uf || uf; alcanceUI(onde, uf); }
   }
+  const ctx = S.ctx = { categoria, cidade: fd.cidade.trim(), bairro: fd.bairro.trim(), onde, uf, max: Number(fd.max) };
+  S.results = []; S.sel.clear(); S.filter = 'all'; S.mostra = PAGINA; S.fila = null;
+  $$('#filters button').forEach((b) => { b.classList.toggle('on', b.dataset.f === 'all'); b.setAttribute('aria-pressed', b.dataset.f === 'all'); });
+  renderResults(); $('#emptySearch').hidden = true;
+  window.Operacao?.lerRobo(false); // histórico fresco antes de mostrar quem é novo
+  if (onde !== 'cidade') return buscarAmplo(fresco);
+  const id = ++S.buscaId, txt = `Buscando ${esc(categoria)} em ${esc(ctx.cidade)}…`;
+  ocupada(true); andamento(txt);
+  try {
+    const places = await consultar(`${categoria} em ${ctx.bairro ? ctx.bairro + ', ' : ''}${ctx.cidade}`, Math.min(60, ctx.max), fresco, (n) => { if (id === S.buscaId) andamento(txt, `${n} encontradas`); });
+    if (id !== S.buscaId) return;
+    juntar(places, ctx); estadoBusca('');
+    if (S.results.length) guardarUltima(); else avisoBusca(`Nenhuma empresa de ${esc(categoria)} em ${esc(ctx.cidade)}. Confira a cidade ou tente outro segmento.`, botaoBusca('denovo', 'Tentar de novo'));
+  } catch (err) { if (id !== S.buscaId) return; avisoBusca(textoErro(err), botaoBusca('denovo', 'Tentar de novo')); }
+  ocupada(false); renderResults();
+}
+/* estado ou Brasil: anda na fila de cidades até juntar mais uma quantidade */
+async function buscarAmplo(fresco) {
+  const id = ++S.buscaId, ctx = S.ctx, alvo = S.results.length + ctx.max; let erro = null;
+  ocupada(true); andamento('Preparando as cidades…');
+  try {
+    if (!S.fila) { const cidades = Busca.cidadesDe({ tipo: ctx.onde, uf: ctx.uf }, await dadosCidades()); if (id !== S.buscaId) return; S.fila = { cidades, i: 0 }; }
+    const q = S.fila;
+    while (q.i < q.cidades.length && S.results.length < alvo) {
+      const cidade = q.cidades[q.i];
+      andamento(`Buscando ${esc(ctx.categoria)} em ${esc(cidade)}…`, `${S.results.length} empresas · cidade ${q.i + 1} de ${q.cidades.length}`);
+      const places = await consultar(`${ctx.categoria} em ${cidade}`, 20, fresco);
+      if (id !== S.buscaId) return;
+      q.i++; if (juntar(places, { categoria: ctx.categoria, cidade })) renderResults();
+      if (q.i < q.cidades.length && S.results.length < alvo) { await new Promise((r) => setTimeout(r, 350)); if (id !== S.buscaId) return; }
+    }
+  } catch (err) { if (id !== S.buscaId) return; erro = err; }
+  ocupada(false); if (S.results.length) guardarUltima(); renderResults(); fimAmplo(erro);
+}
+function fimAmplo(erro, parou) {
+  const q = S.fila, resta = !!q && q.i < q.cidades.length, n = q?.i || 0;
+  const res = `${parou ? 'Busca parada. ' : ''}${S.results.length} empresas em ${n} ${n === 1 ? 'cidade' : 'cidades'} (${esc(lugarBusca(S.ctx))}).`;
+  if (erro) return avisoBusca(`${S.results.length ? res + ' ' : ''}${textoErro(erro)}`, resta ? botaoBusca('mais', 'Tentar de novo') : botaoBusca('denovo', 'Tentar de novo'));
+  avisoBusca(res + (resta ? '' : ' Todas as cidades da lista foram consultadas.'), resta ? botaoBusca('mais', 'Buscar mais cidades') : '');
+}
+function pararBusca() {
+  if (!S.buscando) return; S.buscaId++; ocupada(false);
+  if (S.results.length) guardarUltima(); renderResults();
+  if (S.fila) fimAmplo(null, true); else avisoBusca('Busca parada.', botaoBusca('denovo', 'Tentar de novo'));
 }
 
 function filtered() {
   const f = S.filter;
   return S.results.filter((l) =>
     f === 'semsite' ? l.siteTipo !== 'tem' :
-    f === 'quente' ? l.temp === 'quente' :
+    f === 'quente' ? tempBusca(l).temperatura === 'quente' :
     f === 'celular' ? l.mobile :
+    f === 'novas' ? rotuloBusca(l) === 'nova' :
     f === 'novos' ? !S.crm[l.id] : true);
 }
 
 const SITE_TAG = { sem: ['t-sem', 'Sem site'], social: ['t-social', 'Só Instagram/link'], tem: ['t-tem', 'Tem site'] };
+const NOME_SIT = { ...window.Historico.ROTULOS, oportunidade: 'Nas Oportunidades' };
 
 function cardHTML(l) {
-  const inCrm = S.crm[l.id];
-  const [sc, st] = SITE_TAG[l.siteTipo];
-  return `<article class="card ${S.sel.has(l.id) ? 'sel' : ''} ${inCrm ? 'incrm' : ''}" data-id="${esc(l.id)}">
+  const inCrm = S.crm[l.id], t = tempBusca(l), sit = rotuloBusca(l), sel = S.sel.has(l.id);
+  return `<article class="card bx ${sel ? 'sel' : ''} ${['nova', 'oportunidade', 'nao_confirmada'].includes(sit) ? '' : 'bloq'}" data-id="${esc(l.id)}">
     <div class="ctop">
-      <input type="checkbox" class="pick" ${S.sel.has(l.id) ? 'checked' : ''} title="Selecionar">
-      <h3 data-act="open">${esc(l.nome)}</h3>
-      <span class="score s-${l.temp}" title="Score de conversão">${l.score}</span>
+      <label class="bx-pick"><input type="checkbox" class="pick" ${sel ? 'checked' : ''} aria-label="Selecionar ${esc(l.nome)}"></label>
+      <h3><button type="button" data-act="open">${esc(l.nome)}</button></h3>
+      <span class="bx-s bx-s-${sit}">${NOME_SIT[sit]}</span>
     </div>
-    <div class="tags">
-      <span class="tag t-${l.temp}">${l.temp[0].toUpperCase() + l.temp.slice(1)}</span>
-      <span class="tag ${sc}">${st}</span>
-      <span class="tag">${esc(l.categoria)}</span>
-      ${inCrm ? `<span class="tag t-crm">CRM · ${stageLabel(inCrm.stage)}</span>` : ''}
-    </div>
-    <div class="line"><span class="ic stars">★</span><span><b>${l.rating || '–'}</b> · ${l.reviews} avaliações</span></div>
-    <div class="line"><span class="ic">☎</span><span>${esc(l.telefone || 'sem telefone')} ${l.mobile ? '<span class="tag t-sem" style="background:var(--wa2);color:var(--wa)">WhatsApp</span>' : ''}</span></div>
-    <div class="line addr"><span class="ic">⌖</span><span>${esc(l.endereco)}</span></div>
-    ${l.why.length ? `<div class="why">Por que é bom: <b>${esc(l.why.join(' · '))}</b></div>` : ''}
+    <p class="bx-por"><span class="op-t op-t-${t.temperatura}">${NOME_TEMP[t.temperatura] || '—'}</span><span>${esc(t.motivo)}</span></p>
+    <p class="bx-inf"><b>${esc(l.telefone || 'sem telefone')}</b> · ${esc(l.categoria)}<br>${esc(l.endereco || l.cidade)}${l.foraDaCidade ? `<br><span class="op-alerta">Fora da cidade buscada: fica em ${esc(l.cidade)}</span>` : ''}</p>
     <div class="cact">
-      <button class="btn wa" data-act="wa" ${l.wa ? '' : 'disabled'}>WhatsApp</button>
-      <button class="btn" data-act="crm">${inCrm ? 'Abrir ficha' : '+ CRM'}</button>
-      <button class="btn" data-act="site">Site</button>
-      <button class="btn lsp-btn" data-act="premium">★ Premium</button>
+      <button type="button" data-act="wa" ${l.wa ? '' : 'disabled'}>WhatsApp</button>
+      <button type="button" data-act="crm">${inCrm ? 'Abrir ficha' : '+ CRM'}</button>
+      <button type="button" data-act="site">Site</button>
+      <button type="button" data-act="premium">★ Premium</button>
     </div>
   </article>`;
 }
 
 function renderResults() {
-  const list = filtered();
+  const list = filtered(), n = S.mostra || PAGINA, resta = list.length - n;
   $('#resultsBar').hidden = !S.results.length;
-  const sem = S.results.filter((l) => l.siteTipo !== 'tem').length;
-  const hot = S.results.filter((l) => l.temp === 'quente').length;
-  $('#counts').innerHTML = `<b>${hot}</b> quentes · <b>${sem}</b> sem site · <b>${S.results.length}</b> total`;
-  $('#results').innerHTML = list.length ? list.map(cardHTML).join('') : (S.results.length ? '<div class="loading">Nenhum lead neste filtro.</div>' : '');
-  $('#selAll').checked = list.length && list.every((l) => S.sel.has(l.id));
+  if (S.results.length) $('#emptySearch').hidden = true;
+  const conta = (f) => S.results.filter(f).length;
+  $('#counts').innerHTML = `<b>${conta((l) => tempBusca(l).temperatura === 'quente')}</b> quentes · <b>${conta((l) => rotuloBusca(l) === 'nova')}</b> novas · <b>${S.results.length}</b> no total`;
+  $('#results').innerHTML = list.length ? list.slice(0, n).map(cardHTML).join('') + (resta > 0 ? `<button type="button" class="btn bx-mais" data-mais>Mostrar mais ${Math.min(PAGINA, resta)} (faltam ${resta})</button>` : '')
+    : (S.results.length ? '<div class="op-vazio bx-vazio">Nenhuma empresa neste filtro.</div>' : '');
+  pintarSelecao();
+}
+/* barra fixa da seleção: sem ninguém marcado, CSV/CRM/fila valem para a lista filtrada (como sempre foi) */
+function pintarSelecao() {
+  const n = S.sel.size, list = filtered(); $('#buscaSel').hidden = !S.results.length;
+  $('#selAll').checked = !!list.length && list.every((l) => S.sel.has(l.id));
+  $('#buscaSelTxt').innerHTML = n ? `<b>${n}</b> ${n === 1 ? 'selecionada' : 'selecionadas'}` : 'Selecione as empresas que quer abordar';
+  $('#btnOport').disabled = !n;
+}
+/* revisão antes de adicionar: usa o mesmo bloqueio global (CRM + robô) */
+const revisarSelecao = () => Busca.revisao(S.results.filter((l) => S.sel.has(l.id)), rotuloBusca);
+function abrirRevisao() {
+  const d = $('#buscaRev'), rev = revisarSelecao(), n = rev.novos.length;
+  const lin = (nome, v, sempre) => (v || sempre ? `<div><dt>${nome}</dt><dd>${v}</dd></div>` : '');
+  const lendo = window.Operacao?.lendo, erro = window.Operacao?.erro;
+  d.innerHTML = `<h2 id="buscaRevT">Revisar antes de adicionar</h2><dl class="vx-dls">${lin('Selecionados', rev.selecionados, 1)}${lin('Já abordados', rev.abordados, 1)}${lin('Clientes', rev.clientes, 1)}${lin('Não contatar', rev.naoContatar)}${lin('Na fila do robô', rev.naFila)}${lin('Já nas Oportunidades', rev.jaEscolhidos)}${lin('Sem WhatsApp', rev.semWhats)}${lin('Histórico não confirmado', rev.naoConfirmados)}<div class="bx-novos"><dt>Novos disponíveis</dt><dd>${n}</dd></div></dl>
+    ${rev.naoConfirmados ? `<p class="op-alerta">${lendo ? 'Conferindo o histórico do robô…' : `${esc(erro || 'O histórico do robô não foi conferido nas últimas 6 h.')} Sem essa conferência a empresa não entra como nova.`}</p>` : ''}
+    <div class="op-acts"><button type="button" class="btn op-btn" data-b="fechar">Cancelar</button>${rev.naoConfirmados ? `<button type="button" class="btn op-btn" data-b="verificar" ${lendo ? 'disabled' : ''}>Verificar agora</button>` : ''}<button type="button" class="btn primary op-btn" data-b="adicionar" ${n ? '' : 'disabled'}>${n ? `Adicionar ${n} às Oportunidades` : 'Nenhum novo para adicionar'}</button></div>`;
+  if (!d.open) d.showModal();
+}
+function bindBusca() {
+  S.buscaId = 0; S.mostra = PAGINA;
+  $('#buscaUf').innerHTML = Object.entries(Busca.ESTADOS).map(([uf, nome]) => `<option value="${uf}" ${uf === 'PR' ? 'selected' : ''}>${nome}</option>`).join('');
+  alcanceUI('cidade');
+  $('#searchForm').addEventListener('submit', doSearch);
+  $('#buscaOnde').onclick = (e) => { const b = e.target.closest('button'); if (b && !S.buscando) alcanceUI(b.dataset.onde); };
+  $('#buscaEstado').onclick = (e) => {
+    const b = e.target.closest('[data-b]')?.dataset.b;
+    if (b === 'parar') pararBusca(); if (b === 'denovo') doSearch(null, { fresco: true }); if (b === 'mais' && !S.buscando) buscarAmplo(false);
+  };
+  $('#btnOport').onclick = abrirRevisao;
+  $('#buscaRev').onclick = (e) => {
+    const d = $('#buscaRev'), b = e.target === d ? 'fechar' : e.target.closest('[data-b]')?.dataset.b;
+    if (b === 'fechar') d.close();
+    if (b === 'verificar') { const p = window.Operacao?.lerRobo(true); abrirRevisao(); p?.then(() => { if (d.open) abrirRevisao(); }); }
+    if (b === 'adicionar') {
+      const n = window.Operacao.adicionar(revisarSelecao().novos, `Busca: ${S.ctx.categoria} em ${lugarBusca(S.ctx)}`);
+      d.close(); S.sel.clear(); renderResults();
+      avisoBusca(`${n} ${n === 1 ? 'empresa adicionada' : 'empresas adicionadas'} às Oportunidades.`, '<a class="btn op-btn" href="#/oportunidades">Abrir Oportunidades</a>');
+      $('#buscaEstado').scrollIntoView({ block: 'center' });
+    }
+  };
+  window.addEventListener('lv:historico', () => { if (!$('#view-buscar').hidden && S.results.length) renderResults(); });
 }
 
 /* ---------------- CRM ---------------- */
@@ -354,8 +451,7 @@ function closeDrawer() {
 function renderDrawer() {
   const l = S.crm[S.drawer.id]; if (!l) return closeDrawer();
   const { list, tab } = S.drawer; const i = list.indexOf(l.id);
-  $('#dScore').className = 'score s-' + l.temp; $('#dScore').textContent = l.score;
-  $('#dTemp').className = 'tag t-' + l.temp; $('#dTemp').textContent = l.temp;
+  const tl = tempBusca(l).temperatura; $('#dTemp').className = 'op-t op-t-' + tl; $('#dTemp').textContent = NOME_TEMP[tl] || '';
   $('#dName').textContent = l.nome;
   $('#dPos').textContent = list.length > 1 ? `${i + 1} / ${list.length}` : '';
   $('#dPrev').disabled = i <= 0; $('#dNext').disabled = i >= list.length - 1;
@@ -848,16 +944,17 @@ function bindConfig() {
 
 /* ---------------- resultados: eventos ---------------- */
 function bindResults() {
-  $('#searchForm').addEventListener('submit', doSearch);
+  bindBusca();
   $('#filters').onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    S.filter = b.dataset.f; $$('#filters button').forEach((x) => x.classList.toggle('on', x === b)); renderResults();
+    S.filter = b.dataset.f; S.mostra = PAGINA; $$('#filters button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); renderResults();
   };
   $('#selAll').onchange = (e) => { filtered().forEach((l) => (e.target.checked ? S.sel.add(l.id) : S.sel.delete(l.id))); renderResults(); };
   $('#results').addEventListener('click', (e) => {
+    if (e.target.closest('[data-mais]')) { S.mostra += PAGINA; return renderResults(); }
     const card = e.target.closest('.card'); if (!card) return;
-    const l = S.results.find((r) => r.id === card.dataset.id);
-    if (e.target.classList.contains('pick')) { e.target.checked ? S.sel.add(l.id) : S.sel.delete(l.id); card.classList.toggle('sel', e.target.checked); return; }
+    const l = S.results.find((r) => r.id === card.dataset.id); if (!l) return;
+    if (e.target.classList.contains('pick')) { e.target.checked ? S.sel.add(l.id) : S.sel.delete(l.id); card.classList.toggle('sel', e.target.checked); pintarSelecao(); return; }
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'wa') { openWA(S.crm[l.id] || l, msgFor(S.crm[l.id] || l, LV.autoTemplate(l))); renderResults(); }
     if (act === 'crm' || act === 'open') openDrawer(l.id, filtered().map((r) => r.id));
@@ -884,14 +981,16 @@ function bindResults() {
 /* ---------------- init ---------------- */
 (function init() {
   $('#cats').innerHTML = CATS.map((c) => `<option value="${c}">`).join('');
-  const last = LV.loadLast();
-  if (last?.results?.length) {
-    S.ctx = last.ctx; S.results = last.results;
-    const f = $('#searchForm');
-    f.elements.categoria.value = last.ctx.categoria || ''; f.elements.cidade.value = last.ctx.cidade || ''; f.elements.bairro.value = last.ctx.bairro || '';
-    $('#emptySearch').hidden = true; renderResults();
-  }
   bindResults(); bindKanban(); bindDrawer(); bindQueue(); bindConfig(); bindMetas(); bindGerar(); bindInsta(); window.Studio?.bind(); window.Projetos?.bind();
+  /* última busca: só volta o que é real; qualquer dado estranho no navegador não trava o app */
+  try {
+    const last = LV.loadLast(), rs = (last?.results || []).filter((l) => l && l.id && l.nome && !String(l.id).startsWith('demo_'));
+    if (rs.length) {
+      S.ctx = last.ctx || {}; S.results = rs;
+      const f = $('#searchForm'); ['categoria', 'cidade', 'bairro'].forEach((k) => (f.elements[k].value = S.ctx[k] || '')); alcanceUI(S.ctx.onde, S.ctx.uf);
+      renderResults();
+    }
+  } catch (err) { console.warn('última busca não abriu', err); }
   renderKpis();
   window.addEventListener('hashchange', route); route();
   /* nuvem: outro aparelho mudou algo → recarrega o que está na memória e redesenha a tela */

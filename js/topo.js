@@ -82,7 +82,7 @@
 
   /* ---------------- nome da tela ao passar o mouse ou focar no trilho ---------------- */
   const dica = document.createElement('div'); dica.className = 'rail-dica'; dica.setAttribute('aria-hidden', 'true'); document.body.append(dica);
-  const mostra = (e) => { const a = e.target.closest?.('#nav a'); if (!a) return; const r = a.getBoundingClientRect(); dica.textContent = a.querySelector('.lbl').textContent; dica.style.left = r.right + 14 + 'px'; dica.style.top = r.top + r.height / 2 + 'px'; dica.classList.add('on'); };
+  const mostra = (e) => { const a = e.target.closest?.('#nav a'); if (!a || a.querySelector('.lbl').offsetWidth > 1) return; /* nome já visível no trilho: a dica seria repetida */ const r = a.getBoundingClientRect(); dica.textContent = a.querySelector('.lbl').textContent; dica.style.left = r.right + 14 + 'px'; dica.style.top = r.top + r.height / 2 + 'px'; dica.classList.add('on'); };
   const some = () => dica.classList.remove('on');
   $('#nav').addEventListener('pointerover', (e) => { if (e.pointerType !== 'touch') mostra(e); }); $('#nav').addEventListener('pointerleave', some); $('#nav').addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) mostra(e); }); $('#nav').addEventListener('focusout', some); $('#nav').addEventListener('click', some);
 
