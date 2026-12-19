@@ -195,7 +195,7 @@ function cardHTML(l) {
       <h3><button type="button" data-act="open">${esc(l.nome)}</button></h3>
       <span class="bx-s bx-s-${sit}">${NOME_SIT[sit]}</span>
     </div>
-    <p class="bx-por"><span class="op-t op-t-${t.temperatura}">${NOME_TEMP[t.temperatura] || '—'}</span><span>${esc(t.motivo)}</span></p>
+    <p class="bx-por"><span class="op-t op-t-${t.temperatura}">${NOME_TEMP[t.temperatura] || '—'}</span>${window.Operacao?.seloTicket(l) || ''}<span class="bx-mot">${esc(t.motivo)}</span></p>
     <p class="bx-inf"><b>${esc(l.telefone || 'sem telefone')}</b> · ${esc(l.categoria)}<br>${esc(l.endereco || l.cidade)}${l.foraDaCidade ? `<br><span class="op-alerta">Fora da cidade buscada: fica em ${esc(l.cidade)}</span>` : ''}</p>
     <div class="cact">
       <button type="button" data-act="wa" ${l.wa ? '' : 'disabled'}>WhatsApp</button>

@@ -79,6 +79,8 @@
   /* temperatura e motivo curto: os da fila do minerador quando existem; senão sinais reais (AtLogica.temperaturaLead) */
   const temp = (l) => (l ? A().temperaturaLead(l).temperatura : '');
   const motivoCurto = (l) => (l ? A().temperaturaLead(l).motivo : '');
+  /* ticket alto: o campo do arquivo vale mesmo para quem entrou no CRM sem ele */
+  const alto = (l) => !!l && A().ticketAlto(l.ticket ? l : { ...l, ticket: (OP.fila?.leads || []).find((x) => x.id === l.id)?.ticket });
   const TEMP = { quente: 'Quente', morno: 'Morno', frio: 'Frio' };
   const enviado = (l) => l?.primeiroAudioEm || l?.cc?.audioEnviadoEm || null;
   function textoOperador(l, chip) {
@@ -176,6 +178,7 @@
   const cabeca = (titulo, texto) => `<header class="op-head"><h1>${titulo}</h1>${texto ? `<p>${texto}</p>` : ''}</header>`;
   const inicial = (n) => e((String(n || '').match(/[\p{L}\p{N}]/u) || ['•'])[0].toUpperCase());
   const etqTemp = (t) => (t ? `<span class="op-t op-t-${t}">${TEMP[t]}</span>` : '');
+  const seloTicket = (l) => (alto(l) ? '<span class="op-tk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l3.5 5.5L12 20.5 2.5 9.5zM2.5 9.5h19"/></svg>Ticket alto</span>' : '');
   const seta = '<svg class="op-ir" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
   /* linha de lista (Oportunidades e Clientes): quem é · onde · motivo · situação */
   const linha = (l, { de = 'oportunidades', l2 = '', motivo = '', fim = '' } = {}) => `<a class="op-linha" href="#/lead/${encodeURIComponent(l.id)}" data-de="${de}"><span class="vx-av" aria-hidden="true">${inicial(l.nome)}</span>
@@ -187,7 +190,8 @@
     return `<div class="op-faixa" role="status"><span class="op-dot ${OP.erro ? 'off' : histFresco() ? 'ok' : 'w'}"></span><span>${OP.lendo ? 'Lendo o robô…' : h}</span>${alerta}<button class="vx-link" data-op="ler" ${OP.lendo ? 'disabled' : ''}>Verificar agora</button></div>`;
   }
 
-  const linhaLead = (l) => linha(l, { l2: `${e(cidadeUF(l))}${l.categoria ? ' · ' + e(l.categoria) : ''}${l.canal?.chip ? ' · ' + e(nomeChip(l.canal.chip)) : ''}`, motivo: motivoCurto(l), fim: etqTemp(temp(l)) });
+  const selos = (l) => `<span class="op-selos">${etqTemp(temp(l))}${seloTicket(l)}</span>`;
+  const linhaLead = (l) => linha(l, { l2: `${e(cidadeUF(l))}${l.categoria ? ' · ' + e(l.categoria) : ''}${l.canal?.chip ? ' · ' + e(nomeChip(l.canal.chip)) : ''}`, motivo: motivoCurto(l), fim: selos(l) });
   function renderCampanhas(el) {
     const p = planoDeHoje(), ls = Object.values(crm());
     const itens = p.rodadas.flatMap((r) => r.itens), total = itens.length;
@@ -196,7 +200,7 @@
     const pct = total ? Math.round((feitosHoje.length / Math.max(total, feitosHoje.length)) * 100) : 0;
     const rod = p.rodadas.map((r) => {
       const linhas = r.itens.map((i) => { const l = leadDe(i.id); if (!l) return ''; const em = enviado(l);
-        if (em || St.statusDe(l) !== 'novo') return `<li class="feito">${linha(l, { l2: em ? 'Áudio enviado ' + e(quando(em)) : e(cidadeUF(l)), fim: chipStatus(l) })}</li>`;
+        if (em || St.statusDe(l) !== 'novo') return `<li class="feito">${linha(l, { l2: em ? 'Áudio enviado ' + e(quando(em)) : e(cidadeUF(l)), fim: `<span class="op-selos">${chipStatus(l)}${seloTicket(l)}</span>` })}</li>`;
         return `<li>${linhaLead(l)}</li>`; }).join('');
       if (!linhas) return '';
       const pend = r.itens.filter((i) => { const l = leadDe(i.id); return l && !enviado(l) && St.statusDe(l) === 'novo'; }).length;
@@ -216,7 +220,7 @@
         <p class="op-mut op-nota">Rodadas e horários: Configurações. ${OP.fila?.leads ? `${OP.fila.leads.length} na fila do áudio do robô.` : ''}</p>
       </section>
       <section class="vx-glass op-bloco op-ja"><header><h2>Já receberam o 1º áudio</h2><span class="op-qt">${ja.length}</span></header>
-        ${ja.length ? `<ol class="op-lista">${ja.slice(0, 80).map((l) => `<li>${linha(l, { l2: `${e(cidadeUF(l))} · áudio ${e(quando(enviado(l)))}`, fim: chipStatus(l) })}</li>`).join('')}</ol>` : vazio('Ainda ninguém. Depois do SIM, ENVIEI o lead aparece aqui.')}
+        ${ja.length ? `<ol class="op-lista">${ja.slice(0, 80).map((l) => `<li>${linha(l, { l2: `${e(cidadeUF(l))} · áudio ${e(quando(enviado(l)))}`, fim: `<span class="op-selos">${chipStatus(l)}${seloTicket(l)}</span>` })}</li>`).join('')}</ol>` : vazio('Ainda ninguém. Depois do SIM, ENVIEI o lead aparece aqui.')}
       </section></div>
       <p class="op-mut op-rodape">Ferramentas completas: <a href="#/atendimento">Atendimento completo e conversas do robô</a></p></div>`;
   }
@@ -238,7 +242,7 @@
     const resultados = `<div class="op-res">${St.RESULTADOS.map((r) => `<button class="btn op-btn ${ult?.resultado === r.id ? 'on' : ''}" data-op="res" data-r="${r.id}" aria-pressed="${ult?.resultado === r.id}">${e(r.nome)}</button>`).join('')}</div>`;
     el.innerHTML = `<div class="op op-lead"><a class="op-voltar" href="${de[0]}">← ${de[1]}</a>
       <header class="op-lh"><div>${cabeca(e(l.nome), `${e(cidadeUF(l))}${l.categoria ? ' · ' + e(l.categoria) : ''}`)}</div>${chipStatus(l)}</header>
-      <dl class="vx-glass op-dados"><div><dt>Contato</dt><dd>${e(l.contato || 'não sabemos')}</dd></div><div><dt>WhatsApp</dt><dd>${e(fmtTel(l))}</dd></div><div><dt>Cidade/UF</dt><dd>${e(cidadeUF(l))}</dd></div>${temp(l) ? `<div><dt>Temperatura</dt><dd>${etqTemp(temp(l))}</dd></div>` : ''}<div class="op-w"><dt>Por que este lead</dt><dd>${e(l.motivo || motivoCurto(l) || '—')}</dd></div></dl>
+      <dl class="vx-glass op-dados"><div><dt>Contato</dt><dd>${e(l.contato || 'não sabemos')}</dd></div><div><dt>WhatsApp</dt><dd>${e(fmtTel(l))}</dd></div><div><dt>Cidade/UF</dt><dd>${e(cidadeUF(l))}</dd></div>${temp(l) ? `<div><dt>Temperatura</dt><dd>${selos(l)}</dd></div>` : ''}<div class="op-w"><dt>Por que este lead</dt><dd>${e(l.motivo || motivoCurto(l) || '—')}</dd></div></dl>
       ${bloqueio}
       <div class="op-lcols"><section class="vx-glass op-rot"><header><h2>Roteiro do áudio</h2><span class="vx-sub">~${A().estimarSegundos(rot)} s</span></header>
         <p class="op-rot-t">${e(rot)}</p>
@@ -273,7 +277,7 @@
     el.innerHTML = `<div class="op">${cabeca('Clientes', 'Todo lead que já recebeu contato, por situação. Toque para abrir.')}
       <div class="vx-seg op-filtros" role="group" aria-label="Filtrar por situação">${FILTROS.map(([k, nm]) => `<button class="${UIC.f === k ? 'on' : ''}" data-op="filtro" data-f="${k}" aria-pressed="${UIC.f === k}">${e(nm)} <b>${n(k)}</b></button>`).join('')}</div>
       <input class="op-busca" type="search" placeholder="Procurar por nome, cidade ou telefone" value="${e(UIC.busca)}" data-op-in="busca" aria-label="Procurar cliente">
-      ${lista.length ? `<section class="vx-glass op-bloco"><ol class="op-lista">${lista.slice(0, 300).map((l) => `<li>${linha(l, { de: 'clientes', l2: e(cidadeUF(l)) + (enviado(l) ? ' · 1º áudio ' + e(quando(enviado(l))) : ''), fim: chipStatus(l) })}</li>`).join('')}</ol></section>${lista.length > 300 ? '<p class="op-mut">Mostrando 300.</p>' : ''}` : vazio('Nenhum lead nesta situação.')}
+      ${lista.length ? `<section class="vx-glass op-bloco"><ol class="op-lista">${lista.slice(0, 300).map((l) => `<li>${linha(l, { de: 'clientes', l2: e(cidadeUF(l)) + (enviado(l) ? ' · 1º áudio ' + e(quando(enviado(l))) : ''), fim: `<span class="op-selos">${chipStatus(l)}${seloTicket(l)}</span>` })}</li>`).join('')}</ol></section>${lista.length > 300 ? '<p class="op-mut">Mostrando 300.</p>' : ''}` : vazio('Nenhum lead nesta situação.')}
       <p class="op-mut op-rodape">Quadro antigo: <a href="#/pipeline">Pipeline</a></p></div>`;
   }
 
@@ -391,5 +395,5 @@
     setInterval(() => { if (!document.hidden && ['inicio', 'oportunidades', 'lead', 'clientes'].includes(atual.v)) lerRobo(false); }, 120e3);
   }
   ligar();
-  window.Operacao = { render, tocado, situacao, rotulo, adicionar, get lendo() { return OP.lendo; }, get erro() { return OP.erro; }, lerRobo, _op: OP, planoNovo, textoOperador: (l, c) => textoOperador(l, c || 1), cidadeUF };
+  window.Operacao = { render, tocado, situacao, rotulo, adicionar, seloTicket, get lendo() { return OP.lendo; }, get erro() { return OP.erro; }, lerRobo, _op: OP, planoNovo, textoOperador: (l, c) => textoOperador(l, c || 1), cidadeUF };
 })();

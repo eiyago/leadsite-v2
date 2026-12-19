@@ -164,6 +164,15 @@ t('passa só com gargalo visível + algum outro critério; quente com 3 outros',
   assert.equal(A.filtroCirurgico(novo({ categoria: 'Barbearia', fotos: [], reviews: 50, rating: 4.6 })).temperatura, 'morno');
   assert.equal(A.filtroCirurgico(novo({ categoria: 'Barbearia', fotos: [], reviews: 50, rating: 4.1 })).temperatura, 'frio');
 });
+t('ticket alto: campo do arquivo manda; sem ele, a regra por categoria; sem dado, sem selo', () => {
+  assert.equal(A.ticketAlto({ ticket: 'alto', categoria: 'Barbearia' }), true);
+  assert.equal(A.ticketAlto({ ticket: 'medio', categoria: 'Clínica odontológica' }), false, 'o arquivo vale mais que a categoria');
+  assert.equal(A.ticketAlto({ categoria: 'Clínica odontológica' }), true);
+  assert.equal(A.ticketAlto({ categoria: 'Barbearia' }), false);
+  assert.equal(A.ticketAlto({}), false); assert.equal(A.ticketAlto(null), false);
+  const l = novo({ categoria: 'Barbearia', rating: 4.5, reviews: 100 });
+  assert.deepEqual(A.temperaturaLead({ ...l, ticket: 'alto' }), A.temperaturaLead(l), 'o selo não muda a temperatura');
+});
 t('temperatura recalibrada (18/12): quente, morno e frio com sinais reais', () => {
   const T = (o) => A.temperaturaLead(novo(o)).temperatura;
   assert.equal(T({ categoria: 'Barbearia', rating: 4.5, reviews: 100 }), 'quente');

@@ -552,6 +552,8 @@
      ou ticket alto com ≥ 40 avaliações); MORNO = sem site + WhatsApp celular + nota ≥ 4,3 (volume menor) ou só Instagram/link; FRIO = o resto.
      Lead da fila do minerador (bot/data/fila-audio.json) já traz temperatura e motivo: valem os dele. */
   const curto = (m, n = 110) => { const p = String(m || '').split(/\s*;\s*/).filter(Boolean); let t = p[0] || ''; if (p[1] && (t + ' · ' + p[1]).length <= n) t += ' · ' + p[1]; return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  /* selo "Ticket alto" (só informa): o campo `ticket` do arquivo da fila do áudio manda; sem ele, o mesmo TICKET da temperatura; sem dado, sem selo */
+  const ticketAlto = (l) => (l?.ticket ? l.ticket === 'alto' : TICKET.test(`${l?.categoria || ''} ${l?.tipoGoogle || ''}`));
   function temperaturaLead(l) {
     if (['quente', 'morno', 'frio'].includes(l?.temperatura)) return { temperatura: l.temperatura, motivo: curto(l.motivo), fonte: 'arquivo' };
     const sem = l?.siteTipo === 'sem', social = l?.siteTipo === 'social', num = numeroWa(l).num || '';
@@ -770,7 +772,7 @@
     tabelaPrecos, recomendarPacote, nota, proximaPerguntaOrcamento, prontoParaProposta, oportunidades, kpis, filtrar,
     followupsPendentes, novoFollowup, normalizarLink, sugerirLink, fmtMoeda, mensagemFechamento,
     roteiroModelo, promptRoteiro, promptResposta, lerRoteiroIA, lerRecomendacaoIA, classificarResposta, recomendacaoModelo, resumoExecutivo, configInicial,
-    EXCLUIDOS, naoContatado, filtroCirurgico, temperaturaLead, cardOportunidade, oportunidadesNovas,
+    EXCLUIDOS, naoContatado, filtroCirurgico, temperaturaLead, ticketAlto, cardOportunidade, oportunidadesNovas,
     SCRIPT_VERSAO, fluxoDe, ehBrasil, observacaoVerdadeira, aplicarNome, roteiroScript, conferirScript, bibliotecaDe, mensagemFechamentoScript,
     RODADAS_PADRAO, POR_RODADA_PADRAO, validarHorarios, proximoDiaUtil, montarRodadas, payloadIniciar, enfileirar };
   raiz.AtLogica = API;
