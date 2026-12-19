@@ -1,0 +1,59 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/1",
+      "destination": "/?utm_source=instagram&utm_medium=anuncio&utm_campaign=ei",
+      "permanent": false
+    },
+    {
+      "source": "/1/",
+      "destination": "/?utm_source=instagram&utm_medium=anuncio&utm_campaign=ei",
+      "permanent": false
+    },
+    {
+      "source": "/2",
+      "destination": "/?utm_source=instagram&utm_medium=anuncio&utm_campaign=fimdeano",
+      "permanent": false
+    },
+    {
+      "source": "/2/",
+      "destination": "/?utm_source=instagram&utm_medium=anuncio&utm_campaign=fimdeano",
+      "permanent": false
+    },
+    {
+      "source": "/quiz",
+      "destination": "/?quiz",
+      "permanent": false
+    },
+    {
+      "source": "/quiz/",
+      "destination": "/?quiz",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}
