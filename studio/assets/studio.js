@@ -291,6 +291,16 @@
     const arrive = (h, move, force) => { if (!move) return; h.focus({ preventScroll: true }); const y = qz.getBoundingClientRect().top; if (force || y < 64 || y > innerHeight * 0.6) qz.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); };
     const bars = (n) => $('.qz-bar i', qz).style.setProperty('--p', n / KEYS.length);
     const show = $('.qz-show', qz), has = $('.qz-has', res);
+    /* os três celulares se revezam no centro, só enquanto o resultado está à vista */
+    let turn = 0;
+    const spin = () => {
+      clearInterval(turn); if (calm) return;
+      turn = setInterval(() => {
+        if (show.hidden) return clearInterval(turn);
+        const b = show.getBoundingClientRect(); if (document.hidden || b.bottom < 0 || b.top > innerHeight) return;
+        $$('.ph', show).forEach((f) => { f.dataset.s = { c: 'l', l: 'r', r: 'c' }[f.dataset.s]; });
+      }, 2800);
+    };
     function ask5(i, move = true) {
       at = i; lock = false; quiz.result = null;
       const k = KEYS[i], [txt, opts] = question(k), h = title(el('h3'), txt), list = el('div', 'qz-opts' + (k === 'need' ? ' pics' : ''));
@@ -315,8 +325,8 @@
       if (!talk) { const from = head.split(' ').findIndex((w) => w.includes('{t}')); $$('.w', h).forEach((s, i) => s.classList.toggle('au', i >= from)); }
       has.hidden = talk; $('ul', has).replaceChildren(...r.map.map((b) => { const li = el('li'); li.append(icon('check', ''), el('span', '', K.blocks[b])); return li; }));
       const mid = K.mids[r.type] || 'restaurante', side = K.sides[quiz.a.need].filter((x) => x !== mid);
-      $('.qz-ph', show).replaceChildren(...[side[0], mid, side[1]].map((id) => { const f = el('figure', 'ph'), im = el('img'); im.src = K.phones[id]; im.alt = ''; im.width = 480; im.height = 1039; f.append(im); return f; }));
-      show.hidden = false;
+      $('.qz-ph', show).replaceChildren(...[side[0], mid, side[1]].map((id, n) => { const f = el('figure', 'ph'), im = el('img'); f.dataset.s = 'lcr'[n]; im.src = K.phones[id]; im.alt = ''; im.width = 480; im.height = 1039; f.append(im); return f; }));
+      show.hidden = false; spin();
       $('.qz-why', res).textContent = talk ? K.why : K.today[quiz.a.today];
       
       $('span', go5).textContent = talk ? K.talkCta : K.cta;
@@ -326,7 +336,7 @@
     }
     /* antes do resultado, a página sugerida é montada bloco a bloco */
     function finish() {
-      const ms = 2700, S = K.say.steps, h = title(el('h3'), K.say.making), load = el('div', 'qz-load'), step = el('span', '', S[0]), pct = el('b', '', '0%'), row = el('p'), bar = el('i'), t0 = performance.now();
+      const ms = 1950, S = K.say.steps, h = title(el('h3'), K.say.making), load = el('div', 'qz-load'), step = el('span', '', S[0]), pct = el('b', '', '0%'), row = el('p'), bar = el('i'), t0 = performance.now();
       const end = () => { qz.classList.remove('leaving'); showResult(); track('quiz_complete', { result: quiz.result.type }); };
       h.tabIndex = -1; row.append(step, pct); bar.append(el('i')); load.append(row, bar);
       load.setAttribute('role', 'progressbar'); load.setAttribute('aria-label', K.say.making); load.setAttribute('aria-valuemin', 0); load.setAttribute('aria-valuemax', 100);
@@ -340,7 +350,7 @@
       /* a barra anda com o relógio; quem decide o fim é o temporizador, que funciona mesmo com a aba em segundo plano */
       const tick = (t) => { const x = Math.min(1, Math.max(0, (t - t0) / ms)); if (!load.isConnected || x >= 1) return; draw(x < 0.5 ? 2 * x * x * 0.5 + x * 0.5 : 1 - (2 * (1 - x) * (1 - x) * 0.5 + (1 - x) * 0.5)); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
-      setTimeout(() => { draw(1); setTimeout(() => { qz.classList.add('leaving'); setTimeout(end, calm ? 0 : 240); }, 320); }, ms);
+      setTimeout(() => { draw(1); setTimeout(() => { qz.classList.add('leaving'); setTimeout(end, calm ? 0 : 240); }, 260); }, ms);
     }
     box.addEventListener('click', (e) => {
       const b = e.target.closest('.qz-o'); if (!b || lock) return;

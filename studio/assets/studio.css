@@ -295,7 +295,7 @@ html:not(.js) :is(.quiz,.qz-hero){display:none}
 .sk.l{background:linear-gradient(#70707f,#70707f) no-repeat left 3px/100% 3px,linear-gradient(#70707f,#70707f) no-repeat left 11px/80% 3px,linear-gradient(#70707f,#70707f) no-repeat left 19px/56% 3px}
 .sk.b{background:#fff;border-radius:6px}
 .qz-map li.new{animation:qzb .65s var(--ease) both;animation-delay:calc(var(--i)*60ms)}
-.making .qz-map li{animation:qzb .62s var(--ease) both;animation-delay:calc(var(--n)*290ms + 150ms)}
+.making .qz-map li{animation:qzb .62s var(--ease) both;animation-delay:calc(var(--n)*210ms + 100ms)}
 /* carregamento entre a última resposta e o resultado */
 .making :is(.qz-top,.qz-bar,.qz-cap){visibility:hidden}
 .qz-load{margin-top:clamp(20px,2.4vw,32px);max-width:560px}
@@ -325,14 +325,16 @@ html:not(.js) :is(.quiz,.qz-hero){display:none}
 .qz-has .ic{width:20px;height:20px;margin-top:.1em;stroke-width:2.4;color:var(--gold)}
 .qz-more{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:20px}
 .qz-ph{position:relative;display:grid;justify-items:center;padding:20px 0}
-.qz-ph .ph{grid-area:1/1;width:54%;border-radius:34px;border-width:6px;outline-color:#6d66b8;box-shadow:0 40px 80px -20px rgba(20,12,130,.95);animation:qzph .9s var(--ease) both}
+.qz-ph .ph{grid-area:1/1;width:54%;border-radius:34px;border-width:6px;outline-color:#6d66b8;box-shadow:0 40px 80px -20px rgba(20,12,130,.95);animation:qzph .9s var(--ease) backwards,qzfl 3.2s ease-in-out 1s infinite alternate;transition:transform .95s var(--ease),filter .95s var(--ease)}
 .qz-ph .ph img{border-radius:27px}
-.qz-ph .ph:nth-child(1){--tx:-52%;--tr:-8deg;--ts:.84;filter:brightness(.72);animation-delay:.18s}
-.qz-ph .ph:nth-child(3){--tx:52%;--tr:8deg;--ts:.84;filter:brightness(.72);animation-delay:.26s}
-.qz-ph .ph:nth-child(2){z-index:1}
+.qz-ph .ph[data-s=l]{--tx:-52%;--tr:-8deg;--ts:.84;filter:brightness(.72)}
+.qz-ph .ph[data-s=r]{--tx:52%;--tr:8deg;--ts:.84;filter:brightness(.72)}
+.qz-ph .ph:nth-child(1){animation-delay:.18s,-.6s}
+.qz-ph .ph:nth-child(3){animation-delay:.26s,-1.9s}
+.qz-ph .ph[data-s=c]{z-index:1}
 .qz-ph .ph{transform:translateX(var(--tx,0)) rotate(var(--tr,0deg)) scale(var(--ts,1))}
+@keyframes qzfl{from{translate:0 -6px}to{translate:0 7px}}
 @keyframes qzph{from{opacity:0;transform:translateY(110px) scale(.86)}}
-.qz-show p{text-align:center;color:#c3c3d2;font-size:.95rem}
 /* chegada pelo anúncio (?quiz): só o quiz, em tela cheia */
 .solo-x,.solo-f,.cta-s{display:none}
 .solo .quiz:has(.qz.done) .head{display:none}
@@ -456,7 +458,6 @@ textarea.in{resize:vertical;min-height:112px}
   .qz.done{gap:8px}
   .qz-ph{height:clamp(190px,34vw,300px);overflow:hidden;align-items:start;padding-top:16px;mask-image:linear-gradient(#000 62%,transparent)}
   .qz-ph .ph{width:min(44%,250px)}
-  .qz-show p{margin-top:-14px;position:relative}
   .qz:not(.making,.done) .qz-plan{display:none} /* em tela estreita a página aparece enquanto é montada, e o resultado fica curto */
   .qz:not(.first) .qz-q{min-height:0}
   .making :is(.qz-top,.qz-bar,.qz-cap){display:none}

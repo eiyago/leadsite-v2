@@ -220,7 +220,7 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
     <aside class="qz-plan" aria-label="${esc(q.plan.alt)}">
       <p class="qz-cap"></p>
       <div class="fr"><div class="fr-bar" aria-hidden="true"><i></i><i></i><i></i></div><ol class="qz-map"></ol></div>
-      <div class="qz-show" hidden><div class="qz-ph"></div><p>${esc(SAY[lang].demo)}</p></div>
+      <div class="qz-show" hidden><div class="qz-ph"></div></div>
     </aside>
   </div><p class="solo-f"><a href="${L.privacy}">${esc(t.footer.privacy)}</a></p></div>
 </section>
