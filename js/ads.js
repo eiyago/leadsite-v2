@@ -329,11 +329,13 @@
     const p = location.hash.split('/').slice(2).map((x) => { try { return decodeURIComponent(x); } catch { return x; } }), antes = E.rota; // ['p', proj, aba, nv, id]
     E.rota = p[0] === 'p' && p[1] ? { proj: p[1], aba: p[2] || 'geral', nv: 'csa'.includes(p[3]) && p[4] ? p[3] : 'p', id: p[3] && p[4] ? p[4] : p[1] } : {}; const R = E.rota, meu = ++E.pedido, outro = antes.proj !== R.proj || antes.id !== R.id; if (outro) { E.pagAds = 1; riscaDe = null; }
     if (!R.proj) delete raiz().dataset.alvo; const chaveT = R.proj || 'inicio'; if (raiz().dataset.tela !== chaveT) { raiz().dataset.tela = chaveT; raiz().innerHTML = '<div class="op ax ax-esq" role="status" aria-label="Carregando"><i></i><i></i><i></i></div>'; }
+    /* o Chrome segura o pedido até a pessoa liberar o acesso ao computador: explica em vez de carregar para sempre */
+    const dica = setTimeout(async () => { const q = await Promise.any(['loopback-network', 'local-network-access'].map((name) => navigator.permissions.query({ name }))).catch(() => null), k = $('.ax-esq', raiz()); if (k && meu === E.pedido && !$('p', k)) k.insertAdjacentHTML('afterbegin', `<p>${q?.state === 'prompt' ? 'O navegador está pedindo permissão para falar com o robô deste computador. Toque em <b>Permitir</b> no aviso, perto da barra de endereço.' : 'O robô está demorando para responder. Aguarde mais um pouco.'}</p>`); }, 2500);
     try {
       if (!R.proj) { const e = await ver('/ads/estado?dias=' + U.dias); if (meu !== E.pedido) return; E.estado = e; E.proj = null; }
       else { const nv = { p: 'projeto', c: 'campanha', s: 'conjunto', a: 'anuncio' }[R.nv]; const [j, s] = await Promise.all([ver(`/ads/projeto?id=${encodeURIComponent(R.proj)}&dias=${U.dias}`), ver(`/ads/serie?nivel=${nv}&id=${encodeURIComponent(R.id)}&dias=${U.dias}`)]); if (meu !== E.pedido) return; E.proj = j; E.serie = s; }
       pintar(); if (outro) scrollTo(0, 0);
-    } catch (e) { if (meu === E.pedido) falha(e.message); }
+    } catch (e) { if (meu === E.pedido) falha(e.message); } finally { clearTimeout(dica); }
   }
   let pronto = false;
   function render() { if (!pronto) { pronto = true; const r = raiz(); r.addEventListener('click', clicar); r.addEventListener('submit', enviar); r.addEventListener('change', mudar); r.addEventListener('input', (e) => { if (e.target.dataset.c === 'busca') mudar(e); }); r.addEventListener('pointermove', inclinar); r.addEventListener('pointerleave', () => inclinar({ target: document })); document.addEventListener('change', (e) => { if (e.target.name === 'projeto' && e.target.closest('#axDlg')) $('[data-novo]', dialogo()).hidden = !!e.target.value; }); } abrir(); }

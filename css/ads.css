@@ -123,3 +123,4 @@ button.ax-mt{cursor:pointer}button.ax-mt:hover{background:rgba(170,190,225,.06)}
 }
 @media (prefers-reduced-motion:reduce){.ax *,.ax-dlg,.ax-dlg *{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}[data-tilt]{transform:none}}
 .ax-resumo b{font-weight:500;color:#fff}.ax-utm{overflow-wrap:anywhere}
+.ax-esq p{margin:0 0 14px;color:var(--mut);max-width:60ch;line-height:1.5}.ax-esq p b{color:var(--ink);font-weight:500}
