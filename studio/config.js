@@ -15,7 +15,7 @@ window.NX_CONFIG = {
      Use o GTM ou o GA4, não os dois (o GA4 pode ficar dentro do GTM). */
   gtm: '',        // GTM-XXXXXXX
   ga4: '',        // G-XXXXXXXXXX
-  metaPixel: '',  // só números
+  metaPixel: '1804924377252855',  // só números
 
   /* Faixas que contam como lead qualificado (evento qualified_lead). */
   qualifiedBudgets: ['1000-2500', '2500-5000', '5000-10000', '10000+'],

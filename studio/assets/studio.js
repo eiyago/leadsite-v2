@@ -39,14 +39,22 @@
   const tools = !!(C.gtm || C.ga4 || C.metaPixel);
   let consent = local.get('nx_consent'), loaded = false;
   const device = () => (innerWidth < 681 ? 'mobile' : innerWidth < 1021 ? 'tablet' : 'desktop');
-  const PIXEL = { whatsapp_click: 'Contact', form_submit: 'Lead' };
+  /* eventos padrão da Meta; Lead = diagnóstico concluído ou proposta enviada, uma vez por visita */
+  const PIXEL = { whatsapp_click: 'Contact', form_submit: 'Lead', quiz_complete: 'Lead' };
+  const waiting = []; // o que aconteceu antes da escolha de privacidade: só é enviado se a pessoa aceitar
+  function pixel(event, data) {
+    if (!window.fbq) return;
+    const std = PIXEL[event];
+    if (std === 'Lead') { if (session.get('nx_lead')) return; session.set('nx_lead', 1); }
+    std ? window.fbq('track', std, data) : window.fbq('trackCustom', event, data);
+  }
   function track(event, params = {}) {
-    if (tools && consent !== 'yes') return;
+    if (tools && consent !== 'yes') { if (consent !== 'no' && waiting.length < 60) waiting.push([event, params]); return; }
     const data = { ...params, site_lang: I.lang, device: device(), ...Object.fromEntries(Object.entries(ab).map(([k, v]) => ['ab_' + k, v])) };
     window.dataLayer = window.dataLayer || [];
     if (C.ga4 && !C.gtm && window.gtag) window.gtag('event', event, data);
     else window.dataLayer.push({ event, ...data });
-    if (window.fbq) PIXEL[event] ? window.fbq('track', PIXEL[event], data) : window.fbq('trackCustom', event, data);
+    pixel(event, data);
   }
   const inject = (src) => { const s = document.createElement('script'); s.async = true; s.src = src; document.head.append(s); };
   function loadTools() {
@@ -64,7 +72,7 @@
     }
     if (C.metaPixel) {
       const f = window.fbq = function () { f.callMethod ? f.callMethod(...arguments) : f.queue.push(arguments); };
-      f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
+      if (!window._fbq) window._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
       inject('https://connect.facebook.net/en_US/fbevents.js');
       f('init', C.metaPixel); f('track', 'PageView');
     }
@@ -78,8 +86,8 @@
       bar.hidden = true;
       if (!tools) return;
       const was = consent;
-      consent = b.dataset.consent; local.set('nx_consent', consent);
-      if (consent === 'yes') loadTools(); else if (was === 'yes') location.reload(); // descarrega as ferramentas
+      consent = b.dataset.consent; local.set('nx_consent', consent); if (consent === 'no') waiting.length = 0;
+      if (consent === 'yes') { loadTools(); waiting.splice(0).forEach((x) => track(...x)); } else if (was === 'yes') location.reload(); // descarrega as ferramentas
     });
     $$('[data-prefs]').forEach((b) => b.addEventListener('click', () => { bar.hidden = false; (no.hidden ? yes : no).focus(); }));
   }
