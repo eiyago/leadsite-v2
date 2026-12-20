@@ -326,11 +326,21 @@
     }
     /* antes do resultado, a página sugerida é montada bloco a bloco */
     function finish() {
-      const end = () => { showResult(); track('quiz_complete', { result: quiz.result.type }); };
-      if (calm) return end();
-      qz.classList.add('making'); drawPlan(); cap.textContent = K.say.making; num.textContent = K.say.making; qback.hidden = true;
-      box.replaceChildren(title(el('h3'), K.say.making)); arrive(qz.querySelector('.qz-q h3'), false);
-      setTimeout(end, 1650);
+      const ms = 2700, S = K.say.steps, h = title(el('h3'), K.say.making), load = el('div', 'qz-load'), step = el('span', '', S[0]), pct = el('b', '', '0%'), row = el('p'), bar = el('i'), t0 = performance.now();
+      const end = () => { qz.classList.remove('leaving'); showResult(); track('quiz_complete', { result: quiz.result.type }); };
+      h.tabIndex = -1; row.append(step, pct); bar.append(el('i')); load.append(row, bar);
+      load.setAttribute('role', 'progressbar'); load.setAttribute('aria-label', K.say.making); load.setAttribute('aria-valuemin', 0); load.setAttribute('aria-valuemax', 100);
+      qz.classList.remove('first'); qz.classList.add('making'); drawPlan(); qback.hidden = true;
+      box.replaceChildren(h, load); arrive(h, true);
+      const draw = (p) => {
+        const v = Math.round(p * 100), s = S[p >= 1 ? 3 : Math.min(2, Math.floor(p * 3))];
+        load.style.setProperty('--p', p); pct.textContent = v + '%'; load.setAttribute('aria-valuenow', v);
+        if (step.textContent !== s) step.textContent = s;
+      };
+      /* a barra anda com o relógio; quem decide o fim é o temporizador, que funciona mesmo com a aba em segundo plano */
+      const tick = (t) => { const x = Math.min(1, Math.max(0, (t - t0) / ms)); if (!load.isConnected || x >= 1) return; draw(x < 0.5 ? 2 * x * x * 0.5 + x * 0.5 : 1 - (2 * (1 - x) * (1 - x) * 0.5 + (1 - x) * 0.5)); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+      setTimeout(() => { draw(1); setTimeout(() => { qz.classList.add('leaving'); setTimeout(end, calm ? 0 : 240); }, 320); }, ms);
     }
     box.addEventListener('click', (e) => {
       const b = e.target.closest('.qz-o'); if (!b || lock) return;

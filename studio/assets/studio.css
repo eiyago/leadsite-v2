@@ -295,7 +295,18 @@ html:not(.js) :is(.quiz,.qz-hero){display:none}
 .sk.l{background:linear-gradient(#70707f,#70707f) no-repeat left 3px/100% 3px,linear-gradient(#70707f,#70707f) no-repeat left 11px/80% 3px,linear-gradient(#70707f,#70707f) no-repeat left 19px/56% 3px}
 .sk.b{background:#fff;border-radius:6px}
 .qz-map li.new{animation:qzb .65s var(--ease) both;animation-delay:calc(var(--i)*60ms)}
-.making .qz-map li{animation:qzb .62s var(--ease) both;animation-delay:calc(var(--n)*150ms)}
+.making .qz-map li{animation:qzb .62s var(--ease) both;animation-delay:calc(var(--n)*290ms + 150ms)}
+/* carregamento entre a última resposta e o resultado */
+.making :is(.qz-top,.qz-bar,.qz-cap){visibility:hidden}
+.qz-load{margin-top:clamp(20px,2.4vw,32px);max-width:560px}
+.qz-load p{display:flex;justify-content:space-between;align-items:baseline;gap:16px;color:#d3d3e2;font-size:1.1rem;line-height:1.4}
+.qz-load b{color:#fff;font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums}
+.qz-load>i{position:relative;display:block;height:12px;margin-top:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.14)}
+.qz-load>i>i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#3628f9,#8f86ff);transform:translateX(calc((var(--p,0) - 1)*100%))}
+.qz-load>i>i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);animation:qzsh 1.1s linear infinite}
+@keyframes qzsh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.qz.making :is(.qz-main,.qz-plan){transition:opacity .24s ease-out}
+.qz.leaving :is(.qz-main,.qz-plan){opacity:0}
 @keyframes qzb{from{opacity:0;transform:translateY(34px) scale(.94)}}
 /* resultado: o final dos anúncios, com os celulares e o dourado */
 .qz.done{align-items:center}
@@ -448,7 +459,8 @@ textarea.in{resize:vertical;min-height:112px}
   .qz-show p{margin-top:-14px;position:relative}
   .qz:not(.making,.done) .qz-plan{display:none} /* em tela estreita a página aparece enquanto é montada, e o resultado fica curto */
   .qz:not(.first) .qz-q{min-height:0}
-  .making .qz-main{display:none}
+  .making :is(.qz-top,.qz-bar,.qz-cap){display:none}
+  .qz.making{gap:24px}
   .qz-map{min-height:0}
   .facts{grid-template-columns:1fr 1fr}
   .foot-grid{grid-template-columns:1fr 1fr}
