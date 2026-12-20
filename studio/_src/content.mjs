@@ -186,7 +186,7 @@ export const T = {
       msg: { head: 'Solicitação de proposta — Nexo Digital', origin: 'Origem', site: 'Já possui website', lang: 'Idioma' },
     },
     consent: {
-      t: 'Medição de uso', p: 'Usamos ferramentas de análise para entender quais partes do site ajudam mais. Elas só são ativadas se você aceitar.',
+      t: 'Medição de uso', p: 'Usamos ferramentas de análise para entender quais partes do site ajudam mais. Elas só são ativadas se você aceitar.', s: 'Podemos medir o uso do site? Só com o seu aceite.',
       yes: 'Aceitar', no: 'Recusar', none: 'Nenhuma ferramenta de medição está ativa neste site no momento.',
     },
     legal: {
@@ -384,7 +384,7 @@ export const T = {
       msg: { head: 'Solicitud de propuesta — Nexo Digital', origin: 'Origen', site: 'Ya tiene sitio web', lang: 'Idioma' },
     },
     consent: {
-      t: 'Medición de uso', p: 'Usamos herramientas de análisis para entender qué partes del sitio ayudan más. Solo se activan si aceptas.',
+      t: 'Medición de uso', p: 'Usamos herramientas de análisis para entender qué partes del sitio ayudan más. Solo se activan si aceptas.', s: '¿Podemos medir el uso del sitio? Solo si aceptas.',
       yes: 'Aceptar', no: 'Rechazar', none: 'No hay ninguna herramienta de medición activa en este sitio por ahora.',
     },
     legal: {
@@ -582,7 +582,7 @@ export const T = {
       msg: { head: 'Proposal request — Nexo Digital', origin: 'Source', site: 'Already has a website', lang: 'Language' },
     },
     consent: {
-      t: 'Usage measurement', p: 'We use analytics tools to understand which parts of the site help most. They are only switched on if you accept.',
+      t: 'Usage measurement', p: 'We use analytics tools to understand which parts of the site help most. They are only switched on if you accept.', s: 'May we measure site usage? Only if you accept.',
       yes: 'Accept', no: 'Decline', none: 'No measurement tool is active on this site at the moment.',
     },
     legal: {

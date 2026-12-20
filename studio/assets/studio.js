@@ -80,8 +80,12 @@
   const bar = $('#consent');
   if (bar) {
     const no = $('[data-consent=no]', bar), yes = $('[data-consent=yes]', bar);
-    if (!tools) { $('.consent-p', bar).textContent = I.consent.none; no.hidden = true; yes.textContent = I.close; }
-    else if (!consent) bar.hidden = false;
+    if (!tools) { $('.consent-p', bar).textContent = $('.consent-s', bar).textContent = I.consent.none; no.hidden = true; yes.textContent = I.close; }
+    else if (!consent) {
+      /* no celular a chegada fica livre: o aviso só entra quando a pessoa começa a rolar (o botão do quiz também rola a página) */
+      if (innerWidth > 680 || scrollY > 60) bar.hidden = false;
+      else addEventListener('scroll', function f() { if (scrollY > 60) { removeEventListener('scroll', f); if (!consent) bar.hidden = false; } }, { passive: true });
+    }
     for (const b of [no, yes]) b.addEventListener('click', () => {
       bar.hidden = true;
       if (!tools) return;

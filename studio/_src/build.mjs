@@ -311,7 +311,7 @@ ${t.proof.items.length ? `  <div class="wrap"><ul class="quotes">${t.proof.items
 </dialog>
 
 <div class="consent" id="consent" role="region" aria-label="${esc(t.consent.t)}" hidden>
-  <p><strong>${esc(t.consent.t)}.</strong> <span class="consent-p">${esc(t.consent.p)}</span></p>
+  <p><strong>${esc(t.consent.t)}.</strong> <span class="consent-p">${esc(t.consent.p)}</span><span class="consent-s">${esc(t.consent.s)}</span></p>
   <div class="consent-b"><button type="button" class="btn btn-g btn-s" data-consent="no">${esc(t.consent.no)}</button><button type="button" class="btn btn-p btn-s" data-consent="yes">${esc(t.consent.yes)}</button></div>
 </div>
 <noscript><p class="nojs"><a href="${wa(t.final.waMsg)}">${esc(t.final.wa)}</a></p></noscript>
