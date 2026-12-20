@@ -12,7 +12,7 @@
   const K_SYNC = 'lv.sync', K_STAMP = 'lv.sync.stamps', K_SNAP = 'lv.sync.snap';
   const CRM = 'lv2_crm';
   /* chaves inteiras que sobem como estão (as do CRM vão lead a lead) */
-  const SIMPLES = ['lv2_config', 'lv2_metas', 'lv2_jarvis', 'lv2_mapa_br', 'lv2_mapa_en', 'lv2_mapa_es', 'lv2_campanhas', 'lv2_links', 'lv2_cc', 'lv2_campanhas_v2', 'lv2_wa']; // lv2_campanhas: aba Campanhas (sem token nem dado de lead além do id); lv2_links: links de pagamento salvos; lv2_cc: ajustes do Atendimento
+  const SIMPLES = ['lv2_config', 'lv2_metas', 'lv2_jarvis', 'lv2_mapa_br', 'lv2_mapa_en', 'lv2_mapa_es', 'lv2_campanhas', 'lv2_links', 'lv2_cc', 'lv2_campanhas_v2', 'lv2_wa', 'lv2_ads_cache']; // lv2_ads_cache: última leitura da ADS, sem token; lv2_campanhas: aba Campanhas (sem token nem dado de lead além do id); lv2_links: links de pagamento salvos; lv2_cc: ajustes do Atendimento
   const PREFIXOS = ['lv2_marco_'];
   const SEGREDO = /key|token|senha|secret|password/i; // campos que nunca saem do aparelho
 

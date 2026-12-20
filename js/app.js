@@ -64,6 +64,7 @@ function route() {
   if (v === 'motor') window.Motor?.render(); // Nexo AI Engine (js/motor.js)
   if (v === 'anuncios' || v === 'campanhas') window.Campanhas?.render(); // Campaign Center (js/campanhas.js), em Configurações › Mais ferramentas
   if (['oportunidades', 'lead', 'clientes', 'config'].includes(v)) window.Operacao?.render(v, decodeURIComponent(location.hash.split('/')[2] || ''));
+  if (v === 'ads') window.Ads?.render(); // central de tráfego pago (js/ads.js)
   if (v === 'atendimento') window.Atendimento?.render(); // Sales Command Center (js/atendimento.js)
   if (v === 'premium') { window.Premium?.render(); window.BibPainel?.render(); } // Lead Site Premium (js/premium.js) + biblioteca de prévias (js/bib-painel.js)
   if (tela === 'pipeline') { if (S.roboTxt) $('#roboStatus').textContent = S.roboTxt[S.mercado] || ''; renderPipeline(); if (S.mercado !== 'br') syncRobo(true); }
