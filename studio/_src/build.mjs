@@ -3,6 +3,7 @@
    Textos em content.mjs, projetos do portfólio em projects.mjs, visual em ../assets/studio.css,
    comportamento em ../assets/studio.js e chaves de integração em ../config.js. */
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { T, SITE, LANGS } from './content.mjs';
@@ -13,7 +14,8 @@ const SRC = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(SRC, '..');
 // quem chega pelo endereço antigo (GitHub) vai para o novo, sem perder o idioma nem a origem do anúncio
 const MOVED = `<script>if(location.hostname==="eiyago.github.io")location.replace("${SITE.url}"+location.pathname.replace(/^\\/leadsite-v2\\/studio\\/?/,"")+location.search+location.hash)</script>`;
-const V = SITE.updated.replace(/-/g, '') + 'f'; // versão dos arquivos estáticos, para o navegador não usar cópia antiga
+/* versão dos arquivos: sai do conteúdo deles, então muda sozinha a cada alteração e o navegador nunca usa cópia antiga */
+const V = createHash('sha256').update(['assets/studio.js', 'assets/studio.css', 'config.js'].map((f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').replace(/\r/g, '')).join('')).digest('hex').slice(0, 10);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const write = (rel, txt) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, txt); return rel; };
 const pad = (n) => String(n).padStart(2, '0');
