@@ -212,7 +212,7 @@ ${SITE.googleVerification ? `<meta name="google-site-verification" content="${es
         <a class="btn btn-w btn-x qz-go" data-wa="quiz" data-qz-wa target="_blank" rel="noopener"><span></span>${I.arrow}</a>
         <p class="qz-cav">${esc(SAY[lang].edit)}</p>
         <div class="qz-has"><h4>${esc(SAY[lang].has)}</h4><ul></ul></div>
-        <p class="qz-more"><a class="lnk" data-qz-ex data-ev="quiz_example" target="_blank" rel="noopener">${esc(q.example)}${I.out}</a><button type="button" class="lnk" data-qz-redo>${esc(q.redo)}</button></p>
+        <p class="qz-more"><button type="button" class="lnk" data-qz-redo>${esc(q.redo)}</button></p>
       </div>
     </div>
     <aside class="qz-plan" aria-label="${esc(q.plan.alt)}">

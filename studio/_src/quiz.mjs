@@ -62,7 +62,7 @@ export const Q = {
     },
     notes: ['Um site serve para você agora?', 'Seus materiais'],
     caveat: 'É uma indicação a partir das suas respostas, não uma auditoria do seu negócio.',
-    cta: 'Pedir minha prévia gratuita', talkCta: 'Continuar no WhatsApp', example: 'Ver um estudo de design parecido',
+    cta: 'Pedir minha prévia gratuita', talkCta: 'Continuar no WhatsApp',
     msg: { result: 'Indicação', talk: 'Conversar antes de definir o projeto', label: 'Diagnóstico' },
   },
 
@@ -117,7 +117,7 @@ export const Q = {
     },
     notes: ['¿Un sitio web te sirve ahora?', 'Tus materiales'],
     caveat: 'Es una indicación a partir de tus respuestas, no una auditoría de tu negocio.',
-    cta: 'Pedir mi vista previa gratis', talkCta: 'Continuar por WhatsApp', example: 'Ver un estudio de diseño parecido',
+    cta: 'Pedir mi vista previa gratis', talkCta: 'Continuar por WhatsApp',
     msg: { result: 'Indicación', talk: 'Conversar antes de definir el proyecto', label: 'Diagnóstico' },
   },
 
@@ -172,7 +172,7 @@ export const Q = {
     },
     notes: ['Do you need a website now?', 'Your materials'],
     caveat: 'This is a suggestion based on your answers, not an audit of your business.',
-    cta: 'Get my free preview', talkCta: 'Continue on WhatsApp', example: 'See a similar design study',
+    cta: 'Get my free preview', talkCta: 'Continue on WhatsApp',
     msg: { result: 'Suggestion', talk: 'Talk before defining the project', label: 'Quiz' },
   },
 };

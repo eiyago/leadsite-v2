@@ -152,21 +152,23 @@
   const cm = $('.cm');
   if (cm) {
     const f = $('.cm-f', cm), inp = $('input', cm), bt = $$('.cm-t button', cm);
-    let raf = 0, drag = false, used = false;
+    let raf = 0, drag = false, seen = false, wait = 0;
     const set = (v) => { v = Math.max(4, Math.min(96, v)); cm.style.setProperty('--x', v.toFixed(2) + '%'); inp.value = Math.round(v); bt[0].setAttribute('aria-pressed', v >= 50); bt[1].setAttribute('aria-pressed', v < 50); };
     const to = (v, ms, then) => { cancelAnimationFrame(raf); if (calm) { set(v); return; } const a = parseFloat(cm.style.getPropertyValue('--x')), t0 = performance.now(); const st = (n) => { const k = Math.min(1, (n - t0) / ms); set(a + (v - a) * (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)); if (k < 1) raf = requestAnimationFrame(st); else if (then) then(); }; raf = requestAnimationFrame(st); };
     const at = (e) => { const r = f.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
-    const stop = () => { used = true; cancelAnimationFrame(raf); };
+    /* vai e volta sem parar enquanto está na tela; o toque passa o comando para a pessoa e, 4 s depois do último gesto, ele recomeça */
+    const loop = () => { clearTimeout(wait); if (calm || !seen || drag) return; const go = parseFloat(cm.style.getPropertyValue('--x')) < 50; to(go ? 93 : 8, 2600, () => { wait = setTimeout(loop, go ? 1100 : 600); }); };
+    const stop = () => { cancelAnimationFrame(raf); clearTimeout(wait); wait = setTimeout(loop, 4000); };
     const rest = innerWidth > 680 ? 60 : 84; // parado, o título do site continua inteiro
     set(rest);
     f.addEventListener('pointerdown', (e) => { if (e.button) return; stop(); drag = true; try { f.setPointerCapture(e.pointerId); } catch (_) {} if (e.pointerType === 'mouse') at(e); });
     f.addEventListener('pointermove', (e) => { if (drag) at(e); });
-    for (const n of ['pointerup', 'pointercancel']) f.addEventListener(n, (e) => { if (drag && n === 'pointerup') at(e); drag = false; });
+    for (const n of ['pointerup', 'pointercancel']) f.addEventListener(n, (e) => { if (!drag) return; if (n === 'pointerup') at(e); drag = false; stop(); });
     inp.addEventListener('input', () => { stop(); set(+inp.value); });
     bt.forEach((x) => x.addEventListener('click', () => { stop(); to(+x.dataset.x, 700); }));
-    if (!calm && 'IntersectionObserver' in window) { // ao aparecer, mostra os dois lados sozinho uma vez
+    if (!calm && 'IntersectionObserver' in window) {
       set(8);
-      new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); setTimeout(() => { if (!used) to(93, 1700, () => setTimeout(() => { if (!used) to(rest, 900); }, 900)); }, 500); }, { threshold: 0.55 }).observe(f);
+      new IntersectionObserver(([e]) => { if (e.isIntersecting === seen) return; seen = e.isIntersecting; clearTimeout(wait); if (seen) wait = setTimeout(loop, 400); else cancelAnimationFrame(raf); }, { threshold: 0.25 }).observe(f);
     }
   }
 
@@ -305,7 +307,7 @@
       bars(i + 1); drawPlan(); arrive(h, move);
     }
     function showResult(move = true) {
-      const r = quiz.result = recommend(quiz.a), talk = r.type === 'indefinido', h = $('.qz-t', res), ex = $('[data-qz-ex]', res), go5 = $('[data-qz-wa]', res), msg = quizMessage();
+      const r = quiz.result = recommend(quiz.a), talk = r.type === 'indefinido', h = $('.qz-t', res), go5 = $('[data-qz-wa]', res), msg = quizMessage();
       lock = false;
       const head = quiz.a.today === 'ok' ? K.titleOk : K.title;
       title(h, talk ? K.titleTalk : head.replace('{t}', quiz.a.today === 'ok' ? K.okT : K.types[r.type]));
@@ -316,7 +318,7 @@
       $('.qz-ph', show).replaceChildren(...[side[0], mid, side[1]].map((id) => { const f = el('figure', 'ph'), im = el('img'); im.src = K.phones[id]; im.alt = ''; im.width = 480; im.height = 1039; f.append(im); return f; }));
       show.hidden = false;
       $('.qz-why', res).textContent = talk ? K.why : K.today[quiz.a.today];
-      ex.hidden = talk; if (!talk) ex.href = K.examples[r.type];
+      
       $('span', go5).textContent = talk ? K.talkCta : K.cta;
       go5.href = `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg.join('\n\n'))}`;
       box.hidden = true; res.hidden = false; qz.classList.remove('first', 'making'); qz.classList.add('done'); res.classList.toggle('qz-in', move);
