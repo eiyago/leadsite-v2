@@ -137,6 +137,35 @@ function proximoNovo() {
     .sort((a, b) => (b.manual ? 1 : 0) - (a.manual ? 1 : 0) || (Script.trilhaCnpj(b, false) ? 1 : 0) - (Script.trilhaCnpj(a, false) ? 1 : 0) || String(a.wppOk).localeCompare(String(b.wppOk)))[0]; // busca por CNPJ na frente (dono, 21/12)
 }
 
+/* ---------- texto livre do dono (23/12): o texto que o Yago escreveu sai igual, sem áudio nem roteiro ----------
+   chip 1: sai agora por este robô; chip 2: vai para o conector do TXT como texto frio. A resposta vai para o Yago
+   (etapa 'negociando' no chip 1; no chip 2 o TXT registra). Só número novo, dentro do horário, e conta na cota do dia. */
+export async function textoLivre({ id, nome, wa, chip, texto, extra = {} }) {
+  texto = String(texto || '').trim(); wa = String(wa || '').replace(/\D/g, ''); chip = Number(chip);
+  if (!id || !nome) throw new Error('informe id e nome');
+  if (![1, 2].includes(chip)) throw new Error('chip deve ser 1 ou 2');
+  if (!/^55\d{10,11}$/.test(wa)) throw new Error('WhatsApp inválido');
+  if (texto.length < 60) throw new Error('texto curto demais');
+  const ex = DB.lead(id) || DB.leads().find((x) => x.wa === wa);
+  if (ex && (ex.abordadoEm || ex.txt || ex.respondeu || ex.naoContatar || ex.soDono || ex.etapa === 'optout')) throw new Error('esse contato já foi chamado: ' + ex.nome);
+  const t = agoraBR(); if (!dentroDaJanela(t)) throw new Error('fora do horário de envio');
+  if (DB.enviadosHoje(t.data) >= cotaHoje()) throw new Error('a cota de hoje já acabou');
+  const em = new Date().toISOString();
+  const base = { ...extra, id, nome, wa, textoWpp: texto, textoLivre: true, semSiteOk: t.data, canal: 'whatsapp', manual: true, mineradoEm: ex?.mineradoEm || em };
+  if (chip === 2) {
+    DB.upsert({ ...base, etapa: 'txt_frio', txt: { wa, onde: 'número divulgado pela empresa [texto livre do dono]', fase: 'frio', audio: false, texto, estado: 'pendente', em, frio: true } });
+    log(`✍️ Texto livre na fila do WhatsApp 2: ${nome}`);
+    return { chip, fila: true };
+  }
+  if (!conectado()) throw new Error('WhatsApp 1 desconectado');
+  const jid = await jidDoNumero(wa); if (!jid) throw new Error('esse número não tem WhatsApp');
+  const jidReal = await enviar(jid, texto);
+  DB.upsert({ ...base, jid: jidReal, jids: [...new Set([jid, jidReal])], etapa: 'negociando', fu: 0, abordadoEm: em });
+  DB.log(id, 'eu', texto); DB.contarEnvio(t.data);
+  log(`✍️ Texto livre enviado pelo WhatsApp 1: ${nome}`);
+  return { chip, enviado: true };
+}
+
 /* ---------- ações ---------- */
 async function abordar(l) {
   const jid = await jidDoNumero(l.wa);

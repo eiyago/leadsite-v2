@@ -20,7 +20,7 @@ import { placarAbertura, rotaScript, audioAuto, temAudios, txtRetorno, marcaAudi
 import { rotaOperador } from './operador.js';
 import { cadastrarPT } from './pt.js';
 import { rotaAds } from './ads.js';
-import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil, dizer, previaWhatsapp, mandarAudio, temAudio } from './robo.js';
+import { textoLivre, cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil, dizer, previaWhatsapp, mandarAudio, temAudio } from './robo.js';
 /* padrão de personalização (07/12): nenhuma conversa começa e nenhuma prévia sai sem logo, fotos, avaliações e serviços reais da empresa */
 const foraDoPadrao = (l) => [!l.sx?.lg && 'logo', (l.fotos?.length || 0) < 4 && 'fotos (4+)', !l.avaliacoes?.length && 'avaliações escritas', !l.sx?.sv?.length && 'serviços',
   /* personalização no nível da Geraal (usuário, 07/12) */
@@ -88,6 +88,11 @@ export function iniciarServidor() {
       return;
     }
     /* Portugal (src/pt.js): cadastra um lead conferido na fila do WhatsApp 1; não envia na hora */
+    if (req.method === 'POST' && url.pathname === '/texto-livre') { // texto do dono, igual, para número novo (src/robo.js)
+      let body = ''; req.on('data', (c) => { body += c; if (body.length > 2e4) req.destroy(); });
+      req.on('end', async () => { try { send({ ok: true, ...(await textoLivre(JSON.parse(body || '{}'))) }); } catch (e) { send({ ok: false, erro: e.message }, 400); } });
+      return;
+    }
     if (req.method === 'POST' && url.pathname === '/lead-pt') {
       let body = ''; req.on('data', (c) => { body += c; if (body.length > 2e4) req.destroy(); });
       req.on('end', () => { try { send({ ok: true, ...cadastrarPT(JSON.parse(body || '{}')) }); } catch (e) { send({ ok: false, erro: e.message }, 400); } });
