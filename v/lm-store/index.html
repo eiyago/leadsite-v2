@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>LM_Store · Zapatillas sobre pedido en Paraguay</title>
+<meta name="description" content="Tienda online desde 2022. ON, Nike, Adidas, Onitsuka Tiger y Salomon sobre pedido, con envíos a todo el país. Pedí por WhatsApp.">
+<meta property="og:title" content="LM_Store · Zapatillas sobre pedido">
+<meta property="og:description" content="Elegí modelo y talle y mandá tu pedido por WhatsApp. Envíos a todo Paraguay.">
+<meta property="og:image" content="https://eiyago.github.io/leadsite-v2/v/lm-store/img/p09.jpg">
+<meta name="theme-color" content="#0b0c10">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0c10;--bg2:#12141a;--card:#161922;--line:#262a35;--tx:#f3f4f6;--mut:#9aa0ad;--red:#e3262f;--blue:#2347e8;--wa:#25d366;--r:18px;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+h1,h2,h3,.disp{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.02}
+.flag{height:4px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--blue) 66%)}
+
+/* topo */
+header{position:sticky;top:0;z-index:40;background:rgba(11,12,16,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+header.sc{border-color:var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Archivo;font-weight:800;font-size:18px}
+.brand img{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 2px #fff2}
+.cartbtn{position:relative;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:#fff;color:#0b0c10;font-weight:600;font-size:14px;transition:transform .2s var(--ease)}
+.cartbtn:active{transform:scale(.96)}
+.cartbtn b{min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+.cartbtn.bump{animation:bump .5s var(--ease)}
+@keyframes bump{30%{transform:scale(1.12)}}
+
+/* capa */
+.hero{position:relative;padding:56px 0 40px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:120%;background:radial-gradient(40% 50% at 15% 30%,#e3262f33,transparent 70%),radial-gradient(40% 50% at 90% 40%,#2347e833,transparent 70%);pointer-events:none}
+.hgrid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mut);background:#ffffff08}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--wa);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.hero h1{font-size:clamp(42px,7vw,84px);font-weight:900;margin:18px 0 16px}
+.hero h1 em{font-style:normal;position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.09em;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--blue) 66%);transform-origin:left;animation:ul 1.2s .4s var(--ease) both}
+@keyframes ul{from{transform:scaleX(0)}}
+.hero p.lead{color:var(--mut);font-size:18px;max-width:30ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 22px;border-radius:14px;font-weight:600;transition:transform .2s var(--ease),box-shadow .3s}
+.btn:active{transform:scale(.97)}
+.btn.wa{background:var(--wa);color:#062b14;box-shadow:0 8px 20px -10px #000}
+.btn.gh{border:1px solid var(--line);background:#ffffff0a}
+.btn svg{width:20px;height:20px}
+.facts{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+.facts div{font-size:13px;color:var(--mut)}
+.facts b{display:block;font-family:Archivo;font-size:24px;color:var(--tx)}
+.stage{position:relative;aspect-ratio:4/5;border-radius:28px;overflow:hidden;background:var(--bg2);box-shadow:0 40px 80px -30px #000}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity 1s var(--ease),transform 6s linear}
+.stage img.on{opacity:1;transform:scale(1)}
+.stage .cap{position:absolute;left:16px;right:16px;bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(11,12,16,.72);backdrop-filter:blur(10px)}
+.stage .cap small{color:var(--mut);display:block;font-size:12px}
+.stage .cap strong{font-family:Archivo;font-size:16px}
+.stage .cap button{height:38px;padding:0 14px;border-radius:10px;background:#fff;color:#0b0c10;font-weight:600;font-size:14px;white-space:nowrap}
+
+/* marcas */
+.marq{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;background:var(--bg2)}
+.marq div{display:flex;gap:56px;width:max-content;animation:mq 22s linear infinite;font-family:Archivo;font-weight:800;font-size:22px;color:#cfd3db;text-transform:uppercase;letter-spacing:.04em}
+.marq span::after{content:"✦";margin-left:56px;color:var(--red)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* passos */
+section{padding:72px 0}
+.kick{font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:#ff5a62;font-weight:600}
+h2{font-size:clamp(30px,4.6vw,48px);font-weight:800;margin:10px 0 14px}
+.sub{color:var(--mut);max-width:52ch}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.step{padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);position:relative;overflow:hidden}
+.step b{font-family:Archivo;font-size:44px;font-weight:900;color:transparent;-webkit-text-stroke:1.5px #3a4050}
+.step h3{font-size:20px;margin:10px 0 6px}
+.step p{color:var(--mut);font-size:15px}
+
+/* catálogo */
+.cathead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none;margin-top:24px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:14px;font-weight:500;transition:all .25s var(--ease)}
+.chip.on{background:#fff;color:#0b0c10;border-color:#fff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.card{border-radius:var(--r);background:var(--card);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:transform .35s var(--ease),border-color .3s}
+.card:hover{transform:translateY(-4px);border-color:#3a4050}
+.card .ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:#0f1116}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+.card:hover .ph img{transform:scale(1.05)}
+.tag{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(11,12,16,.75);backdrop-filter:blur(6px)}
+.card .in{padding:14px 14px 16px;display:flex;flex-direction:column;gap:2px;flex:1}
+.card small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.card h3{font-size:17px;font-weight:700;line-height:1.2;min-height:2.4em}
+.card .add{margin-top:10px;height:42px;border-radius:12px;background:#ffffff10;border:1px solid var(--line);font-weight:600;font-size:14px;transition:background .2s}
+.card .add:hover{background:#ffffff1c}
+.card.hide{display:none}
+
+/* confiança */
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px}
+.trust div{padding:22px;border-radius:var(--r);background:linear-gradient(160deg,#1a1d27,#12141a);border:1px solid var(--line)}
+.trust b{display:block;font-family:Archivo;font-size:28px;font-weight:800}
+.trust span{color:var(--mut);font-size:14px}
+.final{margin:20px 0 40px;padding:44px 28px;border-radius:28px;text-align:center;background:radial-gradient(60% 80% at 20% 0,#e3262f40,transparent),radial-gradient(60% 80% at 80% 100%,#2347e840,transparent),var(--bg2);border:1px solid var(--line)}
+.final h2{margin-inline:auto;max-width:18ch}
+.final .btn{margin-top:18px}
+footer{padding:30px 0 120px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+footer .row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:var(--tx)}
+.nexo{margin-top:18px;font-size:12px}
+
+/* talle e pedido */
+.dim{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:opacity .35s;z-index:60}
+.dim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:70;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--bg2);border-radius:24px 24px 0 0;border-top:1px solid var(--line);transform:translateY(105%);transition:transform .45s var(--ease);padding:10px 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#3a4050;margin:4px auto 16px}
+.pick{display:flex;gap:14px;align-items:center}
+.pick img{width:84px;height:104px;object-fit:cover;border-radius:12px}
+.pick h3{font-size:20px}
+.sizes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0}
+.sizes button{height:46px;border-radius:12px;border:1px solid var(--line);font-weight:600;transition:all .2s}
+.sizes button.on{background:#fff;color:#0b0c10;border-color:#fff}
+.note{font-size:13px;color:var(--mut)}
+.full{width:100%;margin-top:14px}
+.line{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.line img{width:56px;height:70px;object-fit:cover;border-radius:10px}
+.line div{flex:1}
+.line small{color:var(--mut)}
+.line button{color:var(--mut);font-size:13px;text-decoration:underline}
+.f{display:grid;gap:10px;margin-top:16px}
+.f input,.f select{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:#0b0c10;color:var(--tx);padding:0 14px;font:inherit}
+.empty{color:var(--mut);padding:18px 0}
+.dock{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:none}
+.dock .btn{width:100%;height:56px;font-size:16px}
+.toast{position:fixed;z-index:80;left:50%;top:76px;transform:translate(-50%,-20px);opacity:0;padding:10px 16px;border-radius:12px;background:#fff;color:#0b0c10;font-weight:600;font-size:14px;transition:all .35s var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* entrada */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .hgrid{grid-template-columns:1fr}.stage{max-width:460px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .steps,.trust{grid-template-columns:1fr 1fr}
+  .dock{display:block}
+}
+@media (max-width:560px){
+  .wrap{width:calc(100% - 28px)}
+  .hero{padding-top:28px}.steps{grid-template-columns:1fr}
+  .card h3{font-size:15px}.card .in{padding:12px}
+  .sizes{grid-template-columns:repeat(5,1fr)}
+  section{padding:56px 0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<header id="top"><div class="wrap bar">
+  <a class="brand" href="#"><img src="img/logo.jpg" alt="Logo de LM_Store">LM_Store</a>
+  <button class="cartbtn" id="openCart" aria-label="Ver mi pedido">Mi pedido <b id="count">0</b></button>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap hgrid">
+  <div class="rv">
+    <span class="pill"><i></i>Tienda online · Atención por WhatsApp</span>
+    <h1>Tus zapatillas, <em>a un mensaje</em> de distancia.</h1>
+    <p class="lead">ON, Nike, Adidas, Onitsuka Tiger y Salomon sobre pedido. Elegís el modelo y el talle, y lo recibís en cualquier punto del país.</p>
+    <div class="ctas">
+      <a class="btn wa" href="#catalogo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg>Ver catálogo</a>
+      <a class="btn gh" id="waHero" target="_blank" rel="noopener">Hablar por WhatsApp</a>
+    </div>
+    <div class="facts">
+      <div><b>2022</b>tienda desde</div>
+      <div><b>+6.600</b>seguidores</div>
+      <div><b>Todo PY</b>con envíos</div>
+    </div>
+  </div>
+  <div class="stage rv" id="stage">
+    <div class="cap"><div><small id="capB"></small><strong id="capN"></strong></div><button id="capAdd">Elegir talle</button></div>
+  </div>
+</div></div>
+
+<div class="marq" aria-hidden="true"><div><span>ON Running</span><span>Nike</span><span>Adidas</span><span>Onitsuka Tiger</span><span>Salomon</span><span>ON Running</span><span>Nike</span><span>Adidas</span><span>Onitsuka Tiger</span><span>Salomon</span></div></div>
+
+<section><div class="wrap">
+  <div class="rv"><span class="kick">Cómo comprar</span><h2>Pedir es así de simple</h2><p class="sub">Sin formularios largos ni pagos en la web: el pedido llega armado al WhatsApp de la tienda.</p></div>
+  <div class="steps">
+    <div class="step rv"><b>01</b><h3>Elegí el modelo</h3><p>Mirá el catálogo y tocá en el par que te gusta.</p></div>
+    <div class="step rv"><b>02</b><h3>Marcá tu talle</h3><p>Sumá uno o varios pares a tu pedido.</p></div>
+    <div class="step rv"><b>03</b><h3>Enviá por WhatsApp</h3><p>El mensaje sale listo. Confirmamos precio, pago y envío por ahí.</p></div>
+  </div>
+</div></section>
+
+<section id="catalogo" style="padding-top:20px"><div class="wrap">
+  <div class="cathead rv"><div><span class="kick">Catálogo</span><h2>Elegí tu próximo par</h2><p class="sub">Modelos publicados en nuestro Instagram. Consultá disponibilidad y precio al hacer el pedido.</p></div></div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section style="padding-top:20px"><div class="wrap">
+  <div class="rv"><span class="kick">Por qué LM_Store</span><h2>Compra simple, de punta a punta</h2></div>
+  <div class="trust">
+    <div class="rv"><b>Desde 2022</b><span>vendiendo online en Paraguay</span></div>
+    <div class="rv"><b>+6.600</b><span>seguidores en Instagram</span></div>
+    <div class="rv"><b>Todo el país</b><span>envíos a cualquier ciudad</span></div>
+    <div class="rv"><b>Sobre pedido</b><span>traemos el modelo que buscás</span></div>
+  </div>
+  <div class="final rv">
+    <span class="kick">¿No encontraste tu modelo?</span>
+    <h2>Pedilo igual. Lo buscamos para vos.</h2>
+    <a class="btn wa" id="waFinal" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="row">
+    <div><b style="color:var(--tx)">LM_Store</b> · Tienda online · Paraguay</div>
+    <div><a href="https://www.instagram.com/lmpstorepyy/" target="_blank" rel="noopener">Instagram</a> · <a id="waFoot" target="_blank" rel="noopener">WhatsApp 0993 607 508</a></div>
+  </div>
+  <p class="nexo">Vista previa creada por Nexo Digital. Fotos del Instagram de la tienda.</p>
+</div></footer>
+
+<div class="dock" id="dock"><button class="btn wa" id="dockBtn">Ver mi pedido (0)</button></div>
+<div class="dim" id="dim"></div>
+<div class="sheet" id="sizeSheet" role="dialog" aria-label="Elegir talle"><div class="grab"></div>
+  <div class="pick"><img id="sImg" alt=""><div><small class="note" id="sBrand"></small><h3 id="sName"></h3></div></div>
+  <div class="sizes" id="sizes"></div>
+  <p class="note">Talle en numeración EU. Si tenés dudas, lo confirmamos por WhatsApp.</p>
+  <button class="btn wa full" id="sAdd">Agregar al pedido</button>
+</div>
+<div class="sheet" id="cartSheet" role="dialog" aria-label="Mi pedido"><div class="grab"></div>
+  <h3 style="font-size:24px">Mi pedido</h3>
+  <div id="lines"></div>
+  <div class="f" id="form">
+    <input id="fName" placeholder="Tu nombre" autocomplete="name">
+    <input id="fCity" placeholder="Ciudad" autocomplete="address-level2">
+    <select id="fShip"><option>Envío a domicilio</option><option>Retiro / a coordinar</option></select>
+  </div>
+  <button class="btn wa full" id="send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.5-.3.4c-.1.1-.2.3-.1.5.2.3.8 1.3 1.7 2.1 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.4.2.5.3.1.1.1.6-.1 1.2z"/></svg>Enviar pedido por WhatsApp</button>
+  <p class="note" style="margin-top:10px;text-align:center">Abre tu WhatsApp con el mensaje listo. Precio y pago se confirman con la tienda.</p>
+</div>
+<div class="toast" id="toast">Agregado a tu pedido ✓</div>
+
+<script>
+const WA='595993607508';
+const P=[
+ {i:'p09',b:'ON',n:'Cloudboom Strike LS',t:'Running'},
+ {i:'p08',b:'ON',n:'Cloudmonster 3',t:'Running'},
+ {i:'p17',b:'ON',n:'The Roger Pro 3 Clay',t:'Tenis'},
+ {i:'p10',b:'Adidas',n:'Adizero Evo SL 2',t:'Running'},
+ {i:'p18',b:'Adidas',n:'Adizero Dropset',t:'Training'},
+ {i:'p12',b:'Onitsuka Tiger',n:'Onitsuka Tiger',t:'Clásico'},
+ {i:'p13',b:'Nike',n:'Nike Mind 001',t:'Nuevo'},
+ {i:'p20',b:'Nike',n:'Air Max Total 90',t:''},
+ {i:'p21',b:'Nike',n:'Mercurial Superfly',t:'Fútbol'},
+ {i:'p23',b:'Nike',n:'Metcon 7',t:'Training'},
+ {i:'p24',b:'Salomon',n:'Salomon',t:''},
+ {i:'p00',b:'ON',n:'ON · verde y lila',t:''},
+ {i:'p01',b:'ON',n:'ON · negro',t:''},
+ {i:'p04',b:'ON',n:'ON · rosa',t:''},
+ {i:'p22',b:'ON',n:'ON · negro total',t:''},
+ {i:'p05',b:'Nike',n:'Nike · blanco y rosa',t:''},
+ {i:'p19',b:'Nike',n:'Nike · gris y rojo',t:''},
+ {i:'p16',b:'Adidas',n:'Adidas · blanco y azul',t:''}
+];
+const $=s=>document.querySelector(s);
+const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+['waHero','waFinal','waFoot'].forEach(id=>$('#'+id).href=wa('¡Hola LM_Store! Vi su catálogo y quiero consultar por un modelo.'));
+
+/* catálogo */
+const brands=['Todos',...new Set(P.map(p=>p.b))];
+$('#chips').innerHTML=brands.map((b,k)=>`<button class="chip${k?'':' on'}" data-b="${b}">${b}</button>`).join('');
+$('#grid').innerHTML=P.map((p,k)=>`<article class="card rv" data-b="${p.b}"><div class="ph"><img loading="lazy" src="img/${p.i}.jpg" alt="${p.n}">${p.t?`<span class="tag">${p.t}</span>`:''}</div><div class="in"><small>${p.b}</small><h3>${p.n}</h3><button class="add" data-k="${k}">Elegir talle</button></div></article>`).join('');
+$('#chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));document.querySelectorAll('.card').forEach(x=>x.classList.toggle('hide',c.dataset.b!=='Todos'&&x.dataset.b!==c.dataset.b))};
+$('#grid').onclick=e=>{const a=e.target.closest('.add, .ph');if(!a)return;const k=a.dataset.k??a.parentElement.querySelector('.add').dataset.k;openSize(+k)};
+
+/* capa animada */
+const hero=[0,3,6,8,1,10];let hi=0;
+$('#stage').insertAdjacentHTML('afterbegin',hero.map(k=>`<img src="img/${P[k].i}.jpg" alt="${P[k].n}">`).join(''));
+const himgs=[...document.querySelectorAll('#stage img')];
+function showHero(){himgs.forEach((im,j)=>im.classList.toggle('on',j===hi));const p=P[hero[hi]];$('#capB').textContent=p.b;$('#capN').textContent=p.n;}
+showHero();setInterval(()=>{hi=(hi+1)%hero.length;showHero()},3200);
+$('#capAdd').onclick=()=>openSize(hero[hi]);
+
+/* talle */
+const SZ=['36','37','38','39','40','41','42','43','44','45','46','Otro'];let cur=null,size=null;
+$('#sizes').innerHTML=SZ.map(s=>`<button data-s="${s}">${s}</button>`).join('');
+$('#sizes').onclick=e=>{const b=e.target.closest('button');if(!b)return;size=b.dataset.s;document.querySelectorAll('#sizes button').forEach(x=>x.classList.toggle('on',x===b))};
+function open(id){$('#dim').classList.add('on');$(id).classList.add('on')}
+function closeAll(){$('#dim').classList.remove('on');document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'))}
+$('#dim').onclick=closeAll;
+function openSize(k){cur=k;size=null;const p=P[k];$('#sImg').src='img/'+p.i+'.jpg';$('#sBrand').textContent=p.b;$('#sName').textContent=p.n;document.querySelectorAll('#sizes button').forEach(x=>x.classList.remove('on'));open('#sizeSheet')}
+let cart=JSON.parse(localStorage.getItem('lm-cart')||'[]');
+$('#sAdd').onclick=()=>{if(!size){$('#sizes').animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:300});return}cart.push({k:cur,s:size});save();closeAll();toast()};
+function toast(){const t=$('#toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600);const c=$('#openCart');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
+function save(){localStorage.setItem('lm-cart',JSON.stringify(cart));render()}
+function render(){$('#count').textContent=cart.length;$('#dock').style.visibility=cart.length?'visible':'hidden';$('#dockBtn').textContent=cart.length?`Ver mi pedido (${cart.length}) · Enviar por WhatsApp`:'Ver mi pedido (0)';
+ $('#lines').innerHTML=cart.length?cart.map((c,j)=>{const p=P[c.k];return `<div class="line"><img src="img/${p.i}.jpg" alt=""><div><b>${p.n}</b><br><small>${p.b} · Talle ${c.s}</small></div><button data-j="${j}">Quitar</button></div>`}).join(''):'<p class="empty">Todavía no agregaste ningún par. Elegí uno en el catálogo.</p>';
+ $('#form').style.display=$('#send').style.display=cart.length?'':'none'}
+$('#lines').onclick=e=>{const b=e.target.closest('button');if(!b)return;cart.splice(+b.dataset.j,1);save()};
+$('#openCart').onclick=$('#dockBtn').onclick=()=>open('#cartSheet');
+$('#send').onclick=()=>{const name=$('#fName').value.trim(),city=$('#fCity').value.trim();
+ const items=cart.map((c,j)=>`${j+1}. ${P[c.k].b} ${P[c.k].n.replace(P[c.k].b+' · ','')} — talle ${c.s}`).join('\n');
+ const msg=`¡Hola LM_Store! 👋 Quiero hacer este pedido:\n\n${items}\n\n${name?'Nombre: '+name+'\n':''}${city?'Ciudad: '+city+'\n':''}Entrega: ${$('#fShip').value}\n\n¿Me confirman disponibilidad y precio?`;
+ window.open(wa(msg),'_blank')};
+render();
+
+/* topo e entradas */
+addEventListener('scroll',()=>$('#top').classList.toggle('sc',scrollY>10),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach((el,j)=>{el.style.transitionDelay=(el.classList.contains('card')?(j%4)*70:0)+'ms';io.observe(el)});
+</script>
+</body>
+</html>
