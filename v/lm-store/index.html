@@ -103,6 +103,7 @@ h2{font-size:clamp(30px,4.6vw,48px);font-weight:800;margin:10px 0 14px}
 .card.hide{display:none}
 .sinfoto{position:absolute;inset:0;display:grid;place-items:center;font-family:Archivo;font-weight:800;font-size:22px;color:#cfd3db;background:linear-gradient(160deg,#1a1d27,#0f1116)}
 .vacio{grid-column:1/-1;padding:34px 24px;border:1px dashed var(--line);border-radius:var(--r);text-align:center}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:22px}.gal img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r);background:#111}
 .vacio b{font-family:Archivo;font-size:20px}.vacio p{color:var(--mut);margin:6px 0 16px}
 .lock{margin-left:8px;color:var(--tx);text-decoration:underline}
 #cats:empty{display:none}
@@ -170,7 +171,7 @@ footer a{color:var(--tx)}
 <body>
 <div class="flag"></div>
 <header id="top"><div class="wrap bar">
-  <a class="brand" href="#"><img src="img/logo.jpg" alt="Logo de LM_Store">LM_Store</a>
+  <a class="brand" href="#"><img id="logo" src="img/logo.jpg" alt="Logo de LM_Store"><span id="nome">LM_Store</span></a>
   <button class="cartbtn" id="openCart" aria-label="Ver mi pedido">Mi pedido <b id="count">0</b></button>
 </div></header>
 
@@ -178,13 +179,13 @@ footer a{color:var(--tx)}
 <div class="hero"><div class="wrap hgrid">
   <div class="rv">
     <span class="pill"><i></i>Tienda online · Atención por WhatsApp</span>
-    <h1>Tus zapatillas, <em>a un mensaje</em> de distancia.</h1>
-    <p class="lead">ON, Nike, Adidas, Onitsuka Tiger y Salomon sobre pedido. Elegís el modelo y el talle, y lo recibís en cualquier punto del país.</p>
+    <h1 id="hl">Tus zapatillas, <em>a un mensaje</em> de distancia.</h1>
+    <p class="lead" id="sub">ON, Nike, Adidas, Onitsuka Tiger y Salomon sobre pedido. Elegís el modelo y el talle, y lo recibís en cualquier punto del país.</p>
     <div class="ctas">
       <a class="btn wa" href="#catalogo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg>Ver catálogo</a>
       <a class="btn gh" id="waHero" target="_blank" rel="noopener">Hablar por WhatsApp</a>
     </div>
-    <div class="facts">
+    <div class="facts" id="facts">
       <div><b>2022</b>tienda desde</div>
       <div><b>+6.600</b>seguidores</div>
       <div><b>Todo PY</b>con envíos</div>
@@ -213,6 +214,11 @@ footer a{color:var(--tx)}
   <div class="grid" id="grid"></div>
 </div></section>
 
+<section id="galeria" hidden style="padding-top:20px"><div class="wrap">
+  <div class="rv"><h2>Nuestra tienda</h2></div>
+  <div class="gal" id="gal"></div>
+</div></section>
+
 <section style="padding-top:20px"><div class="wrap">
   <div class="rv"><h2>Compra simple, de punta a punta</h2></div>
   <div class="trust">
@@ -231,8 +237,8 @@ footer a{color:var(--tx)}
 
 <footer><div class="wrap">
   <div class="row">
-    <div><b style="color:var(--tx)">LM_Store</b> · Tienda online · Paraguay</div>
-    <div><a href="https://www.instagram.com/lmpstorepyy/" target="_blank" rel="noopener">Instagram</a> · <a id="waFoot" target="_blank" rel="noopener">WhatsApp 0993 607 508</a></div>
+    <div><b style="color:var(--tx)" id="nome2">LM_Store</b> · Tienda online · Paraguay</div>
+    <div><a id="igFoot" href="https://www.instagram.com/lmpstorepyy/" target="_blank" rel="noopener">Instagram · </a><a id="waFoot" target="_blank" rel="noopener">WhatsApp 0993 607 508</a></div>
   </div>
   <p class="nexo">Vista previa creada por Nexo Digital. Fotos del Instagram de la tienda. <a class="lock" href="painel.html" rel="nofollow">🔒 Panel del dueño</a></p>
 </div></footer>
@@ -260,13 +266,26 @@ footer a{color:var(--tx)}
 
 <script src="../../js/config-publica.js"></script>
 <script src="../../js/rastreio.js"></script>
-<script src="catalogo.js?v=2"></script>
+<script src="catalogo.js?v=3"></script>
 <script>
-const WA='595993607508';
+let WA='595993607508';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
-['waHero','waFinal','waFoot'].forEach(id=>$('#'+id).href=wa('¡Hola LM_Store! Vi su catálogo y quiero consultar por un modelo.'));
+/* datos de la tienda: vienen del panel (Editar tienda) */
+function aplica(s){
+ WA=s.w;
+ ['waHero','waFinal','waFoot'].forEach(id=>$('#'+id).href=wa('¡Hola '+s.n+'! Vi su catálogo y quiero consultar por un modelo.'));
+ $('#waFoot').textContent='WhatsApp +'+s.w;
+ const ig=$('#igFoot');ig.hidden=!s.ig;if(s.ig){ig.href='https://www.instagram.com/'+encodeURIComponent(s.ig)+'/';ig.textContent='Instagram · '}
+ $('#logo').src=s.lg;$('#logo').alt='Logo de '+s.n;$('#nome').textContent=s.n;$('#nome2').textContent=s.n;
+ if(s.hl!==LM.HL)$('#hl').textContent=s.hl;
+ $('#sub').textContent=s.sub;
+ $('#facts').innerHTML=s.f.filter(x=>x[0]).map(x=>'<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>').join('');
+ $('#galeria').hidden=!s.ph.length;$('#gal').innerHTML=s.ph.map(u=>'<img loading="lazy" src="'+esc(u)+'" alt="Foto de '+esc(s.n)+'">').join('');
+ document.title=s.n+' · Tienda online en Paraguay';
+}
+aplica(LM.base().s);
 let D=LM.base(),P=[],fCat='',fMarca='';
 const nomeCat=id=>(D.cats.find(c=>c.id===id)||{}).n||'';
 
@@ -324,7 +343,7 @@ $('#send').onclick=()=>{const name=$('#fName').value.trim(),city=$('#fCity').val
  window.open(wa(msg),'_blank')};
 render();monta();
 if(window.NexoRastreio)NexoRastreio({sid:LM.site}); // visitas e pedidos contados para o painel do dono
-LM.carrega().then(d=>{D=d;monta()});
+LM.carrega().then(d=>{D=d;aplica(d.s);monta()});
 
 /* topo e entradas */
 addEventListener('scroll',()=>$('#top').classList.toggle('sc',scrollY>10),{passive:true});

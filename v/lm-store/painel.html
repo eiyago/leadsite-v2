@@ -11,6 +11,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/painel.css?v=1300">
 <style>
+/* identidade do painel do dono Nexo: azul elétrico sobre azul-noite */
+:root{--bg:#0a0b2b;--card:#10123a;--card2:#171a4d;--line:#262a66;--fg:#f1f2ff;--mut:#a9add9;--ac:#3628f9;--v:#6a70ff;--c:#1fa463;--ok:#4ad991;--bad:#ff9a9a}
+.bt{color:#fff}.bt:hover{background:#4a3dff}.bt.sec{color:var(--fg)}
+.login .lado{background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/100% 56px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/56px 100%,linear-gradient(160deg,#3628f9,#0a0b2b 70%)}
+.menu nav button.on{background:var(--ac);color:#fff}
+.cps2 button.on,.guia button.pri{color:#fff}.guia button.pri span{color:#d9dbff}
+.paso .n{color:#fff}
+.seg button.on{background:var(--ac);color:#fff}
+@media(max-width:820px){.menu nav{grid-template-columns:repeat(4,1fr)!important;background:#0d0f33}.menu nav button{font-size:12px}}
+.prev{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
+.prev.on{display:flex}.prev .tp{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.prev iframe{flex:1;width:100%;border:0;background:#000}
 /* catálogo de moda: mesmo visual do painel Nexo */
 .it.pr{grid-template-columns:64px minmax(0,1fr) auto;align-items:center;padding:10px}
 .it.pr img,.it.pr .sf{width:64px;height:80px;border-radius:10px;object-fit:cover;background:var(--bg);display:grid;place-items:center;font-size:11px;color:var(--mut);text-align:center}
@@ -40,7 +52,7 @@
 <div id="app"><p class="carrega">Cargando el panel…</p></div>
 
 <script src="../../js/config-publica.js"></script>
-<script src="catalogo.js?v=2"></script>
+<script src="catalogo.js?v=3"></script>
 <script>
 /* Painel do dono da LM_Store: mesmo formato do painel Nexo (js/painel.js) — Números, Editar catálogo e Senha —
    com o catálogo de moda (categorias, marcas, produtos e talles). Grava com as funções seguras do banco, só com a senha. */
@@ -51,7 +63,7 @@
   const nf = (n) => Number(n || 0).toLocaleString('es-PY');
   const ICO = {
     num: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', ed: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>', pw: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-    ver: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>', sair: '<path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/>', cima: '<path d="m6 15 6-6 6 6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', esq: '<path d="m15 6-6 6 6 6"/>',
+    loja: '<path d="M4 9h16l-1 11H5z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/>', ver: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>', sair: '<path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/>', cima: '<path d="m6 15 6-6 6 6"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', esq: '<path d="m15 6-6 6 6 6"/>',
   };
   const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
   if (!LM.cfg().url) { app.innerHTML = '<p class="carrega">El panel todavía no está conectado. Hablá con Nexo Digital.</p>'; return; }
@@ -76,14 +88,14 @@
 
   async function tela() {
     if (!D) D = await LM.carrega();
-    app.innerHTML = `<div class="tela"><aside class="menu"><div class="marca"><img class="lg" src="img/logo.jpg" alt=""><b>${NOME}</b></div>
-      <nav aria-label="Panel">${[['num', 'Números'], ['ed', 'Catálogo'], ['pw', 'Contraseña']].map(([k, t]) => `<button data-a="${k}">${ic(k)}${t}</button>`).join('')}</nav>
+    app.innerHTML = `<div class="tela"><aside class="menu"><div class="marca"><img class="lg" src="${esc(D.s.lg)}" alt=""><b>${esc(D.s.n)}</b></div>
+      <nav aria-label="Panel">${[['num', 'Números'], ['loja', 'Editar tienda'], ['ed', 'Catálogo'], ['pw', 'Contraseña']].map(([k, t]) => `<button data-a="${k}">${ic(k)}${t}</button>`).join('')}</nav>
       <div class="pe"><a class="bt sec" href="${esc(SITE)}" target="_blank" rel="noopener" aria-label="Abrir mi tienda">${ic('ver')}<span class="tx">Abrir mi tienda</span></a><button class="bt sec" id="sair" aria-label="Salir">${ic('sair')}<span class="tx">Salir</span></button><img src="../../nexo/nexo-logotipo-branco.png" alt="Nexo Digital"></div></aside><main></main></div>`;
     $$('.menu nav button').forEach((b) => { b.onclick = () => { aba = b.dataset.a; abre(); }; }); $('#sair').onclick = () => sair(); abre();
   }
   function abre() {
     $$('.menu nav button').forEach((b) => { const on = b.dataset.a === aba; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
-    scrollTo(0, 0); ({ num: numeros, ed: catalogo, pw: trocar })[aba]();
+    const b = $('.barra'); if (b) b.remove(); scrollTo(0, 0); ({ num: numeros, loja: editar, ed: catalogo, pw: trocar })[aba]();
   }
 
   /* ---------- números (mesmos dados do painel Nexo) ---------- */
@@ -203,10 +215,10 @@
     if ($('#fb')) $('#fb').onclick = async () => { if (!confirm('¿Borrar “' + F.n + '”? No se puede deshacer.')) return; D.prods = D.prods.filter((x) => x.id !== F.id); if (await grava('Producto borrado.')) { sub = 'prods'; catalogo(); } };
   }
   /* foto: reduz no aparelho, pede um caminho ao banco com a senha e envia (igual ao painel Nexo) */
-  async function envia(arq) {
+  async function envia(arq, logo) {
     if (!/^image\//.test(arq.type)) throw new Error('Elegí un archivo de imagen.');
     let im; try { im = await createImageBitmap(arq); } catch { throw new Error('No pude abrir esta imagen. Probá con JPG o PNG.'); }
-    const k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    const k = Math.min(1, (logo ? 512 : 1400) / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
     const blob = (t, q) => new Promise((ok) => c.toBlob(ok, t, q));
     let b = await blob('image/webp', .82); if (!b || b.type !== 'image/webp') b = await blob('image/jpeg', .82); if (b.size > 1500000) b = await blob('image/jpeg', .6);
     const r = await LM.rpc('site_envio_novo', { p_site: LM.site, p_token: senha, p_ext: b.type === 'image/webp' ? 'webp' : 'jpg' });
@@ -214,6 +226,53 @@
     const C = LM.cfg(), u = await fetch(`${C.url}/storage/v1/object/sites/${r.caminho}`, { method: 'POST', headers: { apikey: C.key, 'Content-Type': b.type, 'cache-control': 'max-age=31536000' }, body: b });
     if (!u.ok) throw new Error('La foto no fue aceptada. Probá con otra.');
     return `${C.url}/storage/v1/object/public/sites/${r.caminho}`;
+  }
+
+  /* ---------- editar tienda: textos, logo, fotos y contacto (igual que "Editar site" del panel Nexo) ---------- */
+  let E = null, sec = 'txt';
+  const igual = () => JSON.stringify(E) === JSON.stringify(D.s);
+  const toca = () => { const b = $('.barra'); if (b) b.classList.toggle('on', !igual()); };
+  const campo = (k, t, o = {}) => `<label class="c"><span>${t}</span>${o.area ? `<textarea data-k="${k}" maxlength="${o.mx}" placeholder="${esc(o.ph || '')}">${esc(E[k])}</textarea>` : `<input data-k="${k}" maxlength="${o.mx}" value="${esc(E[k])}" placeholder="${esc(o.ph || '')}" ${o.at || ''}>`}${o.dica ? `<small class="dica">${o.dica}</small>` : ''}</label>`;
+  const SECS = {
+    txt: ['Textos', () => `<h2>Textos</h2><p class="mut">Lo primero que lee tu cliente</p>${campo('hl', 'Título principal', { mx: 90 })}${campo('sub', 'Frase de apoyo', { mx: 220, area: 1 })}
+      <div style="margin-top:22px"><div class="rot">Datos destacados (debajo de los botones)</div>${E.f.map((x, i) => `<div class="lin"><input data-f="${i}.0" maxlength="14" value="${esc(x[0])}" placeholder="Ej.: 2022" style="max-width:130px"><input data-f="${i}.1" maxlength="30" value="${esc(x[1])}" placeholder="Ej.: tienda desde"></div>`).join('')}<small class="dica">Dejá vacío para no mostrar ese dato.</small></div>`],
+    marca: ['Logo y nombre', () => `<h2>Logo y nombre</h2><p class="mut">La identidad de tu tienda</p>${campo('n', 'Nombre de la tienda', { mx: 40 })}
+      <div style="margin-top:20px"><div class="rot">Logo</div><div class="fto"><img class="pv" src="${esc(E.lg)}" alt="Logo" style="width:110px;height:110px;border-radius:50%;border-style:solid"><label class="bt sec">Cambiar logo<input type="file" accept="image/*" data-up="lg" hidden></label></div><small class="dica">Mejor cuadrado, con fondo.</small></div>`],
+    fotos: ['Fotos', () => `<h2>Fotos de la tienda</h2><p class="mut">Aparecen en la sección “Nuestra tienda”. Las fotos de cada producto se cargan en Catálogo.</p>
+      <div class="rot" style="margin-top:16px"><span>Galería</span><small class="dica">${E.ph.length} de 12</small></div>
+      <div class="gal">${E.ph.map((u, i) => `<figure><img src="${esc(u)}" alt=""><div class="bs"><button class="ic" data-pm="${i}.-1" aria-label="Mover antes" ${i ? '' : 'disabled'}>${ic('esq')}</button><button class="ic" data-pr="${i}" aria-label="Quitar foto">${ic('x')}</button></div></figure>`).join('')}${E.ph.length < 12 ? '<label class="ft"><span>＋ Agregar fotos</span><input type="file" accept="image/*" multiple data-up="ph" hidden></label>' : ''}</div>`],
+    cont: ['Contacto', () => `<h2>Contacto</h2><p class="mut">A dónde llegan los pedidos</p>${campo('w', 'WhatsApp con código de país', { mx: 15, ph: '595993607508', at: 'inputmode="numeric"', dica: 'Solo números, empezando por 595. Los pedidos del carrito llegan a este número.' })}${campo('ig', 'Instagram (sin @)', { mx: 40, ph: 'lmpstorepyy' })}`],
+  };
+  function editar() {
+    if (!E) E = JSON.parse(JSON.stringify(D.s));
+    $('main').innerHTML = `<div class="topo"><div><h1>Editar tienda</h1><p class="mut">Cambiá, mirá la vista previa y guardá.</p></div><button class="bt sec" id="vp">${ic('ver')}Vista previa</button></div>
+      <div class="abas" role="tablist">${Object.entries(SECS).map(([k, v]) => `<button data-s="${k}">${v[0]}</button>`).join('')}</div><div class="card" id="sec" style="max-width:760px"></div>
+      <div class="prev" id="pv"><div class="tp"><b>Vista previa (sin guardar)</b><button class="bt sec p" id="pvx">Cerrar</button></div><iframe title="Vista previa de la tienda"></iframe></div>`;
+    const b = document.createElement('div'); b.className = 'barra'; b.innerHTML = '<p role="status">Cambios sin guardar</p><button class="bt sec" id="desc">Descartar</button><button class="bt" id="salva">Guardar</button>'; document.body.appendChild(b);
+    $$('.abas button').forEach((x) => { x.onclick = () => { sec = x.dataset.s; secao(); }; });
+    $('#vp').onclick = () => { localStorage.setItem('lm-borrador', JSON.stringify(Object.assign({}, D, { s: E }))); $('#pv iframe').src = './?borrador=1'; $('#pv').classList.add('on'); };
+    $('#pvx').onclick = () => $('#pv').classList.remove('on');
+    $('#desc').onclick = () => { E = JSON.parse(JSON.stringify(D.s)); secao(); toca(); };
+    $('#salva').onclick = async () => {
+      const w = E.w.replace(/\D/g, ''); if (w.length < 8) { sec = 'cont'; secao(); return toast('Revisá el WhatsApp: código de país y número.'); }
+      E.w = w; const antes = D.s; D.s = E; const bt = $('#salva'); bt.disabled = true; bt.textContent = 'Guardando…';
+      const ok = await grava('Guardado. La tienda ya está actualizada.'); bt.disabled = false; bt.textContent = 'Guardar';
+      if (ok) { E = JSON.parse(JSON.stringify(D.s)); secao(); toca(); } else D.s = antes;
+    };
+    secao(); toca();
+  }
+  function secao() {
+    $$('.abas button').forEach((x) => { const on = x.dataset.s === sec; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    const s = $('#sec'); s.innerHTML = SECS[sec][1]();
+    $$('[data-k]', s).forEach((i) => { i.oninput = () => { E[i.dataset.k] = i.value; toca(); }; });
+    $$('[data-f]', s).forEach((i) => { i.oninput = () => { const [a, c] = i.dataset.f.split('.'); E.f[a][c] = i.value; toca(); }; });
+    $$('[data-pr]', s).forEach((b) => { b.onclick = () => { E.ph.splice(+b.dataset.pr, 1); secao(); toca(); }; });
+    $$('[data-pm]', s).forEach((b) => { b.onclick = () => { const [i, d] = b.dataset.pm.split('.').map(Number), x = E.ph.splice(i, 1)[0]; E.ph.splice(i + d, 0, x); secao(); toca(); }; });
+    $$('[data-up]', s).forEach((i) => { i.onchange = async () => {
+      const fs = [...i.files], k = i.dataset.up; i.value = ''; if (!fs.length) return; toast('Subiendo…');
+      try { for (const f of fs) { if (k === 'ph' && E.ph.length >= 12) break; const u = await envia(f, k === 'lg'); if (k === 'lg') E.lg = u; else E.ph.push(u); } toast('Listo. Tocá “Guardar” para publicarlo.'); } catch (x) { toast(x.message); }
+      if ($('#sec')) { secao(); toca(); }
+    }; });
   }
 
   /* ---------- senha ---------- */
