@@ -41,8 +41,8 @@ header.sc{border-color:var(--line)}
 .hero::before{content:"";position:absolute;inset:-20% -10% auto;height:120%;background:radial-gradient(40% 50% at 15% 30%,#e3262f33,transparent 70%),radial-gradient(40% 50% at 90% 40%,#2347e833,transparent 70%);pointer-events:none}
 .hgrid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mut);background:#ffffff08}
-.pill i{width:8px;height:8px;border-radius:50%;background:var(--wa);animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.35}}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--wa);}
+
 .hero h1{font-size:clamp(42px,7vw,84px);font-weight:900;margin:18px 0 16px}
 .hero h1 em{font-style:normal;position:relative;white-space:nowrap}
 .hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.09em;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--blue) 66%);transform-origin:left;animation:ul 1.2s .4s var(--ease) both}
@@ -67,9 +67,9 @@ header.sc{border-color:var(--line)}
 
 /* marcas */
 .marq{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;background:var(--bg2)}
-.marq div{display:flex;gap:56px;width:max-content;animation:mq 22s linear infinite;font-family:Archivo;font-weight:800;font-size:22px;color:#cfd3db;text-transform:uppercase;letter-spacing:.04em}
-.marq span::after{content:"✦";margin-left:56px;color:var(--red)}
-@keyframes mq{to{transform:translateX(-50%)}}
+.marq div{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 40px;font-family:Archivo;font-weight:800;font-size:22px;color:#cfd3db;text-transform:uppercase;letter-spacing:.04em}
+
+
 
 /* passos */
 section{padding:72px 0}
@@ -190,7 +190,7 @@ footer a{color:var(--tx)}
   </div>
 </div></div>
 
-<div class="marq" aria-hidden="true"><div><span>ON Running</span><span>Nike</span><span>Adidas</span><span>Onitsuka Tiger</span><span>Salomon</span><span>ON Running</span><span>Nike</span><span>Adidas</span><span>Onitsuka Tiger</span><span>Salomon</span></div></div>
+<div class="marq" aria-hidden="true"><div><span>ON Running</span><span>Nike</span><span>Adidas</span><span>Onitsuka Tiger</span><span>Salomon</span></div></div>
 
 <section><div class="wrap">
   <div class="rv"><h2>Pedir es así de simple</h2><p class="sub">Sin formularios largos ni pagos en la web: el pedido llega armado al WhatsApp de la tienda.</p></div>
