@@ -145,6 +145,15 @@ footer a{color:var(--tx)}
 .empty{color:var(--mut);padding:18px 0}
 .dock{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:none}
 .dock .btn{width:100%;height:56px;font-size:16px}
+/* botones flotantes con los logos oficiales de Instagram y WhatsApp */
+.flt{position:fixed;z-index:49;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.flt a{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .2s}
+.flt a[hidden]{display:none}
+.flt a:hover{transform:scale(1.08)}.flt a:active{transform:scale(.95)}
+.flt svg{width:30px;height:30px;fill:#fff}
+.flt .fw{background:#25D366}
+.flt .fi{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
+@media (max-width:900px){body.cc .flt{transform:translateY(-72px)}}
 .toast{position:fixed;z-index:80;left:50%;top:76px;transform:translate(-50%,-20px);opacity:0;padding:10px 16px;border-radius:12px;background:#fff;color:#0b0c10;font-weight:600;font-size:14px;transition:all .35s var(--ease);pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -323,6 +332,10 @@ footer a{color:var(--tx)}
   <p class="nexo">Vista previa creada por Nexo Digital. Fotos del Instagram de la tienda. <a class="lock" href="painel.html" rel="nofollow">🔒 Panel del dueño</a></p>
 </div></footer>
 
+<div class="flt" id="flt">
+ <a class="fi" id="fIg" href="https://www.instagram.com/lmpstorepyy/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7C8.3 24 8.7 24 12 24s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zM12 16a4 4 0 110-8 4 4 0 010 8zm6.4-11.8a1.4 1.4 0 100 2.9 1.4 1.4 0 000-2.9z"/></svg></a>
+ <a class="fw" id="fWa" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 012.2 12C2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9a9.7 9.7 0 012.9 6.9c0 5.4-4.4 9.8-9.8 9.8zm8.4-18.2A11.8 11.8 0 0012 0C5.5 0 .2 5.3.2 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.7c1.7.9 3.7 1.4 5.7 1.4 6.5 0 11.8-5.3 11.8-11.9 0-3.2-1.2-6.2-3.4-8.2z"/></svg></a>
+</div>
 <div class="dock" id="dock"><button class="btn wa" id="dockBtn">Ver mi pedido (0)</button></div>
 <div class="dim" id="dim"></div>
 <div class="sheet" id="sizeSheet" role="dialog" aria-label="Elegir talle"><div class="grab"></div>
@@ -359,6 +372,7 @@ function aplica(s){
  S=s;WA=s.w;$('#nome3').textContent=s.n;
  ['waHero','waFinal','waFoot'].forEach(id=>$('#'+id).href=wa('¡Hola '+s.n+'! Vi su catálogo y quiero consultar por un modelo.'));
  $('#waFoot').textContent='WhatsApp +'+s.w;
+ $('#fIg').hidden=!s.ig;if(s.ig)$('#fIg').href='https://www.instagram.com/'+encodeURIComponent(s.ig)+'/';$('#fWa').href=wa('¡Hola '+s.n+'! 👋 Vi su tienda y quiero consultar por un modelo.');
  const ig=$('#igFoot');ig.hidden=!s.ig;if(s.ig){ig.href='https://www.instagram.com/'+encodeURIComponent(s.ig)+'/';ig.textContent='Instagram · '}
  $('#logo').src=s.lg;$('#logo').alt='Logo de '+s.n;$('#nome').textContent=s.n;$('#nome2').textContent=s.n;
  if(s.hl!==LM.HL)$('#hl').textContent=s.hl;
@@ -429,7 +443,7 @@ function voa(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  im.animate([{transform:'none',opacity:1},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale(.15) rotate(-12deg)',opacity:.6}],{duration:750,easing:'cubic-bezier(.6,0,.3,1)'}).onfinish=()=>im.remove()}
 function toast(){const t=$('#toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600);const c=$('#openCart');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
 function save(){try{localStorage.setItem('lm-cart2',JSON.stringify(cart))}catch(e){}render()}
-function render(){$('#count').textContent=cart.length;$('#dock').style.visibility=cart.length?'visible':'hidden';$('#dockBtn').textContent=cart.length?`Ver mi pedido (${cart.length}) · Enviar por WhatsApp`:'Ver mi pedido (0)';
+function render(){$('#count').textContent=cart.length;document.body.classList.toggle('cc',cart.length>0);$('#dock').style.visibility=cart.length?'visible':'hidden';$('#dockBtn').textContent=cart.length?`Ver mi pedido (${cart.length}) · Enviar por WhatsApp`:'Ver mi pedido (0)';
  $('#lines').innerHTML=cart.length?cart.map((c,j)=>`<div class="line"><img src="${esc(c.i||'img/logo.jpg')}" alt=""><div><b>${esc(c.n)}</b><br><small>${esc(c.b)} · Talle ${esc(c.s)}</small></div><button data-j="${j}">Quitar</button></div>`).join(''):'<p class="empty">Todavía no agregaste ningún par. Elegí uno en el catálogo.</p>';
  $('#form').style.display=$('#send').style.display=cart.length?'':'none'}
 $('#lines').onclick=e=>{const b=e.target.closest('button');if(!b)return;cart.splice(+b.dataset.j,1);save()};
