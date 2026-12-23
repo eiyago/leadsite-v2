@@ -399,9 +399,9 @@ const PROPOSTA = [
   (l, v) => `E se a gente fizer por R$ ${v}, uma vez só, sem mensalidade? Fica bom assim?`,
 ];
 export const proposta = (l, v) => pick(PROPOSTA)(l, v);
-const ULTIMA_N = [
-  (l) => `Entendo. O mínimo que consigo é R$ 50, pagamento único, pelo site ${da(l)} *${l.nome}*. Quer seguir assim?`,
-  () => 'Tranquilo. O menor valor que consigo é R$ 50, uma vez só, sem mensalidade. Fica bom pra você?',
+const ULTIMA_N = [ /* 18/12 (V3.1, preço único): nunca mais R$ 50; quem acha caro recebe porta aberta, sem desconto */
+  (l) => `Entendo. Esse é o valor do site ${da(l)} *${l.nome}* na promoção até 31/12. Se fizer sentido mais pra frente, é só me chamar aqui.`,
+  () => 'Tranquilo, sem pressão. Se mudar de ideia até 31/12, o valor da promoção continua valendo pra você.',
 ];
 export const ultima = (l) => pick(ULTIMA_N)(l);
 /* antes do Pix: resume escopo e valor e espera o "sim" */
@@ -474,7 +474,7 @@ const FU2 = [
 export const fu2 = (l) => funil2(l) ? seguir(l, 2) : !DESCONTO_FU ? pick(FU2_MESMO)(l) : pick(tabelaNova(l) ? FU2_N : FU2)(l);
 
 /* entende a resposta sem IA */
-export const AUTO = /mensagem autom[aá]tica|resposta autom[aá]tica|grande demanda|hor[aá]rio de atendimento|fora do (nosso )?hor[aá]rio|no momento (n[aã]o|estamos)|em breve (retornaremos|responderemos|entraremos)|retornaremos (o mais|em breve|assim)|agradecemos (o|seu) contato|obrigad[oa] (por|pelo) (entrar em )?contato|seja bem.?vind[oa]|clique no link|fa[cç]a seu agendamento|agende (pelo|por|no) link|nosso card[aá]pio|digite (o n[uú]mero|uma op[cç][aã]o|1)|escolha uma op[cç][aã]o|aguarde (que|um momento|nosso)/i;
+export const AUTO = /mensagem autom[aá]tica|resposta autom[aá]tica|grande demanda|hor[aá]rio de atendimento|fora do (nosso )?hor[aá]rio|no momento (n[aã]o|estamos)|em breve (retornaremos|responderemos|entraremos)|retornaremos (o mais|em breve|assim)|agradecemos (o|seu) contato|obrigad[oa] (por|pelo) (entrar em )?contato|seja bem.?vind[oa]|clique no link|fa[cç]a seu agendamento|agende (pelo|por|no) link|nosso card[aá]pio|digite (o n[uú]mero|uma op[cç][aã]o|1)|escolha uma op[cç][aã]o|aguarde (que|um momento|nosso)|agradece (o |a )?(seu |sua )?(contato|mensagem)|como (podemos|posso) (te )?ajudar|em breve iremos|estamos fechad[oa]s/i;
 export const OPTOUT = /\bn([aã]o)? (tenho|temos|tem) interesse|sem interesse|\bn([aã]o)? (quero|queremos|preciso|precisamos)\b|n[aã]o precisa|para(r)? de (mandar|enviar)|n[aã]o (me )?(mande|mandem|envie)|remov|descadastr|engano|n[uú]mero errado|n[aã]o (é|e) (aqui|daqui)|bloque|denunci|spam|j[aá] (tenho|temos|possuo|possu[ií]mos) (um )?site|j[aá] (estamos|estou) fazendo|n[aã]o obrigad/i;
 const FECHAR = /\b(quero|queremos|fechado|fechou|bora|vamos sim|pode (fazer|ativar|mandar|seguir|ser)|manda o pix|me passa o pix|qual (o|a) (pix|chave)|como (eu )?(pago|fa[cç]o (o|pra) pag)|aceito|topo|fecho|vou querer|pode ativar|ativa)\b|pix|cart[aã]o/i;
 const PRECOQ = /quanto|valor|pre[cç]o|custa|investimento|cobra|or[cç]amento/i;

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { CFG, agoraBR } from './config.js';
 import { DB } from './db.js';
 import QRCode from 'qrcode';
-import { conectado, qrAtual, enviar, enviarVideo, jidDoNumero } from './wa.js';
+import { conectado, qrAtual, enviar, enviarVideo, jidDoNumero, proprios, buscarProprios } from './wa.js';
 import * as F from './funil.js';
 import { placar as placarAB, MIN as MIN_AB } from './ab.js';
 import { enriquecer } from './places.js';
@@ -12,10 +12,14 @@ import { linkPrevia } from './site-link.js';
 import { salvarMidia } from './midia.js';
 import { criarAcesso, acessoDe } from './acesso.js';
 import { tabelaNova, fechamento } from './funil.js';
-import { prepararTxt, frioTxt, lerDirect, retornoTxt, aprendizado } from './txt.js';
+import { agendarRetorno, prepararTxt, frioTxt, lerDirect, retornoTxt, aprendizado } from './txt.js';
 import { painelMapa } from './mapa.js';
 import { linkCurto, midia } from './publicar.js';
 import { rotaMotor } from './motor/rotas.js';
+import { placarAbertura, rotaScript, audioAuto, temAudios, txtRetorno, marcaAudio } from './script.js';
+import { rotaOperador } from './operador.js';
+import { cadastrarPT } from './pt.js';
+import { rotaAds } from './ads.js';
 import { cotaHoje, teste, abordarAgora, leadManual, cidadeAtual, minerarBrasil, dizer, previaWhatsapp, mandarAudio, temAudio } from './robo.js';
 /* padrão de personalização (07/12): nenhuma conversa começa e nenhuma prévia sai sem logo, fotos, avaliações e serviços reais da empresa */
 const foraDoPadrao = (l) => [!l.sx?.lg && 'logo', (l.fotos?.length || 0) < 4 && 'fotos (4+)', !l.avaliacoes?.length && 'avaliações escritas', !l.sx?.sv?.length && 'serviços',
@@ -33,7 +37,7 @@ if(!j.img){c.innerHTML='<h1>Gerando QR…</h1><p>Aguarde alguns segundos.</p>';}
 else c.innerHTML='<h1>Conecte o chip de vendas</h1><img src="'+j.img+'" alt="QR"><ol><li>No celular do <b>chip de vendas</b>, abra o WhatsApp</li><li>Toque em ⋮ ou Configurações → <b>Aparelhos conectados</b></li><li><b>Conectar um aparelho</b> e aponte para o QR</li></ol><small>O QR muda sozinho a cada ~20s.</small>';}catch(e){}
 setTimeout(t,3000)}t();</script></body></html>`;
 
-const ETAPA = { dor: 'abordado', oferta: 'followup', materiais: 'followup', oi: 'abordado', pitch: 'abordado', valor: 'followup', preco: 'followup', ig_enviado: 'abordado', ig_oi: 'abordado', ig_pitch: 'abordado', ig_valor: 'followup', ig_preco: 'followup', ig_objecao: 'followup', ig_fu1: 'followup', ig_fu2: 'followup', ig_fu3: 'followup', ig_previa: 'followup', ig_oferta: 'followup', ig_materiais: 'followup', abordado: 'abordado', followup1: 'abordado', followup2: 'followup', followup3: 'followup', conversando: 'followup', negociando: 'agendado', convertido: 'convertido', optout: 'perdido', perdido: 'perdido' };
+const ETAPA = { dor: 'abordado', oferta: 'followup', materiais: 'followup', oi: 'abordado', pitch: 'abordado', valor: 'followup', preco: 'followup', ig_enviado: 'abordado', ig_oi: 'abordado', ig_pitch: 'abordado', ig_valor: 'followup', ig_preco: 'followup', ig_objecao: 'followup', ig_fu1: 'followup', ig_fu2: 'followup', ig_fu3: 'followup', ig_previa: 'followup', ig_oferta: 'followup', ig_materiais: 'followup', abordado: 'abordado', followup1: 'abordado', followup2: 'followup', followup3: 'followup', conversando: 'followup', negociando: 'agendado', script: 'followup', convertido: 'convertido', optout: 'perdido', perdido: 'perdido' };
 
 function paraApp(l) {
   return {
@@ -62,11 +66,14 @@ export function iniciarServidor() {
       return QRCode.toDataURL(q, { margin: 1, width: 600 }).then((img) => send({ conectado: false, img })).catch(() => send({ conectado: false, img: '' }));
     }
     if (url.pathname.startsWith('/motor/')) { rotaMotor(req, url, send); return; } // NEXO AI ENGINE
+    if (url.pathname.startsWith('/script/')) { rotaScript(req, url, send); return; } // script de vendas final (aba Atendimento)
+    if (url.pathname === '/historico' || url.pathname === '/audio/fila' || url.pathname.startsWith('/operador/') || url.pathname === '/places/buscar') { rotaOperador(req, url, send); return; } // app: histórico, fila do 1º áudio, operador (src/operador.js)
+    if (url.pathname.startsWith('/ads/')) { rotaAds(req, res, url, send); return; } // aba ADS: tráfego pago (src/ads.js)
     if (url.pathname === '/mapa') return send(painelMapa()); // visão geral do painel: totais por cidade, dia e canal
     if (url.pathname === '/leads') return send(DB.leads().filter((l) => ETAPA[l.etapa]).map(paraApp));
     if (url.pathname === '/status') {
       const t = agoraBR(); const all = DB.leads();
-      return send({ conectado: conectado(), pausado: !!DB.meta.pausado, hoje: DB.enviadosHoje(t.data), cota: cotaHoje(), fila: all.filter((l) => l.etapa === 'fila').length, abordados: all.filter((l) => l.abordadoEm).length, responderam: all.filter((l) => l.respondeu).length, prontos: all.filter((l) => l.etapa === 'negociando').length, cidade: cidadeAtual(), cidadesUsadas: DB.meta.cidadesUsadas || [] });
+      return send({ conectado: conectado(), pausado: !!DB.meta.pausado, textosFrios: DB.meta.textosFrios !== false, audioAuto: { chip1: audioAuto(), chip2: DB.meta.audioAuto2 === true }, hoje: DB.enviadosHoje(t.data), cota: cotaHoje(), fila: all.filter((l) => l.etapa === 'fila').length, abordados: all.filter((l) => l.abordadoEm).length, responderam: all.filter((l) => l.respondeu).length, prontos: all.filter((l) => l.etapa === 'negociando').length, cidade: cidadeAtual(), cidadesUsadas: DB.meta.cidadesUsadas || [] });
     }
     if (req.method === 'POST' && url.pathname === '/abordar-agora') {
       return abordarAgora().then((r) => send({ ok: true, ...r })).catch((e) => send({ ok: false, erro: e.message }, 400));
@@ -78,6 +85,12 @@ export function iniciarServidor() {
         if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
         if (!['standard', 'premium'].includes(d.plano)) return send({ ok: false, erro: 'plano deve ser standard ou premium' }, 400);
         DB.upsert({ id, plano: d.plano }); send({ ok: true, plano: d.plano }); });
+      return;
+    }
+    /* Portugal (src/pt.js): cadastra um lead conferido na fila do WhatsApp 1; não envia na hora */
+    if (req.method === 'POST' && url.pathname === '/lead-pt') {
+      let body = ''; req.on('data', (c) => { body += c; if (body.length > 2e4) req.destroy(); });
+      req.on('end', () => { try { send({ ok: true, ...cadastrarPT(JSON.parse(body || '{}')) }); } catch (e) { send({ ok: false, erro: e.message }, 400); } });
       return;
     }
     if (req.method === 'POST' && url.pathname === '/lead') {
@@ -153,7 +166,8 @@ export function iniciarServidor() {
         const nome = url.pathname.split('/')[4];
         if (!['cta', 'oferta', 'materiais', 'previa', 'acompanha', 'oi', 'abertura', 'apresenta', 'dor', 'explica', 'ultima', 'adiar', 'proposta', 'confirma', 'pitch', 'valor', 'agrega', 'preco', 'objecao', 'fu1', 'fu2', 'fu3'].includes(nome)) return send({ ok: false, erro: 'etapa inválida' }, 400);
         const l = DB.lead(id), v = Number(url.searchParams.get('valor')) || 0;
-        if (['proposta', 'confirma'].includes(nome) && !(v >= 50 && v <= 500)) return send({ ok: false, erro: 'informe ?valor= entre 50 e 500' }, 400);
+        if (nome === 'proposta' && ![499, 547, 1127].includes(v)) return send({ ok: false, erro: 'proposta só com preço aprovado: 499, 547 ou 1127' }, 400); /* 18/12 V3.1 */
+        if (nome === 'confirma' && !(v >= 50 && v <= 1500)) return send({ ok: false, erro: 'informe ?valor= entre 50 e 1500' }, 400);
         return (async () => {
           /* padrão da Nexo (06/12): prévia só sai com material real da empresa (logo, fotos, avaliações, serviços) */
           if (['pitch', 'valor', 'previa', 'agrega', 'fu1', 'fu2'].includes(nome) && foraDoPadrao(l).length && !url.searchParams.get('forcar') && !url.searchParams.get('so')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') + '. Colete e envie em POST /lead/' + id + '/midia (se a empresa não tiver mesmo, use ?forcar=1)' }, 409);
@@ -239,6 +253,15 @@ export function iniciarServidor() {
         esperandoSite: C.filter((l) => l.txt.respondeu && l.txt.fase !== 'mostrar' && !l.txt.fim && l.etapa !== 'optout').map(v2), falhou: C.filter((l) => l.txt.estado === 'falhou').map(v2) };
       return send({ chip02, ligado: conectado() && !DB.meta.pausado, hoje: DB.enviadosHoje(agoraBR().data), cota: cotaHoje(), naFila: W.filter((l) => l.etapa === 'fila').map((l) => l.nome), esperandoSite: DB.leads().filter((l) => l.aguardaSite && !l.humano).map(v), soAutomatica: W.filter((l) => l.autoResposta && !l.respondeu).map(v) });
     }
+    /* retorno com data marcada: POST {texto, em} marca ou troca; DELETE desmarca; GET mostra */
+    if (/^\/lead\/[^/]+\/retorno$/.test(url.pathname)) {
+      const id = decodeURIComponent(url.pathname.split('/')[2]), l = DB.lead(id); if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
+      if (req.method === 'GET') return send({ ok: true, nome: l.nome, retorno: l.retorno || null, txt: { estado: l.txt?.estado, msg: l.txt?.msg || '' } });
+      if (req.method === 'DELETE') { if (l.retorno?.estado === 'marcado') DB.upsert({ id, retorno: { ...l.retorno, estado: 'desmarcado' } }); return send({ ok: true }); }
+      let b = ''; req.on('data', (c) => { b += c; if (b.length > 1e4) req.destroy(); });
+      req.on('end', () => { try { const u = agendarRetorno(l, JSON.parse(b || '{}')); DB.upsert(u); send({ ok: true, nome: l.nome, retorno: u.retorno }); } catch (e) { send({ ok: false, erro: e.message }, 400); } });
+      return;
+    }
     if (req.method === 'POST' && /^\/lead\/[^/]+\/(whatsapp|dizer|previa-whatsapp|audio|script)$/.test(url.pathname)) {
       let body = ''; req.on('data', (c) => { body += c; if (body.length > 2e4) req.destroy(); });
       req.on('end', async () => {
@@ -247,14 +270,20 @@ export function iniciarServidor() {
           if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
           if (acao === 'whatsapp') {
             const naEspera = Number(d.chip) === 2 && l.etapa === 'txt_frio' && l.txt?.fase === 'frio' && l.txt.estado === 'pendente'; // ainda não saiu: dá para trocar o texto
-            if (l.soDono || l.abordadoEm || l.igInicio || (!naEspera && (l.txt || !/^(fila|ig_fila|ig_pulado)$/.test(l.etapa)))) return send({ ok: false, erro: 'esse lead já foi chamado ou é só do usuário' }, 409);
+            if (l.soDono || l.abordadoEm || l.igInicio || (!naEspera && (l.txt || !/^(fila|ig_fila|ig_pulado)$/.test(l.etapa) && !(d.daFilaAudio === true && l.etapa === 'audio_manual')))) return send({ ok: false, erro: 'esse lead já foi chamado ou é só do usuário' }, 409);
             const wa = String(d.wa || (l.mobile && l.wa) || '').replace(/\D/g, ''); // d.wa = WhatsApp que a empresa divulga na bio
             if (!/^55\d{10,11}$/.test(wa)) return send({ ok: false, erro: 'sem WhatsApp' }, 409);
             if (texto.length < 60) return send({ ok: false, erro: 'escreva a primeira mensagem personalizada' }, 400);
+            if (d.semSite !== true && !l.semSiteOk) return send({ ok: false, erro: 'o Áudio 1 diz que não achou site: confira (Google, bio e domínios) e mande semSite:true' }, 409);
+            const semSiteOk = l.semSiteOk || agoraBR().data;
+            /* busca por CNPJ (dono, 21/12): d.cnpj = { cnpj, socio, fonte } conferidos (empresa ativa, endereço igual ao do Maps, telefone do cadastro com WhatsApp e que não é do contador) */
+            const cn = d.cnpj && typeof d.cnpj === 'object' ? { cnpj: String(d.cnpj.cnpj || '').replace(/\D/g, ''), socio: String(d.cnpj.socio || '').trim().slice(0, 80), fonte: String(d.cnpj.fonte || '').slice(0, 200) } : null;
+            if (cn && (cn.cnpj.length !== 14 || !cn.socio)) return send({ ok: false, erro: 'cnpj: mande cnpj (14 dígitos) e socio' }, 400);
+            const extra = { ...(d.nome ? { nome: String(d.nome) } : {}), ...(cn ? { cnpj: { ...cn, ok: true, em: new Date().toISOString() } } : {}) };
             if (Number(d.chip) === 2) {
               if (l.wppOk && l.etapa === 'fila') return send({ ok: false, erro: 'já está na fila do WhatsApp 01' }, 409);
-              DB.upsert({ id, ...(d.nome ? { nome: String(d.nome) } : {}), wa, txt: frioTxt(l, 'frio', texto, wa), etapa: 'txt_frio', canal: 'whatsapp' });
-            } else DB.upsert({ id, ...(d.nome ? { nome: String(d.nome) } : {}), wa, textoWpp: texto, wppOk: new Date().toISOString(), etapa: 'fila', canal: 'whatsapp' });
+              DB.upsert({ id, ...extra, semSiteOk, wa, textoWpp: texto, txt: frioTxt({ ...l, ...extra }, 'frio', texto, wa), etapa: 'txt_frio', canal: 'whatsapp', ...(d.noite === true ? { noiteEm: agoraBR().data } : {}), ...(d.abreHoje === true ? { abreEm: agoraBR().data } : {}) });
+            } else DB.upsert({ id, ...extra, semSiteOk, wa, textoWpp: texto, wppOk: new Date().toISOString(), etapa: 'fila', canal: 'whatsapp', ...(d.noite === true ? { noiteEm: agoraBR().data } : {}), ...(d.abreHoje === true ? { abreEm: agoraBR().data } : {}) });
           } else if (acao === 'audio' && foraDoPadrao(l).length) return send({ ok: false, erro: 'o áudio diz que a prévia já está montada: termine o site antes, falta: ' + foraDoPadrao(l).join(', ') }, 409);
           else if (acao === 'audio' && l.txt?.frio) { if (!temAudio()) return send({ ok: false, erro: 'falta o arquivo de áudio' }, 409); const t = frioTxt(l, 'audio', '[áudio de apresentação]'), link = l.linkPrevia || await linkPrevia(l); DB.upsert({ id, linkPrevia: link, txt: { ...t, depois: F.valor(l, link) } }); }
           else if (acao === 'audio') await mandarAudio(id); // respondeu "áudio": vai o áudio e, em seguida, a prévia
@@ -296,7 +325,7 @@ export function iniciarServidor() {
           if (url.pathname === '/txt-licoes') { DB.setMeta('licoesTxt', (Array.isArray(d.licoes) ? d.licoes : []).slice(0, 60)); return send({ ok: true }); }
           const id = decodeURIComponent(url.pathname.split('/')[2]), l = DB.lead(id);
           if (!l) return send({ ok: false, erro: 'lead não encontrado' }, 404);
-          if (url.pathname.endsWith('-retorno')) { if (!l.txt) return send({ ok: false, erro: 'lead não está no TXT' }, 409); DB.upsert(retornoTxt(l, d)); return send({ ok: true }); }
+          if (url.pathname.endsWith('-retorno')) { if (!l.txt) return send({ ok: false, erro: 'lead não está no TXT' }, 409); DB.upsert(retornoTxt(l, d)); txtRetorno(id, d); return send({ ok: true }); }
           if (foraDoPadrao(l).length && !url.searchParams.get('forcar')) return send({ ok: false, erro: 'site fora do padrão, falta: ' + foraDoPadrao(l).join(', ') }, 409);
           const txt = prepararTxt(l, d);
           const link = l.linkPrevia || await linkPrevia(l);
@@ -343,6 +372,44 @@ export function iniciarServidor() {
       const categorias = (url.searchParams.get('categorias') || '').split(';').map((x) => x.trim()).filter(Boolean).slice(0, 6);
       minerarBrasil(cidades, rodadas, categorias); return send({ ok: true, cidades, rodadas, categorias });
     }
+    /* liga/desliga só o primeiro texto automático (WhatsApp 1 e 2). Respostas e etapas 2–5 do áudio continuam.
+       O WhatsApp 2 lê txt.estado 'pendente' no robo.json: segurado = não sai */
+    if (req.method === 'POST' && /^\/textos-frios\/(ligar|desligar)$/.test(url.pathname)) {
+      const ligar = url.pathname.endsWith('/ligar'), de = ligar ? 'segurado' : 'pendente', para = ligar ? 'pendente' : 'segurado';
+      DB.setMeta('textosFrios', ligar);
+      const ls = DB.leads().filter((l) => l.txt?.estado === de && ['frio', 'inicio'].includes(l.txt.fase));
+      for (const l of ls) DB.upsert({ id: l.id, txt: { ...l.txt, estado: para } });
+      return send({ ok: true, textosFrios: ligar, whatsapp2: ls.length });
+    }
+    /* ritmo só de hoje (a cota do dia não muda) e prazo da mensagem 5, definido pelo dono */
+    if (req.method === 'POST' && url.pathname === '/ritmo-hoje') {
+      const p = Number(url.searchParams.get('porHora')); if (!(p >= 1 && p <= 4)) return send({ ok: false, erro: 'porHora de 1 a 4' }, 400);
+      DB.setMeta('excecaoHoje', { data: url.searchParams.get('data'), porHora: p }); DB.setMeta('proximoEnvio', Math.min(DB.meta.proximoEnvio || 0, Math.max(Date.now(), (DB.meta.ultimoEnvio || 0) + 60 / p * 60e3))); return send({ ok: true, proximo: new Date(DB.meta.proximoEnvio).toISOString() });
+    }
+    if (req.method === 'POST' && url.pathname === '/estender-hoje') { const e = { data: agoraBR().data, ate: Math.min(21, Math.max(18, Number(url.searchParams.get('ate')) || 18)) }; DB.setMeta('estenderHoje', e); return send({ ok: true, ...e }); }
+    if (req.method === 'GET' && url.pathname === '/teste-abertura') return send({ ok: true, desde: '2026-12-19', audio: 'curto, desde 20/12', padroes: placarAbertura(), antigo: placarAbertura('antigo') });
+    if (req.method === 'POST' && url.pathname === '/prazo-entrega') { const t = String(url.searchParams.get('texto') || '').trim().slice(0, 60); DB.setMeta('prazoEntrega', t); return send({ ok: true, prazo: t }); }
+    /* frase personalizada que acompanha a 1ª resposta: {id: texto}, só para quem ainda não foi chamado */
+    if (req.method === 'POST' && url.pathname === '/audio-auto/frases') {
+      let b = ''; req.on('data', (c) => { b += c; if (b.length > 1e5) req.destroy(); });
+      req.on('end', () => { try {
+        const erros = []; let n = 0;
+        for (const [id, t] of Object.entries(JSON.parse(b))) { const l = DB.lead(id), x = String(t || '').trim(); if (!l || l.abordadoEm || l.script || x.length < 60 || x.length > 240) { erros.push(id); continue; } DB.upsert({ id, textoWpp: x, ...(l.txt?.estado === 'segurado' && l.txt.fase === 'frio' ? { txt: { ...l.txt, audio: true, texto: marcaAudio(1, l) } } : {}) }); n++; }
+        send({ ok: !erros.length, gravadas: n, erros });
+      } catch (e) { send({ ok: false, erro: e.message }, 400); } });
+      return;
+    }
+    /* áudio automático (dono, 19/12): 1 = este WhatsApp; 2 = WhatsApp 2, enviado pelo conector do TXT */
+    if (req.method === 'POST' && /^\/audio-auto\/(ligar|desligar)$/.test(url.pathname)) {
+      const liga = url.pathname.endsWith('/ligar'), chip = url.searchParams.get('chip');
+      if (chip === '1') { if (liga && !temAudios()) return send({ ok: false, erro: 'faltam os áudios do WhatsApp 1' }, 409); DB.setMeta('audioAuto', liga); return send({ ok: true, chip1: liga }); }
+      if (chip !== '2') return send({ ok: false, erro: 'informe chip=1 ou chip=2' }, 400);
+      DB.setMeta('audioAuto2', liga); let n = 0;
+      for (const l of DB.leads()) if (l.txt?.fase === 'frio' && l.txt.estado === (liga ? 'segurado' : 'pendente')) { DB.upsert({ id: l.id, ...(l.txt.audio ? {} : { textoWpp: l.txt.texto }), txt: { ...l.txt, audio: true, texto: marcaAudio(1, l), estado: liga ? 'pendente' : 'segurado' } }); n++; }
+      return send({ ok: true, chip2: liga, leads: n });
+    }
+    if (url.pathname === '/audios/recebidos') { if (req.method !== 'POST') return send(proprios()); buscarProprios(url.searchParams.get('id'), url.searchParams.get('em')).then((r) => send({ ok: true, ...r })).catch((e) => send({ ok: false, erro: e.message }, 409)); return; }
+    if (req.method === 'POST' && url.pathname === '/liberar-domingo') { const t = agoraBR(); if (t.dia !== 0) return send({ ok: false, erro: 'hoje não é domingo' }, 409); DB.setMeta('domingoLivre', t.data); return send({ ok: true, data: t.data }); } // vale só hoje
     if (req.method === 'POST' && url.pathname === '/pausar') { DB.setMeta('pausado', true); DB.setMeta('retomarEm', null); return send({ ok: true }); }
     if (req.method === 'POST' && url.pathname === '/retomar') { DB.setMeta('pausado', false); return send({ ok: true }); }
     /* efetivar: cria o acesso do dono (link oficial + senha) e já marca convertido */

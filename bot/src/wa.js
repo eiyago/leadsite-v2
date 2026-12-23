@@ -43,6 +43,10 @@ const enviandoPara = new Set();
 let ultimoQR = '';
 export const qrAtual = () => (pronto ? '' : ultimoQR);
 export const conectado = () => pronto;
+/* número do chip conectado nesta porta (só dígitos), para o app saber por qual chip a conversa anda */
+export const numeroConectado = () => (pronto && sock?.user?.id ? String(sock.user.id).split('@')[0].split(':')[0] : '');
+/* jid do próprio chip (conversa consigo mesmo): o app manda o roteiro para o celular do operador, nunca para lead */
+export const meuJid = () => (numeroConectado() ? numeroConectado() + '@s.whatsapp.net' : '');
 export function onMensagem(fn) { aoReceber = fn; }
 /* mensagens que VOCÊ digitou no celular do chip (o robô para de responder esse lead) */
 export function onMinhaMensagem(fn) { aoProprio = fn; }
@@ -76,14 +80,17 @@ export async function iniciar() {
       console.log('🔄 Reconectando…', code, lastDisconnect?.error?.message || ''); setTimeout(iniciar, code === 405 ? 30000 : 5000);
     }
   });
+  sock.ev.on('messaging-history.set', ({ messages, syncType }) => { console.log('[histórico] chegaram', messages?.length, 'mensagens, tipo', syncType, [...new Set((messages || []).map((m) => String(m.key?.remoteJid).slice(-8)))].slice(0, 5).join()); for (const m of messages || []) guardarProprio(m); });
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    for (const m of messages) guardarProprio(m);
     if (type !== 'notify') return;
     for (const m of messages) {
       if (!m.message) continue;
       const jid = m.key.remoteJid || '';
       if (m.key.fromMe) {
         const id = m.key.id;
-        setTimeout(() => { if (!enviadasPeloRobo.has(id) && !enviandoPara.has(jid)) aoProprio({ jid, alt: m.key.remoteJidAlt || '' }); }, 4000);
+        const texto = m.message.conversation || m.message.extendedTextMessage?.text || m.message.imageMessage?.caption || '', audio = !!m.message.audioMessage; // script de vendas: o áudio do Yago é o passo 1
+        setTimeout(() => { if (!enviadasPeloRobo.has(id) && !enviandoPara.has(jid)) aoProprio({ jid, alt: m.key.remoteJidAlt || '', texto, audio }); }, 4000);
         continue;
       }
       if (jid.endsWith('@g.us') || jid === 'status@broadcast') continue; // ignora grupos e status
@@ -93,6 +100,37 @@ export async function iniciar() {
       try { await aoReceber({ jid, alt, texto, nome: m.pushName || '' }); } catch (e) { console.error('[wa] erro ao tratar mensagem:', e.message); }
     }
   });
+}
+
+/* áudios oficiais (dono, 19/12): o que os dois chips trocam entre si fica guardado em data/audios-recebidos.
+   Só a conversa entre os chips da Nexo: áudio de cliente nunca é baixado */
+const CHIP2 = String(process.env.CHIP2 || '554588147585');
+const DIR_REC = 'data/audios-recebidos';
+let jidChip2 = '', lidChip2 = '';
+const vistosProprios = new Map();
+async function guardarProprio(m) {
+  try {
+    const ids = [m.key?.remoteJid, m.key?.remoteJidAlt].filter(Boolean);
+    if (!m.message || !ids.some((j) => j === jidChip2 || (lidChip2 && j.startsWith(lidChip2)) || j.startsWith(CHIP2 + '@')) || vistosProprios.has(m.key.id)) return;
+    const c = lib.normalizeMessageContent(m.message) || {}, a = c.audioMessage;
+    const info = { id: m.key.id, de: m.key.fromMe ? 'chip1' : 'chip2', em: new Date(Number(m.messageTimestamp) * 1000).toISOString(), texto: c.conversation || c.extendedTextMessage?.text || '', ...(a ? { segundos: a.seconds, ptt: !!a.ptt, mime: a.mimetype } : {}) };
+    vistosProprios.set(m.key.id, info);
+    if (!a) return;
+    const buf = await lib.downloadMediaMessage(m, 'buffer', {}, { logger: pino({ level: 'silent' }), reuploadRequest: sock.updateMediaMessage });
+    fs.mkdirSync(DIR_REC, { recursive: true });
+    info.arquivo = `${DIR_REC}/${info.em.replace(/[:.]/g, '-')}_${info.de}.ogg`;
+    fs.writeFileSync(info.arquivo, buf); info.bytes = buf.length;
+  } catch (e) { const i = vistosProprios.get(m.key?.id); if (i) i.erro = e.message; }
+}
+export const proprios = () => [...vistosProprios.values()].sort((a, b) => a.em.localeCompare(b.em));
+/* pede ao celular as últimas mensagens da conversa entre os dois chips (precisa de uma mensagem como ponto de partida) */
+export async function buscarProprios(id, em) {
+  if (!pronto) throw new Error('WhatsApp desconectado');
+  const jid = await jidDoNumero(CHIP2); if (!jid) throw new Error('chip 2 não encontrado');
+  jidChip2 = jid;
+  try { lidChip2 = String(await sock.signalRepository.lidMapping.getLIDForPN(jid) || '').split('@')[0].split(':')[0]; } catch { /* segue pelo número */ }
+  for (const r of [lidChip2 && lidChip2 + '@lid', jid].filter(Boolean)) await sock.fetchMessageHistory(50, { remoteJid: r, fromMe: true, id }, Date.parse(em));
+  return { temLid: !!lidChip2 };
 }
 
 /* número existe no WhatsApp? devolve o jid correto (resolve o 9º dígito) */

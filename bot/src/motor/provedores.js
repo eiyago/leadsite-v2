@@ -72,7 +72,8 @@ async function req(url, opts, ms) {
     const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* não é JSON */ }
     if (!r.ok) {
       const msg = String(j?.error?.message || j?.error || j?.message || txt || r.statusText).slice(0, 300);
-      throw new ErroProvedor(`HTTP ${r.status}: ${msg}`, { status: r.status, credito: r.status === 402 || ((r.status === 400 || r.status === 403 || r.status === 429) && CREDITO.test(msg)), transitorio: r.status === 429 || r.status >= 500 });
+      // limite por minuto não é falta de crédito: pausa curta, não 1 hora
+      throw new ErroProvedor(`HTTP ${r.status}: ${msg}`, { status: r.status, credito: r.status === 402 || ((r.status === 400 || r.status === 403 || (r.status === 429 && !/per ?minute/i.test(txt))) && CREDITO.test(msg)), transitorio: r.status === 429 || r.status >= 500 });
     }
     return j;
   } catch (e) {

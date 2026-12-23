@@ -103,13 +103,14 @@
 
   /* ------------------------------------------------------------ interface */
 
-  // Eventos: contagem anonima local + dataLayer se existir. Sem pixel.
+  // Eventos: contagem anonima local + medir.js (GA4 so com aceite).
   function track(name, props) {
     try {
       var k = 'nexo_quiz_counts', c = JSON.parse(localStorage.getItem(k) || '{}');
       c[name] = (c[name] || 0) + 1;
       localStorage.setItem(k, JSON.stringify(c));
     } catch (e) { /* modo privado: ignora */ }
+    if (g.NEXO_MEDIR) { try { g.NEXO_MEDIR(name, props); } catch (e) { /* medir nunca trava o quiz */ } return; }
     var dl = g.dataLayer;
     if (dl && typeof dl.push === 'function') {
       var ev = { event: name };

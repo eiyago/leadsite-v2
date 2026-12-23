@@ -140,3 +140,20 @@ h1:focus-visible,h2:focus-visible{outline:3px solid var(--brandL)}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .card:active,.btn:active{transform:none}
 }
+
+/* Aviso de medicao e rodape */
+.pe{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;padding:0 16px 28px}
+.pe a,.pe button{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;border:0;background:none;color:var(--mut);font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pe [hidden]{display:none}
+.pe a:hover,.pe button:hover{color:var(--ink)}
+.aviso{position:fixed;z-index:20;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:736px;margin:0 auto;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r);background:var(--card2);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.aviso p{flex:1 1 260px;margin:0;font-size:14px;line-height:1.4}
+.aviso div{display:flex;flex:1 0 220px;gap:10px}
+.aviso button{flex:1;min-height:44px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:none;font-size:15px;font-weight:700;cursor:pointer}
+.aviso button:hover{background:rgba(255,255,255,.1)}
+.tem-aviso{padding-bottom:150px}
+.aviso a{color:var(--mut);white-space:nowrap}
+/* No resultado o aviso sai de cima do botao do WhatsApp */
+body:has(#wa) .aviso{position:static;margin:0 12px 24px;box-shadow:none}
+body:has(#wa).tem-aviso{padding-bottom:0}
+@media (max-height:600px){.aviso{bottom:4px;padding:6px 12px;gap:4px 12px}.aviso p{font-size:13px;line-height:1.3}}

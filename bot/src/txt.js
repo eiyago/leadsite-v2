@@ -1,7 +1,10 @@
 /* ponte com o TXT: o cliente passou o número no Instagram → o conector do TXT lê "txt" no lead, chama no WhatsApp e devolve o resultado aqui */
 import { DB } from './db.js';
+import { marcaAudio, horarioAberto, perguntaAtiva, aberturaChip2, textoAbertura } from './script.js';
 import { tabelaNova, painelAparte, diaBR, AUTO, OPTOUT } from './funil.js';
 
+/* texto frio do WhatsApp 2 fica segurado, a não ser que o Áudio 1 automático dele esteja ligado */
+const segura = () => DB.meta.textosFrios === false && DB.meta.audioAuto2 !== true;
 const FASES = ['inicio', 'previa', 'preco', 'condicao', 'fechar'];
 const FIM = { 'Venda concluída': 'venda', Perdido: 'perdido' };
 
@@ -27,7 +30,11 @@ export function prepararTxt(l, { wa, nome = '', onde = '', fase = 'inicio', valo
 /* primeiro contato pelo WhatsApp 02 (usuário, 08/12): texto escrito na rodada; 'dizer' e 'mostrar' só depois que a pessoa respondeu */
 export function frioTxt(l, fase, texto, wa) {
   texto = String(texto || '').trim();
-  if (fase === 'frio') return { wa, onde: 'número divulgado pela empresa [painel incluso]', fase, texto, estado: 'pendente', em: new Date().toISOString(), frio: true };
+  if (fase === 'frio') { // abertura com pergunta (dono, 21/12): já nasce com o texto certo, sem esperar a troca do minuto
+    const k = perguntaAtiva() ? aberturaChip2(l) : null; // trilha da vez (audio, P, DIR ou CNPJ), já com o texto certo
+    return { wa, onde: 'número divulgado pela empresa [painel incluso]', fase, audio: true, texto: k ? textoAbertura(l, k) : marcaAudio(1, l), ...(k ? { abertura: k } : {}), estado: segura() ? 'segurado' : 'pendente', em: new Date().toISOString(), frio: true };
+  }
+  if (l.txt?.audio) throw new Error('esta conversa é do script com áudio: use a aba Atendimento');
   if (!l.txt?.frio || !l.txt.respondeu) throw new Error('só para quem respondeu no WhatsApp 02');
   if (l.txt.estado === 'pendente') throw new Error('a mensagem anterior ainda não saiu');
   if (l.txt.fim || l.etapa === 'optout') throw new Error('essa conversa já terminou');
@@ -36,10 +43,36 @@ export function frioTxt(l, fase, texto, wa) {
   return { ...l.txt, fase, texto, estado: 'pendente', msg: '', em: new Date().toISOString() };
 }
 
+/* retorno com data marcada (dono, 19/12): só para quem respondeu no WhatsApp 02 e combinou o dia. Uma vez só.
+   Não sai se o cliente escrever antes, se a conversa terminou ou se pediu para parar. Vale mesmo com a prospecção pausada. */
+const ultimaDele = (l) => (l.txt?.conversa || []).filter((m) => /^cliente:/.test(m)).at(-1) || '';
+export function agendarRetorno(l, { texto, em }, agora = new Date()) {
+  texto = String(texto || '').trim(); const q = new Date(em);
+  if (!l?.txt?.frio || !l.txt.respondeu) throw new Error('só para quem respondeu no WhatsApp 02');
+  if (l.txt.fim || l.etapa === 'optout') throw new Error('essa conversa já terminou');
+  if (texto.length < 20 || texto.length > 600) throw new Error('escreva a mensagem (20 a 600 caracteres)');
+  if (!(q > agora) || !horarioAberto(q)) throw new Error('data futura, de segunda a sábado, das 7h às 18h');
+  return { id: l.id, retorno: { texto, em: q.toISOString(), estado: 'marcado', criadoEm: agora.toISOString(), visto: ultimaDele(l) } };
+}
+export function rodarRetornos(agora = new Date()) {
+  if (!horarioAberto(agora)) return [];
+  const feitos = [];
+  for (const l of DB.leads().filter((x) => x.retorno?.estado === 'marcado' && Date.parse(x.retorno.em) <= agora.getTime())) {
+    const r = l.retorno, fim = (estado, motivo = '') => { DB.upsert({ id: l.id, retorno: { ...r, estado, motivo, feitoEm: agora.toISOString() } }); feitos.push({ id: l.id, estado, motivo }); console.log('[retorno]', l.nome, estado, motivo); };
+    if (l.txt?.fim || l.etapa === 'optout' || l.etapa === 'convertido') { fim('cancelado', 'a conversa já terminou'); continue; }
+    if (ultimaDele(l) !== r.visto) { fim('cancelado', 'o cliente escreveu antes: responda você'); continue; }
+    if (agora - Date.parse(r.em) > 3 * 864e5) { fim('cancelado', 'passou mais de 3 dias da data'); continue; }
+    if (l.txt.estado === 'pendente') continue; // espera a anterior sair
+    DB.upsert({ id: l.id, txt: { ...l.txt, fase: 'dizer', texto: r.texto, estado: 'pendente', msg: '', em: agora.toISOString() } });
+    fim('entregue ao conector');
+  }
+  return feitos;
+}
+
 /* o conector devolve: chamada {estado, msg} e depois a situação da conversa {status, value, replied, step, needsYou, error} */
 export function retornoTxt(l, r) {
   const t = { ...l.txt };
-  if (['enviada', 'aguarda', 'falhou'].includes(r.estado)) { t.estado = r.estado === 'aguarda' ? 'pendente' : r.estado; t.msg = String(r.msg || '').slice(0, 200); if (r.estado === 'enviada') t.chamadoEm ||= new Date().toISOString(); }
+  if (['enviada', 'aguarda', 'falhou'].includes(r.estado)) { t.estado = r.estado === 'aguarda' ? (segura() && t.estado === 'segurado' ? 'segurado' : 'pendente') : r.estado; t.msg = String(r.msg || '').slice(0, 200); if (r.estado === 'enviada') t.chamadoEm ||= new Date().toISOString(); }
   if (r.estado === 'enviada' && t.fase === 'audio' && t.depois) Object.assign(t, { fase: 'mostrar', texto: t.depois, depois: '', estado: 'pendente', em: new Date().toISOString() }); // saiu o áudio: a prévia vai em seguida
   if (r.status) {
     Object.assign(t, { status: String(r.status), passo: String(r.step || ''), respondeu: !!r.replied, precisaDeVoce: !!r.needsYou });
@@ -48,7 +81,7 @@ export function retornoTxt(l, r) {
     if (Number(r.value)) t.valor = Number(r.value);
     if (FIM[r.status] && t.fim !== FIM[r.status]) { t.fim = FIM[r.status]; t.fimEm = new Date().toISOString(); }
   }
-  return { id: l.id, txt: t, ...(t.frio && t.respondeu && !l.respondeu ? { respondeu: true, respondeuEm: new Date().toISOString(), etapa: 'negociando' } : {}), ...(r.optOut ? { etapa: 'optout' } : t.fim === 'perdido' && l.etapa === 'negociando' ? { etapa: 'perdido' } : {}) };
+  return { id: l.id, txt: t, ...(t.frio && !t.audio && t.respondeu && !l.respondeu ? { respondeu: true, respondeuEm: new Date().toISOString(), etapa: 'negociando' } : {}), ...(r.optOut ? { etapa: 'optout' } : t.fim === 'perdido' && l.etapa === 'negociando' ? { etapa: 'perdido' } : {}) };
 }
 
 /* resumo para melhorar o roteiro: números reais + o que tirou as conversas do roteiro */

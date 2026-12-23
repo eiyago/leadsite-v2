@@ -11,6 +11,9 @@ import { conectado, enviar, enviarAudio, enviarVideo, jidDoNumero, onMensagem, o
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { planoDe, precoPlano, nomePlano } from './plano.js';
+import * as Script from './script.js';
+import { ehPT, horaPT, abrirPT, PARAR } from './pt.js';
+import { rodarRetornos } from './txt.js';
 
 const DIA = 864e5;
 const dias = (iso) => (iso ? (Date.now() - new Date(iso)) / DIA : 0);
@@ -26,7 +29,7 @@ export function cotaHoje() {
   const d = Math.floor(dias(DB.meta.inicio));
   return Math.min(CFG.maximoPorDia, CFG.inicioPorDia + CFG.aumentoPorDia * d);
 }
-const dentroDaJanela = (t) => CFG.diasAtivos.includes(t.dia) && t.hora >= CFG.horaInicio && t.hora < CFG.horaFim;
+const dentroDaJanela = (t) => CFG.diasAtivos.includes(t.dia) && (t.dia !== 0 || DB.meta.domingoLivre === t.data) && t.hora >= CFG.horaInicio && t.hora < Math.max(CFG.horaFim, Script.fimDoDia());
 const podeResponder = (t) => t.hora >= CFG.respostaInicio && t.hora < CFG.respostaFim;
 
 /* ritmo: 3 a 4 mensagens por hora (uma a cada ~15–20 min, com variação natural).
@@ -118,14 +121,27 @@ export async function trocarCidade(forcada) {
   return escolha;
 }
 
+/* 18/12 (diagnóstico da equipe): link de app de agenda ou delivery = cai em robô; pula (manual passa) */
+const APP_ROBO = /appbarber|minhaagenda|booksy|trinks|avec\.app|simplesagenda|salaovip|bestbarbers|cashbarber|ifood|anota\.?ai|goomer|menudino|aiqfome|deliverydireto|neemo|saipos/i;
+/* dia estendido: a partir das 18h só quem abre à noite (l.noiteEm = data); antes disso, guarda a cota deles */
+export function cabeNoTurno(l, t, leads = DB.leads(), usados = DB.enviadosHoje(t.data), cota = cotaHoje()) {
+  const daNoite = (x) => x.noiteEm === t.data && x.etapa === 'fila' && !x.abordadoEm;
+  if (t.dia === 0) return DB.meta.domingoLivre === t.data && l.abreEm === t.data && cota > usados; // domingo liberado: só quem abre hoje
+  if (t.hora >= 18) return daNoite(l);
+  const lib = DB.meta.liberarNoite === t.data; // o dono mandou seguir sem guardar a cota da noite (só naquele dia)
+  return !daNoite(l) && cota - usados > (lib ? 0 : leads.filter(daNoite).length);
+}
 function proximoNovo() {
-  return DB.leads().filter((l) => l.etapa === 'fila' && (l.wppOk || l.manual) && !l.soDono && !l.abordadoEm)
-    .sort((a, b) => (b.manual ? 1 : 0) - (a.manual ? 1 : 0) || String(a.wppOk).localeCompare(String(b.wppOk)))[0];
+  const t = agoraBR(), todos = DB.leads();
+  return todos.filter((l) => cabeNoTurno(l, t, todos) && (!Script.audioAuto() || (String(l.textoWpp || '').length >= 60 && !Script.bloqueado(l) && !l.txt && !l.respondeu && !l.naoContatar && l.semSiteOk && Script.cidadeAlvo(l) && !Script.temSiteAchado(l))) && l.etapa === 'fila' && (l.wppOk || l.manual) && !l.soDono && !l.abordadoEm && (l.manual || !APP_ROBO.test(l.site || '')) && (!ehPT(l) || horaPT(t)))
+    .sort((a, b) => (b.manual ? 1 : 0) - (a.manual ? 1 : 0) || (Script.trilhaCnpj(b, false) ? 1 : 0) - (Script.trilhaCnpj(a, false) ? 1 : 0) || String(a.wppOk).localeCompare(String(b.wppOk)))[0]; // busca por CNPJ na frente (dono, 21/12)
 }
 
 /* ---------- ações ---------- */
 async function abordar(l) {
   const jid = await jidDoNumero(l.wa);
+  if (jid && ehPT(l)) return abrirPT(DB.lead(l.id), jid, { enviar, enviarAudio, audio: Script.AUDIO[1], log }); // Portugal: src/pt.js
+  if (jid && Script.audioAuto()) { const r = await Script.abrirComAudio(DB.lead(l.id), jid); log(r === 'pergunta' ? `💬 Pergunta de abertura enviada: ${l.nome}` : r === 'direta' ? `💬 Abordagem direta enviada: ${l.nome}` : r === 'link' ? `🔗 Mensagem direta com a prévia enviada: ${l.nome}` : r === 'cnpj' ? `🎙️ Áudio do CNPJ enviado: ${l.nome}` : `🎙️ Áudio 1 enviado: ${l.nome}`); return true; }
   if (!jid) { DB.upsert({ id: l.id, ...(temInsta(l) ? { etapa: 'ig_fila', canal: 'instagram' } : { etapa: 'sem_whatsapp' }) }); log(`   ${l.nome}: sem WhatsApp, pulando`); return false; }
   const teste = l.textoWpp || l.ab ? {} : AB.sortear(l); // teste A/B: modelo sorteado, roteiro pelo ramo e plano
   const msg = l.textoWpp || (teste.ab ? AB.msg({ ...l, ...teste }, 1) : '') || F.abertura(l); // o site só é montado quando a pessoa responde
@@ -316,6 +332,7 @@ async function aoReceber({ jid, alt, texto }) {
   if (CFG.meuWhats && [dig(jid), dig(alt)].some((d) => d && (d === CFG.meuWhats || d === '55' + CFG.meuWhats || '55' + d === CFG.meuWhats))) {
     return comando(texto.trim().toLowerCase(), texto.trim());
   }
+  if (Script.recebeu({ jid, alt, texto })) return; // lead do script de vendas novo (/script/iniciar): fluxo próprio
   const l = DB.porJid(jid) || (alt && DB.porJid(alt));
   if (!l) return; // conversa que não é de lead do robô
   if (!(l.jids || []).includes(jid)) DB.upsert({ id: l.id, jids: [...(l.jids || []), jid] });
@@ -332,13 +349,16 @@ async function aoReceber({ jid, alt, texto }) {
   DB.log(l.id, 'cliente', texto);
   const primeira = !l.respondeu;
   DB.upsert({ id: l.id, respondeu: true, respondeuEm: l.respondeuEm || new Date().toISOString() });
+  if (ehPT(l) && l.etapa !== 'optout' && PARAR.test(texto)) { DB.upsert({ id: l.id, etapa: 'optout', naoContatar: true }); return avisar(`🇵🇹 *${l.nome}* pediu para parar: saiu da lista e não recebe mais nada.`); }
   if (l.etapa === 'negociando') return avisar(`💬 *${l.nome}* mandou: "${texto.slice(0, 300)}"\n${linkChat(l)}`);
   if (l.humano || l.etapa === 'optout') return;
+  if (l.etapa === 'audio_manual') return avisar(`💬 *${l.nome}* (fila do áudio) mandou: "${texto.slice(0, 300)}"\n${linkChat(l)}`); // 1º contato é o áudio do Yago: o funil antigo não responde (src/operador.js)
   if (primeira) log(`🔥 ${l.nome} respondeu!`);
   agendarResposta(DB.lead(l.id));
 }
 
-function aoMinhaMensagem({ jid, alt }) {
+function aoMinhaMensagem({ jid, alt, texto, audio }) {
+  if (Script.minha({ jid, alt, texto, audio })) return; // script: o áudio do Yago é o passo 1, não desliga o robô
   const l = DB.porJid(jid) || (alt && DB.porJid(alt));
   if (l && !l.humano) { DB.upsert({ id: l.id, humano: true }); log(`🙋 Você assumiu a conversa com ${l.nome}; o robô não responde mais esse lead.`); }
 }
@@ -431,6 +451,7 @@ export async function leadManual(dados) {
 
 /* aborda o próximo lead agora (respeitando a cota do dia) e reagenda o ritmo normal */
 export async function abordarAgora() {
+  if (DB.meta.textosFrios === false && !Script.audioAuto()) throw new Error('textos automáticos desligados: agora o primeiro contato é só por áudio');
   if (DB.meta.pausado) throw new Error('prospecção pausada: só falamos no WhatsApp com quem passou o número');
   const t = agoraBR();
   if (!conectado()) throw new Error('WhatsApp desconectado');
@@ -495,6 +516,7 @@ async function tick() {
     const t = agoraBR();
     // respostas que ficaram para a manhã
     if (podeResponder(t)) for (const l of DB.leads().filter((x) => x.pendente)) await processarResposta(l.id);
+    if (DB.meta.textosFrios === false && !Script.audioAuto()) return; // só áudio: ninguém novo recebe texto; quem responde continua sendo atendido
     if (!dentroDaJanela(t)) return;
     if (Date.now() < (DB.meta.proximoEnvio || 0)) return;
     if (DB.enviadosHoje(t.data) >= cotaHoje()) return;
@@ -526,7 +548,20 @@ export function ligar() {
   migrar();
   onMensagem(aoReceber);
   onMinhaMensagem(aoMinhaMensagem);
+  Script.ligarScript();
   setInterval(tick, 30e3);
+  /* trilha bem direta (dono, 21/12): quem está na fila com material e nota alta ganha o link da prévia antes do 1º contato (um por minuto) */
+  let gerando = false;
+  const linkDaFila = async () => {
+    if (gerando) return; gerando = true;
+    try {
+      const l = DB.leads().find((x) => !x.linkPrevia && !x.abordadoEm && !x.script && x.semSiteOk && Script.notaBoa(x) && !Script.foraDoPadrao(x).length && (x.etapa === 'fila' || (x.txt?.fase === 'frio' && x.txt.estado === 'pendente')));
+      if (l) { const link = await linkPrevia(l); if (link) { DB.upsert({ id: l.id, linkPrevia: link }); log(`🔗 Prévia pronta para a trilha direta: ${l.nome}`); } }
+    } catch (e) { log('[link da fila] erro:', e.message); } finally { gerando = false; }
+  };
+  const teste5 = () => { linkDaFila().then(() => { try { Script.prepararAberturas(); } catch (e) { log('[abertura] erro:', e.message); } }); };
+  teste5(); setInterval(teste5, 60e3); // vira o dia e alcança quem entrou na fila
+  setInterval(() => { try { rodarRetornos(); } catch (e) { log('[retorno] erro:', e.message); } }, 60e3);
   setTimeout(tick, 8e3);
   if (modoSemIA()) log('ℹ️  MODO SEM IA: mensagens de modelo; quem responder vai direto para você.');
   log(`🤖 Robô ligado — ${cidadeAtual()} · cota de hoje: ${cotaHoje()} abordagens · janela ${CFG.horaInicio}h–${CFG.horaFim}h`);
