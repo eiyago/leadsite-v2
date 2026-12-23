@@ -3,9 +3,15 @@
 (function () {
   var SITE = 'p-lmstore';
   var T = ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46'];
+  /* categorias de moda e os talles que cada uma sugere no painel */
+  var NUM = ['34', '35'].concat(T), ROPA = ['XS', 'S', 'M', 'L', 'XL', 'XXL'], NINO = ['2', '4', '6', '8', '10', '12', '14', '16'];
   var P = function (id, i, b, n, t, c) { return { id: id, c: c || 'zap', b: b, n: n, t: t || '', i: 'img/' + i + '.jpg', sz: T.slice() }; };
   var BASE = {
-    cats: [{ id: 'zap', n: 'Zapatillas' }, { id: 'bot', n: 'Botines' }],
+    cats: [
+      { id: 'zap', n: 'Zapatillas', tl: NUM }, { id: 'bot', n: 'Botines', tl: NUM }, { id: 'rem', n: 'Remeras', tl: ROPA },
+      { id: 'buz', n: 'Buzos y camperas', tl: ROPA }, { id: 'pan', n: 'Shorts y pantalones', tl: ROPA }, { id: 'con', n: 'Conjuntos', tl: ROPA },
+      { id: 'nin', n: 'Niños', tl: NINO }, { id: 'acc', n: 'Accesorios', tl: ['Único'] }
+    ],
     marcas: ['ON', 'Nike', 'Adidas', 'Onitsuka Tiger', 'Salomon', 'Zegna'],
     prods: [
       P('a1', 'p09', 'ON', 'Cloudboom Strike LS', 'Running'),
@@ -39,7 +45,7 @@
   /* deixa só o que o site sabe mostrar (o painel e o site usam a mesma limpeza) */
   function limpa(d) {
     d = d || {};
-    var cats = (Array.isArray(d.cats) ? d.cats : []).slice(0, 20).map(function (c) { return { id: txt(c && c.id, 20).replace(/[^\w-]/g, ''), n: txt(c && c.n, 30) }; }).filter(function (c) { return c.id && c.n; });
+    var cats = (Array.isArray(d.cats) ? d.cats : []).slice(0, 20).map(function (c) { return { id: txt(c && c.id, 20).replace(/[^\w-]/g, ''), n: txt(c && c.n, 30), tl: (Array.isArray(c && c.tl) ? c.tl : []).slice(0, 30).map(function (x) { return txt(x, 8); }).filter(Boolean) }; }).filter(function (c) { return c.id && c.n; });
     var marcas = (Array.isArray(d.marcas) ? d.marcas : []).slice(0, 60).map(function (m) { return txt(m, 30); }).filter(Boolean);
     var prods = (Array.isArray(d.prods) ? d.prods : []).slice(0, 200).map(function (p) {
       p = p || {};
@@ -56,5 +62,5 @@
       .then(function (o) { return o && o.lm && Array.isArray(o.lm.prods) ? limpa(o.lm) : null; }).catch(function () { return null; });
     return Promise.race([busca, lento]).then(function (d) { return d || limpa(BASE); });
   }
-  window.LM = { site: SITE, base: function () { return limpa(BASE); }, limpa: limpa, carrega: carrega, rpc: rpc, cfg: cfg, tallas: T };
+  window.LM = { site: SITE, base: function () { return limpa(BASE); }, limpa: limpa, carrega: carrega, rpc: rpc, cfg: cfg, tallas: T, ropa: ROPA };
 })();

@@ -242,7 +242,7 @@ footer a{color:var(--tx)}
 <div class="sheet" id="sizeSheet" role="dialog" aria-label="Elegir talle"><div class="grab"></div>
   <div class="pick"><img id="sImg" src="img/logo.jpg" alt=""><div><small class="note" id="sBrand"></small><h3 id="sName"></h3></div></div>
   <div class="sizes" id="sizes"></div>
-  <p class="note">Talle en numeración EU. Si tenés dudas, lo confirmamos por WhatsApp.</p>
+  <p class="note">Si tenés dudas con el talle, lo confirmamos por WhatsApp.</p>
   <button class="btn wa full" id="sAdd">Agregar al pedido</button>
 </div>
 <div class="sheet" id="cartSheet" role="dialog" aria-label="Mi pedido"><div class="grab"></div>
@@ -259,7 +259,8 @@ footer a{color:var(--tx)}
 <div class="toast" id="toast">Agregado a tu pedido ✓</div>
 
 <script src="../../js/config-publica.js"></script>
-<script src="catalogo.js?v=1"></script>
+<script src="../../js/rastreio.js"></script>
+<script src="catalogo.js?v=2"></script>
 <script>
 const WA='595993607508';
 const $=s=>document.querySelector(s);
@@ -274,7 +275,8 @@ function monta(){
  P=D.prods.filter(p=>!p.off);
  const marcas=[...D.marcas,...[...new Set(P.map(p=>p.b))].filter(m=>!D.marcas.includes(m))];
  $('.marq div').innerHTML=marcas.map(m=>'<span>'+esc(m)+'</span>').join('');
- $('#cats').innerHTML=D.cats.length>1?[['','Todo'],...D.cats.map(c=>[c.id,c.n])].map(([id,n])=>`<button class="chip${id===fCat?' on':''}" data-c="${esc(id)}">${esc(n)}</button>`).join(''):'';
+ const cc=D.cats.filter(c=>P.some(p=>p.c===c.id));
+ $('#cats').innerHTML=cc.length>1?[['','Todo'],...cc.map(c=>[c.id,c.n])].map(([id,n])=>`<button class="chip${id===fCat?' on':''}" data-c="${esc(id)}">${esc(n)}</button>`).join(''):'';
  $('#chips').innerHTML=[['','Todas las marcas'],...marcas.map(m=>[m,m])].map(([id,n])=>`<button class="chip${id===fMarca?' on':''}" data-b="${esc(id)}">${esc(n)}</button>`).join('');
  filtra();
  const com=P.filter(p=>p.i).slice(0,6);
@@ -321,6 +323,7 @@ $('#send').onclick=()=>{const name=$('#fName').value.trim(),city=$('#fCity').val
  const msg=`¡Hola LM_Store! 👋 Quiero hacer este pedido:\n\n${items}\n\n${name?'Nombre: '+name+'\n':''}${city?'Ciudad: '+city+'\n':''}Entrega: ${$('#fShip').value}\n\n¿Me confirman disponibilidad y precio?`;
  window.open(wa(msg),'_blank')};
 render();monta();
+if(window.NexoRastreio)NexoRastreio({sid:LM.site}); // visitas e pedidos contados para o painel do dono
 LM.carrega().then(d=>{D=d;monta()});
 
 /* topo e entradas */
