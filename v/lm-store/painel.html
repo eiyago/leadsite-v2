@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Panel del dueño · LM_Store</title>
+<meta name="theme-color" content="#0b0c10">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0c10;--bg2:#12141a;--card:#161922;--line:#2a2f3b;--tx:#f3f4f6;--mut:#a3a9b5;--red:#e3262f;--ok:#25d366;--r:16px;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:110px}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+h1,h2,h3{font-family:Archivo,Manrope,sans-serif;letter-spacing:-.01em;line-height:1.1}
+.wrap{width:min(760px,100% - 28px);margin-inline:auto}
+.flag{height:4px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,#2347e8 66%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand img{width:36px;height:36px;border-radius:50%}
+.ver{font-size:14px;color:var(--mut);text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;font-weight:700;transition:transform .15s var(--ease)}
+.btn:active{transform:scale(.97)}
+.pri{background:#fff;color:#0b0c10}.ok{background:var(--ok);color:#062b14}.sec{border:1px solid var(--line);background:#ffffff0a}
+.danger{color:#ff6b6b;border:1px solid #ff6b6b55;background:#ff6b6b10}
+.full{width:100%}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-top:16px}
+.mut{color:var(--mut)}
+label.c{display:block;margin-top:14px}
+label.c span{display:block;font-weight:600;margin-bottom:6px}
+input[type=text],input[type=password],input[type=search],select{width:100%;height:50px;border-radius:12px;border:1px solid var(--line);background:#0b0c10;padding:0 14px}
+input:focus,select:focus{outline:2px solid #fff;outline-offset:1px}
+.hero{padding:10px 0 4px}
+.hero h1{font-size:30px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.act{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:118px}
+.act b{font-size:16px}.act small{color:var(--mut);font-size:13px;line-height:1.35}
+.act i{font-style:normal;font-size:24px}
+.act.main{background:#fff;color:#0b0c10;border-color:#fff}.act.main small{color:#3b3f48}
+.tabs{display:flex;gap:6px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{padding:12px 14px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--tx);border-color:#fff}
+.list{display:grid;gap:10px;margin-top:14px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.item img,.item .ph{width:56px;height:70px;border-radius:10px;object-fit:cover;flex:none;background:#0f1116;display:grid;place-items:center;font-size:11px;color:var(--mut);text-align:center}
+.item .tx{flex:1;min-width:0}
+.item .tx b{display:block;overflow-wrap:anywhere}
+.item .tx small{color:var(--mut)}
+.item.off{opacity:.5}
+.mini{min-height:40px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--line);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);font-weight:600}
+.chip.on{background:#fff;color:#0b0c10;border-color:#fff}
+.chip.add{border-style:dashed;color:var(--mut)}
+.step{display:flex;gap:12px;margin-top:22px}
+.step .n{width:30px;height:30px;flex:none;border-radius:50%;background:#fff;color:#0b0c10;font-weight:800;display:grid;place-items:center;font-size:14px}
+.step .bd{flex:1;min-width:0}
+.step h3{font-size:18px;margin:3px 0 4px}
+.step p.mut{font-size:14px;margin-bottom:10px}
+.inline{display:flex;gap:8px;margin-top:10px}
+.inline input{flex:1}
+.foto{display:flex;gap:14px;align-items:center}
+.foto .pv{width:96px;height:120px;border-radius:12px;background:#0f1116;border:1px dashed var(--line);object-fit:cover;display:grid;place-items:center;color:var(--mut);font-size:12px;text-align:center}
+.foto label{cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;transform:translateY(100%);transition:transform .4s var(--ease)}
+.sheet.on{transform:none}
+.sheet .top{position:sticky;top:0;z-index:2;background:rgba(11,12,16,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.sheet .top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(11,12,16,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.toast{position:fixed;z-index:90;left:50%;top:18px;transform:translate(-50%,-30px);opacity:0;background:#fff;color:#0b0c10;padding:12px 18px;border-radius:12px;font-weight:700;transition:all .35s var(--ease);pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#ff6b6b;color:#fff}
+.vazio{padding:24px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+.login{max-width:420px;margin:12vh auto 0;padding:0 14px}
+.login h1{font-size:28px;margin:14px 0 6px}
+.help{font-size:14px;color:var(--mut);margin-top:10px}
+.hidden{display:none!important}
+@media (max-width:560px){.acts{grid-template-columns:1fr}.act{min-height:0;flex-direction:row;align-items:center;gap:12px}.act span{display:flex;flex-direction:column}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+
+<!-- entrada -->
+<div class="login" id="login">
+  <img src="img/logo.jpg" alt="" width="64" height="64" style="border-radius:50%">
+  <h1>Panel de LM_Store</h1>
+  <p class="mut">Acá cargás tus productos, marcas y categorías. Lo que guardes aparece en el sitio al instante.</p>
+  <label class="c"><span>Contraseña del panel</span><input type="password" id="pw" autocomplete="current-password"></label>
+  <button class="btn pri full" id="entrar" style="margin-top:14px">Entrar</button>
+  <p class="help" id="lst"></p>
+</div>
+
+<!-- painel -->
+<div id="app" class="hidden">
+<div class="wrap">
+  <header><div class="brand"><img src="img/logo.jpg" alt="">LM_Store · Panel</div><a class="ver" href="./" target="_blank" rel="noopener">Ver mi sitio ↗</a></header>
+  <div class="hero"><h1>¿Qué querés hacer hoy?</h1><p class="mut">Tocá una opción. Cada cambio se guarda y ya aparece en el sitio.</p></div>
+  <div class="acts">
+    <button class="act main" data-go="nuevo"><i>👟</i><span><b>Agregar producto</b><small>Categoría, marca, nombre, talles y foto, paso a paso.</small></span></button>
+    <button class="act" data-go="marcas"><i>🏷️</i><span><b>Marcas</b><small>Creá o quitá marcas (ej.: Zegna).</small></span></button>
+    <button class="act" data-go="cats"><i>📁</i><span><b>Categorías</b><small>Ej.: Zapatillas, Botines, Ropa.</small></span></button>
+  </div>
+
+  <div class="tabs"><button class="tab on" data-t="prods">Productos</button><button class="tab" data-t="marcas">Marcas</button><button class="tab" data-t="cats">Categorías</button></div>
+
+  <section id="t-prods">
+    <input type="search" id="busca" placeholder="Buscar producto por nombre o marca" style="margin-top:14px">
+    <div class="list" id="lprods"></div>
+  </section>
+  <section id="t-marcas" class="hidden">
+    <div class="box"><h3>Nueva marca</h3><p class="mut" style="font-size:14px">Escribí el nombre tal como querés que aparezca en el sitio.</p>
+      <div class="inline"><input type="text" id="nmarca" placeholder="Ej.: Zegna" maxlength="30"><button class="btn pri" id="addmarca">Crear</button></div></div>
+    <div class="list" id="lmarcas"></div>
+  </section>
+  <section id="t-cats" class="hidden">
+    <div class="box"><h3>Nueva categoría</h3><p class="mut" style="font-size:14px">Las categorías aparecen como filtros arriba del catálogo.</p>
+      <div class="inline"><input type="text" id="ncat" placeholder="Ej.: Ropa" maxlength="30"><button class="btn pri" id="addcat">Crear</button></div></div>
+    <div class="list" id="lcats"></div>
+  </section>
+</div>
+<div class="bar"><div class="wrap"><button class="btn ok full" data-go="nuevo">＋ Agregar producto</button></div></div>
+</div>
+
+<!-- formulário do produto -->
+<div class="sheet" id="form" role="dialog" aria-label="Producto">
+  <div class="top"><div class="wrap"><b id="ftit">Nuevo producto</b><button class="mini" id="fcerrar">Cerrar</button></div></div>
+  <div class="wrap" style="padding-bottom:40px">
+    <div class="step"><div class="n">1</div><div class="bd"><h3>¿Qué tipo de producto es?</h3><p class="mut">Elegí la categoría. Si no existe, tocá “＋ Nueva”.</p><div class="chips" id="fcats"></div>
+      <div class="inline hidden" id="fnewcat"><input type="text" placeholder="Nombre de la categoría" maxlength="30"><button class="btn pri">Crear</button></div></div></div>
+    <div class="step"><div class="n">2</div><div class="bd"><h3>¿De qué marca?</h3><p class="mut">Elegí la marca. Si es nueva, tocá “＋ Nueva marca”.</p><div class="chips" id="fmarcas"></div>
+      <div class="inline hidden" id="fnewmarca"><input type="text" placeholder="Ej.: Zegna" maxlength="30"><button class="btn pri">Crear</button></div></div></div>
+    <div class="step"><div class="n">3</div><div class="bd"><h3>Nombre del modelo</h3><p class="mut">Como lo diría tu cliente. Ej.: “Cloudmonster 3”.</p><input type="text" id="fnome" maxlength="60" placeholder="Nombre del modelo"></div></div>
+    <div class="step"><div class="n">4</div><div class="bd"><h3>¿Qué talles tenés?</h3><p class="mut">Tocá para marcar o desmarcar. ¿Usás letras (P, M, G)? Agregalos abajo.</p><div class="chips" id="ftalles"></div>
+      <div class="inline"><input type="text" id="ntalle" maxlength="8" placeholder="Otro talle (ej.: 47, M, XL)"><button class="btn sec" id="addtalle">Agregar</button></div></div></div>
+    <div class="step"><div class="n">5</div><div class="bd"><h3>Foto</h3><p class="mut">Una foto clara del producto. Podés sacarla con el celular.</p>
+      <div class="foto"><div id="fpv" class="pv">Sin foto</div><label class="btn sec">Elegir foto<input type="file" accept="image/*" id="ffile" hidden></label></div></div></div>
+    <div class="step"><div class="n">6</div><div class="bd"><h3>Etiqueta (opcional)</h3><p class="mut">Un detalle corto sobre la foto. Ej.: Nuevo, Running, Últimos pares.</p><input type="text" id="ftag" maxlength="20" placeholder="Opcional"></div></div>
+    <button class="btn ok full" id="fsalvar" style="margin-top:28px">Guardar producto</button>
+    <button class="btn danger full hidden" id="fborrar" style="margin-top:10px">Borrar este producto</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="../../js/config-publica.js"></script>
+<script src="catalogo.js?v=1"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='lm-panel';
+let senha='', D=null;
+function toast(t,err){const e=$('#toast');e.textContent=t;e.classList.toggle('err',!!err);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* entrar */
+async function entrar(s){
+  $('#lst').textContent='Verificando…';
+  try{await LM.rpc('site_previa',{p_site:LM.site}).catch(()=>{});const r=await LM.rpc('site_login',{p_site:LM.site,p_token:s});
+    if(!r||!r.ok){$('#lst').textContent='La contraseña no coincide. Probá de nuevo.';sessionStorage.removeItem(KEY);return}
+  }catch(e){$('#lst').textContent='Sin conexión. Probá de nuevo en un momento.';return}
+  senha=s;sessionStorage.setItem(KEY,s);D=await LM.carrega();
+  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');pinta();
+}
+$('#entrar').onclick=()=>entrar($('#pw').value);
+$('#pw').onkeydown=e=>{if(e.key==='Enter')entrar($('#pw').value)};
+if(sessionStorage.getItem(KEY))entrar(sessionStorage.getItem(KEY));
+
+/* gravar: o catálogo inteiro vai junto, já limpo */
+async function grava(msg){
+  D=LM.limpa(D);
+  let r;try{r=await LM.rpc('site_conteudo_salvar',{p_site:LM.site,p_token:senha,p_dados:{lm:D}})}catch(e){r=null}
+  if(r&&r.ok){toast(msg||'Guardado ✓ Ya está en el sitio');pinta();return true}
+  toast((r&&r.erro)||'No se pudo guardar. Revisá tu conexión.',true);return false;
+}
+
+/* listas */
+const nCat=id=>(D.cats.find(c=>c.id===id)||{}).n||'Sin categoría';
+const usos=m=>D.prods.filter(p=>p.b===m).length;
+function pinta(){
+  const q=$('#busca').value.trim().toLowerCase();
+  const L=D.prods.filter(p=>!q||(p.n+' '+p.b).toLowerCase().includes(q));
+  $('#lprods').innerHTML=L.length?L.map(p=>`<div class="item${p.off?' off':''}">${p.i?`<img src="${esc(p.i)}" alt="">`:'<div class="ph">Sin foto</div>'}<div class="tx"><b>${esc(p.n)}</b><small>${esc(p.b)} · ${esc(nCat(p.c))} · ${p.sz.length} talles${p.off?' · oculto':''}</small></div><button class="mini" data-oc="${esc(p.id)}">${p.off?'Mostrar':'Ocultar'}</button><button class="mini" data-ed="${esc(p.id)}">Editar</button></div>`).join(''):'<p class="vazio">No hay productos todavía. Tocá “Agregar producto”.</p>';
+  $('#lmarcas').innerHTML=D.marcas.length?D.marcas.map((m,i)=>`<div class="item"><div class="tx"><b>${esc(m)}</b><small>${usos(m)?usos(m)+' producto(s)':'Sin productos aún: en el sitio aparece como “novedades en camino”'}</small></div><button class="mini" data-mup="${i}" aria-label="Subir">↑</button><button class="mini" data-mdel="${i}">Quitar</button></div>`).join(''):'<p class="vazio">Sin marcas.</p>';
+  $('#lcats').innerHTML=D.cats.map((c,i)=>`<div class="item"><div class="tx"><b>${esc(c.n)}</b><small>${D.prods.filter(p=>p.c===c.id).length} producto(s)</small></div><button class="mini" data-cren="${i}">Renombrar</button><button class="mini" data-cdel="${i}">Quitar</button></div>`).join('')||'<p class="vazio">Sin categorías.</p>';
+}
+$('#busca').oninput=pinta;
+$$('.tab').forEach(t=>t.onclick=()=>aba(t.dataset.t));
+function aba(t){$$('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));['prods','marcas','cats'].forEach(k=>$('#t-'+k).classList.toggle('hidden',k!==t))}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const v=g.dataset.go;if(v==='nuevo')abre();else{aba(v);$('#t-'+v).scrollIntoView({behavior:'smooth'})}});
+
+$('#lprods').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ed)abre(b.dataset.ed);
+  if(b.dataset.oc){const p=D.prods.find(x=>x.id===b.dataset.oc);p.off=!p.off;await grava(p.off?'Oculto: ya no aparece en el sitio':'Visible de nuevo en el sitio')}};
+
+/* marcas */
+async function novaMarca(nome){nome=nome.trim().slice(0,30);if(!nome)return null;const ja=D.marcas.find(m=>m.toLowerCase()===nome.toLowerCase());if(ja)return ja;D.marcas.push(nome);return nome}
+$('#addmarca').onclick=async()=>{const m=await novaMarca($('#nmarca').value);if(!m){toast('Escribí el nombre de la marca',true);return}$('#nmarca').value='';await grava('Marca “'+m+'” creada ✓')};
+$('#lmarcas').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mup){const i=+b.dataset.mup;if(i>0){[D.marcas[i-1],D.marcas[i]]=[D.marcas[i],D.marcas[i-1]];await grava('Orden actualizado ✓')}}
+  if(b.dataset.mdel){const i=+b.dataset.mdel,m=D.marcas[i];if(usos(m)){toast('“'+m+'” tiene productos. Cambiá o borrá esos productos primero.',true);return}if(!confirm('¿Quitar la marca “'+m+'”?'))return;D.marcas.splice(i,1);await grava('Marca quitada')}};
+
+/* categorias */
+const idDe=n=>(n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,16)||'cat')+'-'+Math.random().toString(36).slice(2,5);
+function novaCat(nome){nome=nome.trim().slice(0,30);if(!nome)return null;const ja=D.cats.find(c=>c.n.toLowerCase()===nome.toLowerCase());if(ja)return ja.id;const c={id:idDe(nome),n:nome};D.cats.push(c);return c.id}
+$('#addcat').onclick=async()=>{const id=novaCat($('#ncat').value);if(!id){toast('Escribí el nombre de la categoría',true);return}$('#ncat').value='';await grava('Categoría creada ✓')};
+$('#lcats').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cren){const c=D.cats[+b.dataset.cren];const n=prompt('Nuevo nombre para “'+c.n+'”',c.n);if(n&&n.trim()){c.n=n.trim().slice(0,30);await grava('Nombre actualizado ✓')}}
+  if(b.dataset.cdel){const c=D.cats[+b.dataset.cdel];if(D.prods.some(p=>p.c===c.id)){toast('“'+c.n+'” tiene productos. Cambiá su categoría primero.',true);return}if(!confirm('¿Quitar la categoría “'+c.n+'”?'))return;D.cats.splice(+b.dataset.cdel,1);await grava('Categoría quitada')}};
+
+/* formulário do produto */
+let F=null;
+function abre(id){
+  const p=id&&D.prods.find(x=>x.id===id);
+  F=p?JSON.parse(JSON.stringify(p)):{id:'',c:(D.cats[0]||{}).id||'',b:'',n:'',t:'',i:'',sz:LM.tallas.slice(),off:false};
+  $('#ftit').textContent=p?'Editar producto':'Nuevo producto';
+  $('#fnome').value=F.n;$('#ftag').value=F.t;$('#fborrar').classList.toggle('hidden',!p);
+  ['#fnewcat','#fnewmarca'].forEach(s=>$(s).classList.add('hidden'));
+  pform();$('#form').classList.add('on');$('#form').scrollTop=0;document.body.style.overflow='hidden';
+}
+function fecha(){$('#form').classList.remove('on');document.body.style.overflow=''}
+$('#fcerrar').onclick=fecha;
+function pform(){
+  $('#fcats').innerHTML=D.cats.map(c=>`<button class="chip${c.id===F.c?' on':''}" data-c="${esc(c.id)}">${esc(c.n)}</button>`).join('')+'<button class="chip add" data-nc="1">＋ Nueva</button>';
+  $('#fmarcas').innerHTML=D.marcas.map(m=>`<button class="chip${m===F.b?' on':''}" data-m="${esc(m)}">${esc(m)}</button>`).join('')+'<button class="chip add" data-nm="1">＋ Nueva marca</button>';
+  const todos=[...LM.tallas,...F.sz.filter(s=>!LM.tallas.includes(s))];
+  $('#ftalles').innerHTML=todos.map(s=>`<button class="chip${F.sz.includes(s)?' on':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+  $('#fpv').outerHTML=F.i?`<img id="fpv" class="pv" src="${esc(F.i)}" alt="">`:'<div id="fpv" class="pv">Sin foto</div>';
+}
+$('#fcats').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nc){$('#fnewcat').classList.remove('hidden');$('#fnewcat input').focus();return}F.c=b.dataset.c;pform()};
+$('#fnewcat button').onclick=()=>{const id=novaCat($('#fnewcat input').value);if(!id)return;F.c=id;$('#fnewcat input').value='';$('#fnewcat').classList.add('hidden');pform()};
+$('#fmarcas').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nm){$('#fnewmarca').classList.remove('hidden');$('#fnewmarca input').focus();return}F.b=b.dataset.m;pform()};
+$('#fnewmarca button').onclick=async()=>{const m=await novaMarca($('#fnewmarca input').value);if(!m)return;F.b=m;$('#fnewmarca input').value='';$('#fnewmarca').classList.add('hidden');pform()};
+$('#ftalles').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.s;F.sz=F.sz.includes(s)?F.sz.filter(x=>x!==s):[...F.sz,s];pform()};
+$('#addtalle').onclick=()=>{const s=$('#ntalle').value.trim().slice(0,8);if(!s)return;if(!F.sz.includes(s))F.sz.push(s);$('#ntalle').value='';pform()};
+
+/* foto: reduz no aparelho e envia com a senha (mesmo caminho do painel Nexo) */
+$('#ffile').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;
+  try{toast('Subiendo foto…');let im;try{im=await createImageBitmap(a)}catch(x){throw new Error('No pude abrir esta imagen. Probá con JPG o PNG.')}
+    const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    let b=await new Promise(ok=>c.toBlob(ok,'image/webp',.82));if(!b||b.type!=='image/webp')b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
+    const r=await LM.rpc('site_envio_novo',{p_site:LM.site,p_token:senha,p_ext:b.type==='image/webp'?'webp':'jpg'});if(!r||!r.ok)throw new Error((r&&r.erro)||'No se pudo subir ahora.');
+    const C=LM.cfg(),u=await fetch(C.url+'/storage/v1/object/sites/'+r.caminho,{method:'POST',headers:{apikey:C.key,'Content-Type':b.type,'cache-control':'max-age=31536000'},body:b});
+    if(!u.ok)throw new Error('La foto no fue aceptada. Probá con otra.');
+    F.i=C.url+'/storage/v1/object/public/sites/'+r.caminho;pform();toast('Foto lista ✓');
+  }catch(x){toast(x.message,true)}};
+
+$('#fsalvar').onclick=async()=>{
+  F.n=$('#fnome').value.trim();F.t=$('#ftag').value.trim();
+  if(!F.c){toast('Paso 1: elegí una categoría',true);return}
+  if(!F.b){toast('Paso 2: elegí o creá una marca',true);return}
+  if(!F.n){toast('Paso 3: escribí el nombre del modelo',true);$('#fnome').focus();return}
+  if(!F.sz.length){toast('Paso 4: marcá al menos un talle',true);return}
+  const novo=!F.id;if(novo){F.id='p'+Date.now().toString(36);D.prods.unshift(F)}else D.prods[D.prods.findIndex(x=>x.id===F.id)]=F;
+  if(await grava(novo?'Producto agregado ✓ Ya está en el sitio':'Cambios guardados ✓'))fecha();
+};
+$('#fborrar').onclick=async()=>{if(!confirm('¿Borrar “'+F.n+'”? No se puede deshacer.'))return;D.prods=D.prods.filter(x=>x.id!==F.id);if(await grava('Producto borrado'))fecha()};
+</script>
+</body>
+</html>
