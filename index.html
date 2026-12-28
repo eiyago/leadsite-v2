@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/atendimento.css?v=1803">
   <link rel="stylesheet" href="css/operacao.css?v=1922">
   <link rel="stylesheet" href="css/ads.css?v=2003">
+  <link rel="stylesheet" href="css/inteligencia.css?v=2812">
   <link rel="icon" href="img/mascara.webp">
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -26,6 +27,7 @@
       <a href="#/buscar" data-view="buscar" data-fixo><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="lbl">Buscar leads</span></a>
       <a href="#/oportunidades" data-view="oportunidades" data-fixo><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="lbl">Oportunidades</span></a>
       <a href="#/clientes" data-view="clientes" data-fixo><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M15.5 5.2a3.4 3.4 0 0 1 0 6.6M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg><span class="lbl">Clientes</span> <span class="pill" id="navFollow" hidden></span></a>
+      <a href="#/inteligencia" data-view="inteligencia" data-fixo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3.5-4 3 2.5L20 7"/></svg><span class="lbl">Inteligência</span></a>
       <a href="#/ads" data-view="ads" data-fixo><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2.2v5M12 16.8v5M2.2 12h5M16.8 12h5"/></svg><span class="lbl">ADS</span></a>
       <a href="#/config" data-view="config" data-fixo class="op-nav-cfg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="lbl">Configurações</span></a>
     </nav>
@@ -54,6 +56,8 @@
     <section class="view" id="view-clientes" hidden></section>
     <section class="view" id="view-projetos" hidden></section>
     <section class="view vx" id="view-visao" hidden></section>
+    <!-- Inteligência: avaliações → oportunidade (js/inteligencia.js) -->
+    <section class="view" id="view-inteligencia" hidden></section>
     <!-- ADS: tráfego pago (js/ads.js) -->
     <section class="view" id="view-ads" hidden></section>
 
@@ -416,7 +420,8 @@
   <script src="js/distribuicao.js?v=1905"></script>
   <script src="js/operacao.js?v=1922"></script>
   <script src="js/ads.js?v=2003"></script>
-  <script src="js/app.js?v=2001"></script>
+  <script src="js/inteligencia.js?v=2812"></script>
+  <script src="js/app.js?v=2812"></script>
   <script src="js/topo.js?v=1922"></script>
   <script type="module" src="js/visao.js?v=1303"></script>
 </body>
