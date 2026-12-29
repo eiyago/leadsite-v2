@@ -1,0 +1,22 @@
+/* Aplicativos (js/aplicativos.js): produtos da Nexo Plataforma. Superfícies e botões vêm do Início/ADS (vx-glass, .op .ax .btn). */
+.apps{--gap:18px}
+.apps-hero{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;margin-bottom:var(--gap)}
+.apps-hero h2{margin:0 0 4px;font-size:19px;font-weight:650}
+.apps-hero p{margin:0}
+.apps-acoes{display:flex;flex-wrap:wrap;gap:10px}
+.apps-acoes .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.apps-grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.apps-card{display:flex;flex-direction:column;gap:12px;margin:0;min-width:0}
+.apps-ic{width:42px;height:42px;flex-shrink:0;border-radius:12px;display:grid;place-items:center;background:var(--ice2);color:var(--ice)}
+.apps-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.apps-txt{min-width:0;flex:1}
+.apps-txt h3{margin:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.apps-dor{margin:2px 0 6px;font-size:13.5px;color:var(--ink2)}
+.apps-txt .op-mut{margin:0;font-size:13.5px;line-height:1.45}
+.apps-pe{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.apps-ok{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--good2,rgba(34,197,94,.14));color:var(--good,#16a34a)}
+.apps-pe a{font-weight:600;font-size:14px;color:var(--ice);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
+.apps-pe a:hover{text-decoration:underline}
+.apps-pe a:focus-visible,.apps-acoes .btn:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.apps-nota{font-size:13.5px;margin:var(--gap) 0 0}
+@media (max-width:560px){.apps-acoes{width:100%}.apps-acoes .btn{flex:1;justify-content:center}}
